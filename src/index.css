@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand: #060606;
+  --color-brand-light: #141414;
+  --color-brand-muted: #2a2a2a;
+  --color-cream: #f5f0e8;
+  --color-cream-dark: #e8e0d4;
+  --color-terra: #c2703e;
+  --color-terra-light: #d4844f;
+  --color-terra-dark: #a85d32;
+  --color-gold: #d4a853;
+  --color-gold-light: #e0bb6a;
+  --color-sage: #7a8c6e;
+  --color-surface: #0e0e0e;
+  --color-surface-alt: #161616;
+  --color-surface-elevated: #1e1e1e;
+  --color-muted: #8a8a7a;
+  --color-border: rgba(245, 240, 232, 0.06);
+  --color-border-light: rgba(245, 240, 232, 0.1);
+  --color-card: #141414;
+  --color-text: #f5f0e8;
+  --color-text-secondary: #9a9486;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: 'Sora', 'Plus Jakarta Sans', -apple-system, system-ui, sans-serif;
+}
+
+:root {
+  --bg-page: #060606;
+  --bg-card: #141414;
+  --bg-surface: #0e0e0e;
+  --bg-surface-alt: #161616;
+  --bg-elevated: #1e1e1e;
+  --text-primary: #f5f0e8;
+  --text-secondary: #9a9486;
+  --border-color: rgba(245, 240, 232, 0.06);
+}
+
+:root.light {
+  --bg-page: #f8f6f2;
+  --bg-card: #ffffff;
+  --bg-surface: #f1ede6;
+  --bg-surface-alt: #eae5dc;
+  --bg-elevated: #ffffff;
+  --text-primary: #1a1614;
+  --text-secondary: #5c5550;
+  --border-color: rgba(26, 22, 20, 0.08);
+  --color-terra-text: #9e5a2f;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.light body,
+:root.light body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+::selection {
+  background: #c2703e;
+  color: white;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.shadow-terra {
+  box-shadow: 0 4px 24px rgba(194, 112, 62, 0.12), 0 1px 2px rgba(194, 112, 62, 0.08);
+}
+
+.shadow-terra-lg {
+  box-shadow: 0 12px 48px rgba(194, 112, 62, 0.18), 0 2px 4px rgba(194, 112, 62, 0.1);
+}
+
+.shadow-ambient {
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(245, 240, 232, 0.02);
+}
+
+.light .shadow-ambient {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.shadow-elevated {
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(245, 240, 232, 0.03);
+}
+
+.light .shadow-elevated {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.ring-glow {
+  box-shadow: 0 0 0 1px rgba(194, 112, 62, 0.25), 0 4px 24px rgba(194, 112, 62, 0.08);
+}
+
+.noise {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.light .noise {
+  opacity: 0.015;
+}
+
+/* Theme-aware utility overrides */
+.light .bg-brand { background-color: var(--bg-page); }
+.light .bg-card { background-color: var(--bg-card); }
+.light .bg-surface { background-color: var(--bg-surface); }
+.light .bg-surface-alt { background-color: var(--bg-surface-alt); }
+.light .bg-surface-elevated { background-color: var(--bg-elevated); }
+.light .text-cream { color: var(--text-primary); }
+.light .text-text-secondary { color: var(--text-secondary); }
+.light .text-terra { color: var(--color-terra-text); }
+.light .border-border { border-color: var(--border-color); }
+.light .border-terra\/10 { border-color: rgba(158, 90, 47, 0.1); }
+.light .border-terra\/20 { border-color: rgba(158, 90, 47, 0.2); }
+.light .border-terra\/30 { border-color: rgba(158, 90, 47, 0.3); }
+.light .bg-terra\/\[0\.08\] { background-color: rgba(158, 90, 47, 0.08); }
+.light .ring-terra\/30 { --tw-ring-color: rgba(158, 90, 47, 0.3); }
+.light .focus\:ring-terra\/30:focus { --tw-ring-color: rgba(158, 90, 47, 0.3); }
+.light .focus\:border-terra\/30:focus { border-color: rgba(158, 90, 47, 0.3); }
+
+.btn-glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(245, 240, 232, 0.12);
+  box-shadow: inset 0 1px 0 rgba(245, 240, 232, 0.1), 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+.btn-glass:hover {
+  border-color: rgba(245, 240, 232, 0.18);
+  box-shadow: inset 0 1px 0 rgba(245, 240, 232, 0.14), 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.light .btn-glass {
+  border: 1px solid rgba(26, 22, 20, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.light .btn-glass:hover {
+  border-color: rgba(26, 22, 20, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}

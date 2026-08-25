@@ -1,0 +1,174 @@
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Bell, Heart, MessageSquare, UserPlus, Briefcase, DollarSign, Check } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { getNotifications, markNotificationRead, markAllNotificationsRead } from '../lib/notifications';
+import { notifications as mockNotifications } from '../data/notifications';
+
+const iconMap = {
+  hire: Briefcase,
+  like: Heart,
+  message: MessageSquare,
+  follow: UserPlus,
+  payment: DollarSign,
+};
+
+const colorMap = {
+  hire: 'bg-blue-900/20 text-blue-400',
+  like: 'bg-pink-900/20 text-pink-400',
+  message: 'bg-terra/[0.08] text-terra',
+  follow: 'bg-purple-900/20 text-purple-400',
+  payment: 'bg-emerald-900/20 text-emerald-400',
+};
+
+function timeAgo(dateStr) {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
+export default function Notifications() {
+  const { user } = useAuth();
+  const [notifications, setNotifications] = useState([]);
+  const [filter, setFilter] = useState('all');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    getNotifications(user.id)
+      .then(data => {
+        if (data?.length) {
+          setNotifications(data.map(n => ({
+            id: n.id,
+            type: n.type,
+            title: n.title,
+            message: n.message,
+            avatar: n.avatar || null,
+            time: n.created_at,
+            read: n.read,
+            link: n.link || '/dashboard',
+          })));
+        } else {
+          setNotifications(mockNotifications);
+        }
+      })
+      .catch(() => setNotifications(mockNotifications))
+      .finally(() => setLoading(false));
+  }, [user]);
+
+  const unreadCount = notifications.filter(n => !n.read).length;
+  const filtered = filter === 'all' ? notifications : notifications.filter(n => !n.read);
+
+  async function markAllRead() {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    if (user) {
+      markAllNotificationsRead(user.id).catch(() => {});
+    }
+  }
+
+  async function markRead(id) {
+    setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
+    markNotificationRead(id).catch(() => {});
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-terra/30 border-t-terra rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-brand min-h-screen">
+      <div className="max-w-[640px] mx-auto px-5 lg:px-8 py-8">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-[20px] font-bold text-cream">Notifications</h1>
+            <p className="text-[13px] text-text-secondary mt-0.5">
+              {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!'}
+            </p>
+          </div>
+          {unreadCount > 0 && (
+            <button
+              onClick={markAllRead}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-card border border-border rounded-full text-[12px] font-medium text-cream hover:bg-surface-alt transition-colors"
+            >
+              <Check className="w-3.5 h-3.5" />
+              Mark all read
+            </button>
+          )}
+        </div>
+
+        {/* Filter tabs */}
+        <div className="flex gap-1 mb-5">
+          {['all', 'unread'].map(tab => (
+            <button
+              key={tab}
+              onClick={() => setFilter(tab)}
+              className={`px-4 py-2 rounded-full text-[12px] font-medium transition-all ${
+                filter === tab ? 'bg-terra text-cream' : 'text-text-secondary hover:text-cream'
+              }`}
+            >
+              {tab === 'all' ? 'All' : `Unread (${unreadCount})`}
+            </button>
+          ))}
+        </div>
+
+        {/* List */}
+        <div className="space-y-2">
+          {filtered.map(notif => {
+            const Icon = iconMap[notif.type] || Bell;
+            return (
+              <Link
+                key={notif.id}
+                to={notif.link}
+                onClick={() => markRead(notif.id)}
+                className={`flex items-start gap-3 p-4 rounded-xl transition-colors ${
+                  notif.read ? 'bg-card' : 'bg-card ring-1 ring-terra/20'
+                } hover:bg-surface-alt`}
+              >
+                <div className="flex-shrink-0">
+                  {notif.avatar ? (
+                    <img src={notif.avatar} alt="" className="w-10 h-10 rounded-full object-cover" />
+                  ) : (
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${colorMap[notif.type]}`}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className={`text-[13px] ${notif.read ? 'text-cream' : 'text-cream font-semibold'}`}>
+                        {notif.title}
+                      </p>
+                      <p className="text-[12px] text-text-secondary mt-0.5">{notif.message}</p>
+                    </div>
+                    {!notif.read && <div className="w-2 h-2 bg-terra rounded-full mt-1.5 flex-shrink-0" />}
+                  </div>
+                  <p className="text-[11px] text-text-secondary mt-1.5">{timeAgo(notif.time)}</p>
+                </div>
+              </Link>
+            );
+          })}
+
+          {filtered.length === 0 && (
+            <div className="text-center py-12">
+              <div className="w-14 h-14 bg-card border border-border rounded-full flex items-center justify-center mx-auto mb-3">
+                <Bell className="w-6 h-6 text-text-secondary" />
+              </div>
+              <p className="text-[14px] font-medium text-cream">No notifications</p>
+              <p className="text-[12px] text-text-secondary mt-1">You're all caught up!</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
