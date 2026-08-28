@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import FreelancerCard from '../components/FreelancerCard';
 import { getProfiles } from '../lib/profiles';
-import { freelancers as mockFreelancers } from '../data/mock';
 
 const roles = ['All', 'Designer', 'Developer', 'Strategist', 'Engineer', 'Researcher'];
 
@@ -16,26 +15,20 @@ export default function People() {
       try {
         const role = activeRole === 'All' ? undefined : activeRole;
         const data = await getProfiles({ role });
-        if (data && data.length > 0) {
-          setPeople(data.map(p => ({
-            id: p.id,
-            name: p.name,
-            role: p.role,
-            avatar: p.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=c2703e&color=fff`,
-            rating: p.rating || 0,
-            earnings: p.earnings || '$0',
-            hires: p.hires || 0,
-            skills: p.skills || [],
-            featured: p.featured || false,
-            bio: p.bio || '',
-          })));
-        } else {
-          const filtered = activeRole === 'All' ? mockFreelancers : mockFreelancers.filter(f => f.role.toLowerCase().includes(activeRole.toLowerCase()));
-          setPeople(filtered);
-        }
+        setPeople((data || []).map(p => ({
+          id: p.id,
+          name: p.name,
+          role: p.role,
+          avatar: p.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=c2703e&color=fff`,
+          rating: p.rating || 0,
+          earnings: p.earnings || '$0',
+          hires: p.hires || 0,
+          skills: p.skills || [],
+          featured: p.featured || false,
+          bio: p.bio || '',
+        })));
       } catch {
-        const filtered = activeRole === 'All' ? mockFreelancers : mockFreelancers.filter(f => f.role.toLowerCase().includes(activeRole.toLowerCase()));
-        setPeople(filtered);
+        setPeople([]);
       } finally {
         setLoading(false);
       }

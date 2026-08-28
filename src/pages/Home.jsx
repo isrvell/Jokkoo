@@ -1,10 +1,13 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Lightning, CurrencyDollar, ShieldCheck, CaretRight, Star } from '@phosphor-icons/react';
 import ProjectCard from '../components/ProjectCard';
 import FreelancerCard from '../components/FreelancerCard';
 import TopicCard from '../components/TopicCard';
-import { freelancers, projects, topics, categories } from '../data/mock';
+import { getProjects } from '../lib/projects';
+import { getProfiles } from '../lib/profiles';
+import { categories, topics } from '../data/mock';
 
 const spring = { type: "spring", stiffness: 100, damping: 20 };
 
@@ -16,8 +19,25 @@ const fadeUp = {
 };
 
 export default function Home() {
-  const featuredFreelancers = freelancers.filter(f => f.featured);
-  const featuredProjects = projects.slice(0, 6);
+  const [featuredProjects, setFeaturedProjects] = useState([]);
+  const [featuredFreelancers, setFeaturedFreelancers] = useState([]);
+
+  useEffect(() => {
+    getProjects({ limit: 6 }).then(data => setFeaturedProjects(data || [])).catch(() => setFeaturedProjects([]));
+    getProfiles({ limit: 5 }).then(data => {
+      setFeaturedFreelancers((data || []).map(p => ({
+        id: p.id,
+        name: p.name,
+        role: p.role,
+        avatar: p.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=c2703e&color=fff`,
+        rating: p.rating || 0,
+        earnings: p.earnings || '$0',
+        hires: p.hires || 0,
+        skills: p.skills || [],
+        featured: p.featured || false,
+      })));
+    }).catch(() => setFeaturedFreelancers([]));
+  }, []);
 
   return (
     <div className="bg-brand">

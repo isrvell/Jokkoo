@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProjectCard from '../components/ProjectCard';
 import { getProjects } from '../lib/projects';
-import { projects as mockProjects, categories } from '../data/mock';
+import { categories } from '../data/mock';
 
 export default function Projects() {
   const [searchParams] = useSearchParams();
@@ -17,10 +17,9 @@ export default function Projects() {
       try {
         const category = activeCategory === 'All' ? undefined : activeCategory;
         const data = await getProjects({ category });
-        setProjectList(data && data.length > 0 ? data : mockProjects.filter(p => activeCategory === 'All' || p.category === activeCategory));
+        setProjectList(data || []);
       } catch {
-        const filtered = activeCategory === 'All' ? mockProjects : mockProjects.filter(p => p.category === activeCategory);
-        setProjectList(filtered);
+        setProjectList([]);
       } finally {
         setLoading(false);
       }

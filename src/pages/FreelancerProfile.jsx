@@ -5,7 +5,6 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import ProjectCard from '../components/ProjectCard';
 import HireModal from '../components/HireModal';
 import { getProfile, getProfileProjects } from '../lib/profiles';
-import { freelancers as mockFreelancers, projects as mockProjects } from '../data/mock';
 
 export default function FreelancerProfile() {
   const { id } = useParams();
@@ -38,11 +37,8 @@ export default function FreelancerProfile() {
           throw new Error('not found');
         }
       } catch {
-        const mock = mockFreelancers.find(f => f.id === Number(id));
-        setFreelancer(mock || null);
-        if (mock) {
-          setFreelancerProjects(mockProjects.filter(p => p.creator.id === mock.id));
-        }
+        
+        setFreelancer(null);
       } finally {
         setLoading(false);
       }

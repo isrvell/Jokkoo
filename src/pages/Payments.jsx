@@ -3,15 +3,6 @@ import { DollarSign, ArrowUpRight, ArrowDownLeft, CreditCard, TrendingUp } from 
 import { useAuth } from '../context/AuthContext';
 import { getTransactions } from '../lib/payments';
 
-const mockTransactions = [
-  { id: 1, type: 'received', description: 'Mobile Banking App — Milestone 2', amount: 1200, counterpart: 'David Park', created_at: '2025-08-08' },
-  { id: 2, type: 'received', description: 'AI Writing Assistant — Final delivery', amount: 3500, counterpart: 'Alex Rivera', created_at: '2025-08-05' },
-  { id: 3, type: 'sent', description: 'Brand Identity — Deposit', amount: 500, counterpart: 'Sarah Chen', created_at: '2025-08-03' },
-  { id: 4, type: 'received', description: 'E-commerce Platform — Sprint 1', amount: 2000, counterpart: 'Kofi Mensah', created_at: '2025-07-30' },
-  { id: 5, type: 'received', description: 'Fintech Dashboard — Final', amount: 4200, counterpart: 'Amina Diallo', created_at: '2025-07-25' },
-  { id: 6, type: 'sent', description: 'Motion Design — Micro-interactions', amount: 800, counterpart: 'Marcus Johnson', created_at: '2025-07-20' },
-  { id: 7, type: 'received', description: 'SaaS Onboarding Flow — Handoff', amount: 1800, counterpart: 'Fatou Sow', created_at: '2025-07-15' },
-];
 
 export default function Payments() {
   const { user } = useAuth();
@@ -26,7 +17,7 @@ export default function Payments() {
         if (data?.length) {
           setTransactions(data);
         } else {
-          setTransactions(mockTransactions);
+          setTransactions([]);
         }
       })
       .catch(() => setTransactions(mockTransactions))

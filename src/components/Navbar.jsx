@@ -36,7 +36,7 @@ export default function Navbar() {
   return (
     <>
       <nav className="fixed top-0 left-0 right-0 z-40 flex justify-center pt-5 px-5">
-        <div className="w-full max-w-[1100px] bg-cream/[0.06] backdrop-blur-3xl border border-cream/[0.12] rounded-2xl px-5 lg:px-6 shadow-[inset_0_1px_0_rgba(245,240,232,0.1),0_8px_32px_rgba(0,0,0,0.5)]">
+        <div className="w-full max-w-[1320px] bg-cream/[0.06] backdrop-blur-3xl border border-cream/[0.12] rounded-2xl px-6 lg:px-8 shadow-[inset_0_1px_0_rgba(245,240,232,0.1),0_8px_32px_rgba(0,0,0,0.5)]">
           <div className="flex items-center justify-between h-[56px]">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2.5">

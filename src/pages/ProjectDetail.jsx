@@ -4,7 +4,6 @@ import { ArrowLeft, Heart, Eye, ExternalLink, Star, Briefcase } from 'lucide-rea
 import Breadcrumbs from '../components/Breadcrumbs';
 import HireModal from '../components/HireModal';
 import { getProject } from '../lib/projects';
-import { projects as mockProjects } from '../data/mock';
 
 export default function ProjectDetail() {
   const { id } = useParams();
@@ -35,8 +34,8 @@ export default function ProjectDetail() {
           throw new Error('not found');
         }
       } catch {
-        const mock = mockProjects.find(p => p.id === Number(id));
-        setProject(mock || null);
+        
+        setProject(null);
       } finally {
         setLoading(false);
       }

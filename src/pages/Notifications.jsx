@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Bell, Heart, MessageSquare, UserPlus, Briefcase, DollarSign, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getNotifications, markNotificationRead, markAllNotificationsRead } from '../lib/notifications';
-import { notifications as mockNotifications } from '../data/notifications';
 
 const iconMap = {
   hire: Briefcase,
@@ -53,7 +52,7 @@ export default function Notifications() {
             link: n.link || '/dashboard',
           })));
         } else {
-          setNotifications(mockNotifications);
+          setNotifications([]);
         }
       })
       .catch(() => setNotifications(mockNotifications))

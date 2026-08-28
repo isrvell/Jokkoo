@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, Send, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getConversations, getMessages, sendMessage as sendMsg, markMessagesRead, subscribeToMessages } from '../lib/messages';
-import { conversations as mockConversations } from '../data/conversations';
 
 function timeAgo(dateStr) {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -42,11 +41,11 @@ export default function Messages() {
           });
           setConversations(formatted);
         } else {
-          setConversations(mockConversations.map(c => ({ ...c, messages: undefined })));
+          setConversations([]);
         }
       })
       .catch(() => {
-        setConversations(mockConversations.map(c => ({ ...c, messages: undefined })));
+        setConversations([]);
       })
       .finally(() => setLoading(false));
   }, [user]);
@@ -64,14 +63,12 @@ export default function Messages() {
             time: m.created_at,
           })));
         } else {
-          const mockConv = mockConversations.find(c => c.id === activeId);
-          setMessages(mockConv?.messages || []);
+          setMessages([]);
         }
         markMessagesRead(activeId, user.id).catch(() => {});
       })
       .catch(() => {
-        const mockConv = mockConversations.find(c => c.id === activeId);
-        setMessages(mockConv?.messages || []);
+        setMessages([]);
       })
       .finally(() => setMessagesLoading(false));
 

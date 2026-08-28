@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Briefcase, Users, Eye, TrendingUp, Settings, FileText, MessageSquare, Bell, DollarSign, Plus } from 'lucide-react';
 import { getUserProjects } from '../lib/projects';
-import { projects as mockProjects, freelancers } from '../data/mock';
+import { freelancers } from '../data/mock';
 
 export default function Dashboard() {
   const { user, profile } = useAuth();
@@ -26,7 +26,7 @@ export default function Dashboard() {
     );
   }
 
-  const recentProjects = userProjects?.slice(0, 3) || mockProjects.slice(0, 3);
+  const recentProjects = userProjects?.slice(0, 3) || [];
   const projectCount = userProjects?.length || 0;
   const suggestedFreelancers = freelancers.filter(f => f.featured).slice(0, 4);
 
