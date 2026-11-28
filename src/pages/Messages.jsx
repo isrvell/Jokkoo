@@ -48,7 +48,7 @@ export default function Messages() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [messagesLoading, setMessagesLoading] = useState(false);
-  const messagesEndRef = useRef(null);
+  const scrollRef = useRef(null);
   const activeIdRef = useRef(null);
   const knownConversationIds = useRef(new Set());
 
@@ -144,8 +144,11 @@ export default function Messages() {
     };
   }, [activeId, user]);
 
+  // Scroll the chat itself, never the page: scrollIntoView would drag the
+  // whole window on phones and hide the header under the navbar.
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
   }, [messages]);
 
   const active = conversations.find(c => c.id === activeId);
@@ -185,9 +188,9 @@ export default function Messages() {
   }
 
   return (
-    <div className="bg-brand min-h-screen">
-      <div className="max-w-[1000px] mx-auto px-5 lg:px-8 py-8">
-        <div className="bg-card rounded-2xl border border-border shadow-ambient overflow-hidden" style={{ height: 'calc(100vh - 160px)' }}>
+    <div className="bg-brand">
+      <div className="max-w-[1000px] mx-auto md:px-5 lg:px-8 md:py-8">
+        <div className="chat-height bg-card md:rounded-2xl border-t md:border border-border md:shadow-ambient overflow-hidden">
           <div className="flex h-full">
             {/* Sidebar */}
             <div className={`w-full md:w-[320px] border-r border-border flex flex-col ${activeId ? 'hidden md:flex' : 'flex'}`}>
@@ -209,20 +212,20 @@ export default function Messages() {
                   <button
                     key={conv.id}
                     onClick={() => openConversation(conv.id)}
-                    className={`w-full flex items-center gap-3 p-4 hover:bg-surface-alt transition-colors text-left ${
+                    className={`w-full flex items-center gap-3 px-4 py-3.5 md:p-4 hover:bg-surface-alt transition-colors text-left ${
                       activeId === conv.id ? 'bg-surface-alt' : ''
                     }`}
                   >
-                    <div className="relative">
+                    <div className="relative shrink-0">
                       {conv.with.avatar ? (
-                        <img src={conv.with.avatar} alt="" className="w-10 h-10 rounded-full object-cover" />
+                        <img loading="lazy" decoding="async" src={conv.with.avatar} alt="" className="w-10 h-10 rounded-full object-cover" />
                       ) : (
                         <div className="w-10 h-10 rounded-full bg-terra/[0.08] flex items-center justify-center">
                           <span className="text-[14px] font-bold text-terra">{conv.with.name?.[0]?.toUpperCase()}</span>
                         </div>
                       )}
                       {conv.unread > 0 && (
-                        <div className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-terra rounded-full flex items-center justify-center">
+                        <div className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-terra rounded-full flex items-center justify-center">
                           <span className="text-[9px] text-white font-bold">{conv.unread}</span>
                         </div>
                       )}
@@ -230,7 +233,7 @@ export default function Messages() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
                         <p className="text-[13px] font-semibold text-cream truncate">{conv.with.name}</p>
-                        <span className="text-[11px] text-text-secondary">{timeAgo(conv.lastActive)}</span>
+                        <span className="shrink-0 ml-2 text-[11px] text-text-secondary">{timeAgo(conv.lastActive)}</span>
                       </div>
                       <p className="text-[12px] text-text-secondary truncate mt-0.5">{conv.with.role}</p>
                     </div>
@@ -248,24 +251,24 @@ export default function Messages() {
             <div className={`flex-1 flex flex-col ${activeId ? 'flex' : 'hidden md:flex'}`}>
               {active ? (
                 <>
-                  <div className="flex items-center gap-3 p-4 border-b border-border">
-                    <button onClick={() => setActiveId(null)} aria-label={t('Back')} className="md:hidden p-1">
-                      <ArrowLeft className="w-4 h-4 text-cream" />
+                  <div className="flex items-center gap-3 px-4 py-3 md:p-4 border-b border-border">
+                    <button onClick={() => setActiveId(null)} aria-label={t('Back')} className="md:hidden -ml-2 w-10 h-10 shrink-0 flex items-center justify-center">
+                      <ArrowLeft className="w-5 h-5 text-cream" />
                     </button>
                     {active.with.avatar ? (
-                      <img src={active.with.avatar} alt="" className="w-9 h-9 rounded-full object-cover" />
+                      <img loading="lazy" decoding="async" src={active.with.avatar} alt="" className="w-9 h-9 shrink-0 rounded-full object-cover" />
                     ) : (
-                      <div className="w-9 h-9 rounded-full bg-terra/[0.08] flex items-center justify-center">
+                      <div className="w-9 h-9 shrink-0 rounded-full bg-terra/[0.08] flex items-center justify-center">
                         <span className="text-[12px] font-bold text-terra">{active.with.name?.[0]?.toUpperCase()}</span>
                       </div>
                     )}
-                    <div>
-                      <Link to={`/people/${active.with.id}`} className="text-[14px] font-semibold text-cream hover:text-terra">{active.with.name}</Link>
-                      <p className="text-[11px] text-text-secondary">{active.with.role}</p>
+                    <div className="min-w-0">
+                      <Link to={`/people/${active.with.id}`} className="block truncate text-[14px] font-semibold text-cream hover:text-terra">{active.with.name}</Link>
+                      <p className="text-[11px] text-text-secondary truncate">{active.with.role}</p>
                     </div>
                   </div>
 
-                  <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                  <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain p-3 md:p-4 space-y-2.5 md:space-y-3">
                     {messagesLoading ? (
                       <div className="flex items-center justify-center h-full">
                         <div className="w-6 h-6 border-2 border-terra/30 border-t-terra rounded-full animate-spin" />
@@ -273,18 +276,18 @@ export default function Messages() {
                     ) : (
                       <>
                         {messages.length === 0 && (
-                          <div className="flex items-center justify-center h-full">
-                            <p className="text-[13px] text-text-secondary">{t('No messages yet. Say hello to {name} and agree on the details together.', { name: active.with.name.split(' ')[0] })}</p>
+                          <div className="flex items-center justify-center h-full px-4">
+                            <p className="text-[13px] text-text-secondary text-center">{t('No messages yet. Say hello to {name} and agree on the details together.', { name: active.with.name.split(' ')[0] })}</p>
                           </div>
                         )}
                         {messages.map(msg => (
                           <div key={msg.id} className={`flex ${msg.from === 'me' ? 'justify-end' : 'justify-start'}`}>
-                            <div className={`max-w-[70%] px-4 py-2.5 rounded-2xl ${
+                            <div className={`max-w-[85%] md:max-w-[70%] px-3.5 md:px-4 py-2 md:py-2.5 rounded-2xl ${
                               msg.from === 'me'
                                 ? 'bg-terra text-cream rounded-br-md'
                                 : 'bg-surface-alt text-cream rounded-bl-md'
                             }`}>
-                              <p className="text-[13px] whitespace-pre-line break-words">{msg.text}</p>
+                              <p className="text-[14px] md:text-[13px] whitespace-pre-line break-words [overflow-wrap:anywhere]">{msg.text}</p>
                               <p className={`text-[10px] mt-1 ${msg.from === 'me' ? 'text-cream/60' : 'text-text-secondary'}`}>
                                 {msg.failed
                                   ? t('Not sent')
@@ -295,25 +298,26 @@ export default function Messages() {
                             </div>
                           </div>
                         ))}
-                        <div ref={messagesEndRef} />
                       </>
                     )}
                   </div>
 
-                  <form onSubmit={handleSend} className="p-4 border-t border-border">
+                  <form onSubmit={handleSend} className="p-3 md:p-4 border-t border-border pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:pb-4">
                     <div className="flex gap-2">
                       <input
                         type="text"
                         value={newMessage}
                         onChange={e => setNewMessage(e.target.value)}
                         placeholder={t('Type a message...')}
-                        className="flex-1 px-4 py-2.5 bg-surface-alt border border-border rounded-full text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30"
+                        enterKeyHint="send"
+                        autoComplete="off"
+                        className="flex-1 min-w-0 px-4 py-2.5 bg-surface-alt border border-border rounded-full text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30"
                       />
                       <button
                         type="submit"
                         disabled={!newMessage.trim()}
                         aria-label={t('Send')}
-                        className="w-10 h-10 bg-terra rounded-full flex items-center justify-center hover:shadow-terra transition-all disabled:opacity-40"
+                        className="w-11 h-11 shrink-0 bg-terra rounded-full flex items-center justify-center hover:shadow-terra transition-all disabled:opacity-40"
                       >
                         <Send className="w-4 h-4 text-cream" />
                       </button>

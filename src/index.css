@@ -178,3 +178,58 @@ body {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
+
+/* ------------------------------------------------------------------ Mobile */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Safety net: nothing should push the page sideways on a phone. `clip`
+   (unlike `hidden`) keeps position: sticky working. */
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 767px) {
+  /* iOS zooms into any field under 16px when it gets focus. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  /* The full-screen grain filter is costly to paint on phones. */
+  .noise {
+    display: none;
+  }
+}
+
+/* Space taken by the fixed navbar (keep in sync with Navbar's spacer). */
+:root {
+  --nav-h: calc(72px + env(safe-area-inset-top, 0px));
+}
+@media (min-width: 768px) {
+  :root {
+    --nav-h: 96px;
+  }
+}
+
+/* Chat fills the screen under the navbar; dvh follows the mobile browser
+   bar and the on-screen keyboard. */
+.chat-height {
+  height: calc(100vh - var(--nav-h));
+  height: calc(100dvh - var(--nav-h));
+}
+@media (min-width: 768px) {
+  .chat-height {
+    height: calc(100vh - var(--nav-h) - 64px);
+    height: calc(100dvh - var(--nav-h) - 64px);
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

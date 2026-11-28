@@ -16,7 +16,7 @@ export default function FreelancerCard({ freelancer }) {
         <div className="bg-card rounded-[calc(1.5rem-4px)] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.02)]">
           <div className="flex items-center gap-3.5">
             <div className="relative">
-              <img
+              <img loading="lazy" decoding="async"
                 src={freelancer.avatar}
                 alt={freelancer.name}
                 className="w-12 h-12 rounded-xl object-cover ring-1 ring-border"

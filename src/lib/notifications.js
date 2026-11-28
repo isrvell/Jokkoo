@@ -45,9 +45,15 @@ export async function getUnreadCount(userId) {
  * Call back with each new notification for this user (created by database
  * triggers). Returns a function that stops listening.
  */
+let channelSeq = 0;
+
 export function subscribeToNotifications(userId, callback) {
+  // Each listener needs its own channel name: supabase.channel() hands back
+  // the existing channel for a name already in use, and adding a listener to
+  // it after subscribe() throws. The navbar and the Notifications page both
+  // listen at once, so a shared name blanked the Notifications page.
   const channel = supabase
-    .channel(`notifications:${userId}`)
+    .channel(`notifications:${userId}:${++channelSeq}`)
     .on(
       'postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },

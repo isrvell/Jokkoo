@@ -29,7 +29,7 @@ export default function JobCard({ job }) {
         {job.timeline && <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {job.timeline}</span>}
         {job.client && (
           <span className="flex items-center gap-1.5 ml-auto">
-            <img src={avatarFor(job.client.name, job.client.avatar_url)} alt="" className="w-5 h-5 rounded-full object-cover" />
+            <img loading="lazy" decoding="async" src={avatarFor(job.client.name, job.client.avatar_url)} alt="" className="w-5 h-5 rounded-full object-cover" />
             {job.client.name}
           </span>
         )}

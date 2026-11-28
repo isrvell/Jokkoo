@@ -1,7 +1,22 @@
 import { translate, translatePlural, locale } from '../i18n/translate';
 
+/**
+ * Profile picture, or a built-in initials picture when there is none. The
+ * fallback is an inline SVG, so it costs no extra download on slow mobile
+ * connections (it used to be a request to an external avatar service).
+ */
 export function avatarFor(name, url) {
-  return url || `https://ui-avatars.com/api/?name=${encodeURIComponent(name || 'U')}&background=c2703e&color=fff`;
+  if (url) return url;
+  const initials = (name || 'U')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(w => w[0] || '')
+    .join('')
+    .toUpperCase()
+    .replace(/[<>&"']/g, '') || 'U';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#c2703e"/><text x="32" y="32" dy=".35em" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="700" fill="#fff">${initials}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 export function timeAgo(dateStr) {

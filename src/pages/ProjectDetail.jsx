@@ -98,7 +98,7 @@ export default function ProjectDetail() {
 
         {/* Project Image */}
         <div className="rounded-2xl overflow-hidden bg-card aspect-video">
-          <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
+          <img decoding="async" src={project.image} alt={project.title} className="w-full h-full object-cover" />
         </div>
 
         {/* Info */}
@@ -144,7 +144,7 @@ export default function ProjectDetail() {
             <div className="bg-card rounded-2xl p-5">
               <p className="text-[11px] uppercase tracking-wider text-muted font-medium mb-3">{t('Created by')}</p>
               <Link to={`/people/${project.creator.id}`} className="flex items-center gap-3 group">
-                <img src={project.creator.avatar} alt={project.creator.name} className="w-10 h-10 rounded-full object-cover" />
+                <img loading="lazy" decoding="async" src={project.creator.avatar} alt={project.creator.name} className="w-10 h-10 rounded-full object-cover" />
                 <div>
                   <p className="text-[13px] font-semibold text-cream group-hover:text-accent transition-colors flex items-center gap-1">
                     {project.creator.name}
