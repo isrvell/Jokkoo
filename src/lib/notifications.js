@@ -38,8 +38,12 @@ export async function getUnreadCount(userId) {
   return count || 0;
 }
 
+/**
+ * Call back with each new notification for this user (created by database
+ * triggers). Returns a function that stops listening.
+ */
 export function subscribeToNotifications(userId, callback) {
-  return supabase
+  const channel = supabase
     .channel(`notifications:${userId}`)
     .on(
       'postgres_changes',
@@ -47,4 +51,7 @@ export function subscribeToNotifications(userId, callback) {
       payload => callback(payload.new)
     )
     .subscribe();
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }

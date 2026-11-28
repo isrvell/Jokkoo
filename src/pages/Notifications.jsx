@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Heart, MessageSquare, UserPlus, Briefcase, DollarSign, Check } from 'lucide-react';
+import { Bell, Heart, MessageSquare, UserPlus, Briefcase, DollarSign, Check, FileText, Star, Handshake } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getNotifications, markNotificationRead, markAllNotificationsRead } from '../lib/notifications';
+import { getNotifications, markNotificationRead, markAllNotificationsRead, subscribeToNotifications } from '../lib/notifications';
+import { timeAgo } from '../lib/format';
 
 const iconMap = {
   hire: Briefcase,
@@ -10,6 +11,9 @@ const iconMap = {
   message: MessageSquare,
   follow: UserPlus,
   payment: DollarSign,
+  proposal: FileText,
+  contract: Handshake,
+  review: Star,
 };
 
 const colorMap = {
@@ -18,16 +22,22 @@ const colorMap = {
   message: 'bg-terra/[0.08] text-terra',
   follow: 'bg-purple-900/20 text-purple-400',
   payment: 'bg-emerald-900/20 text-emerald-400',
+  proposal: 'bg-blue-900/20 text-blue-400',
+  contract: 'bg-emerald-900/20 text-emerald-400',
+  review: 'bg-yellow-900/20 text-yellow-400',
 };
 
-function timeAgo(dateStr) {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+function toItem(n) {
+  return {
+    id: n.id,
+    type: n.type,
+    title: n.title,
+    message: n.message,
+    avatar: n.avatar || null,
+    time: n.created_at,
+    read: n.read,
+    link: n.link || '/dashboard',
+  };
 }
 
 export default function Notifications() {
@@ -39,24 +49,17 @@ export default function Notifications() {
   useEffect(() => {
     if (!user) return;
     getNotifications(user.id)
-      .then(data => {
-        if (data?.length) {
-          setNotifications(data.map(n => ({
-            id: n.id,
-            type: n.type,
-            title: n.title,
-            message: n.message,
-            avatar: n.avatar || null,
-            time: n.created_at,
-            read: n.read,
-            link: n.link || '/dashboard',
-          })));
-        } else {
-          setNotifications([]);
-        }
-      })
-      .catch(() => setNotifications(mockNotifications))
+      .then(data => setNotifications((data || []).map(toItem)))
+      .catch(() => setNotifications([]))
       .finally(() => setLoading(false));
+  }, [user]);
+
+  // New notifications appear at the top without a reload.
+  useEffect(() => {
+    if (!user) return;
+    return subscribeToNotifications(user.id, row => {
+      setNotifications(prev => (prev.some(n => n.id === row.id) ? prev : [toItem(row), ...prev]));
+    });
   }, [user]);
 
   const unreadCount = notifications.filter(n => !n.read).length;

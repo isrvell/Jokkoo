@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Send, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getConversations, getMessages, getUnreadCounts, sendMessage as sendMsg, markMessagesRead, subscribeToMyMessages } from '../lib/messages';
@@ -30,8 +31,15 @@ function upsertMessage(list, msg) {
 
 export default function Messages() {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [conversations, setConversations] = useState([]);
-  const [activeId, setActiveId] = useState(null);
+  // The open conversation lives in the URL (?c=123) so profile, project and
+  // notification links can open a specific chat.
+  const activeId = Number(searchParams.get('c')) || null;
+  const setActiveId = useCallback(
+    id => setSearchParams(id ? { c: String(id) } : {}, { replace: false }),
+    [setSearchParams]
+  );
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [search, setSearch] = useState('');
@@ -56,7 +64,7 @@ export default function Messages() {
         const other = c.participant_1 === user.id ? c.participant_2_profile : c.participant_1_profile;
         return {
           id: c.id,
-          with: { name: other?.name || 'User', avatar: other?.avatar_url || '', role: other?.role || '' },
+          with: { id: other?.id, name: other?.name || 'User', avatar: other?.avatar_url || '', role: other?.role || '' },
           lastActive: c.last_message_at,
           unread: c.id === activeIdRef.current ? 0 : unread[c.id] || 0,
         };
@@ -249,7 +257,7 @@ export default function Messages() {
                       </div>
                     )}
                     <div>
-                      <p className="text-[14px] font-semibold text-cream">{active.with.name}</p>
+                      <Link to={`/people/${active.with.id}`} className="text-[14px] font-semibold text-cream hover:text-terra">{active.with.name}</Link>
                       <p className="text-[11px] text-text-secondary">{active.with.role}</p>
                     </div>
                   </div>
@@ -261,6 +269,11 @@ export default function Messages() {
                       </div>
                     ) : (
                       <>
+                        {messages.length === 0 && (
+                          <div className="flex items-center justify-center h-full">
+                            <p className="text-[13px] text-text-secondary">No messages yet. Say hello to {active.with.name.split(' ')[0]}.</p>
+                          </div>
+                        )}
                         {messages.map(msg => (
                           <div key={msg.id} className={`flex ${msg.from === 'me' ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-[70%] px-4 py-2.5 rounded-2xl ${
@@ -268,7 +281,7 @@ export default function Messages() {
                                 ? 'bg-terra text-cream rounded-br-md'
                                 : 'bg-surface-alt text-cream rounded-bl-md'
                             }`}>
-                              <p className="text-[13px]">{msg.text}</p>
+                              <p className="text-[13px] whitespace-pre-line break-words">{msg.text}</p>
                               <p className={`text-[10px] mt-1 ${msg.from === 'me' ? 'text-cream/60' : 'text-text-secondary'}`}>
                                 {msg.failed
                                   ? 'Not sent'

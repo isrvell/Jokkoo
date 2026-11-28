@@ -1,4 +1,26 @@
 import { supabase } from './supabase';
+import { avatarFor, sanitizeSearch } from './format';
+
+const PROJECT_SELECT = '*, creator:profiles!projects_creator_id_fkey(id, name, role, avatar_url, rating, hires, earnings)';
+
+/** Shape a project row for ProjectCard / ProjectDetail. */
+export function normalizeProject(p) {
+  return {
+    ...p,
+    likes: p.likes || 0,
+    views: p.views || 0,
+    image: p.images?.[0] || `https://picsum.photos/seed/proj${p.id}/600/400`,
+    creator: {
+      id: p.creator?.id || p.creator_id,
+      name: p.creator?.name || 'Unknown',
+      role: p.creator?.role || '',
+      avatar: avatarFor(p.creator?.name, p.creator?.avatar_url),
+      rating: Number(p.creator?.rating) || 0,
+      hires: p.creator?.hires || 0,
+      earnings: p.creator?.earnings || '$0',
+    },
+  };
+}
 
 export async function createProject(project) {
   const { data, error } = await supabase
@@ -13,7 +35,7 @@ export async function createProject(project) {
 export async function getProjects({ category, limit = 20, offset = 0 } = {}) {
   let query = supabase
     .from('projects')
-    .select('*, creator:profiles(id, name, role, avatar_url)')
+    .select(PROJECT_SELECT)
     .eq('status', 'published')
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
@@ -24,17 +46,31 @@ export async function getProjects({ category, limit = 20, offset = 0 } = {}) {
 
   const { data, error } = await query;
   if (error) throw error;
-  return data;
+  return (data || []).map(normalizeProject);
+}
+
+export async function searchProjects(q, limit = 24) {
+  const term = sanitizeSearch(q);
+  if (!term) return [];
+  const { data, error } = await supabase
+    .from('projects')
+    .select(PROJECT_SELECT)
+    .eq('status', 'published')
+    .or(`title.ilike.%${term}%,description.ilike.%${term}%,category.ilike.%${term}%,skills.cs.{"${term}"}`)
+    .order('likes', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data || []).map(normalizeProject);
 }
 
 export async function getProject(id) {
   const { data, error } = await supabase
     .from('projects')
-    .select('*, creator:profiles(id, name, role, avatar_url)')
+    .select(PROJECT_SELECT)
     .eq('id', id)
     .single();
   if (error) throw error;
-  return data;
+  return normalizeProject(data);
 }
 
 export async function getUserProjects(userId) {
@@ -55,6 +91,18 @@ export async function deleteProject(id) {
   if (error) throw error;
 }
 
+export async function hasLiked(userId, projectId) {
+  if (!userId) return false;
+  const { count, error } = await supabase
+    .from('project_likes')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('project_id', projectId);
+  if (error) throw error;
+  return (count || 0) > 0;
+}
+
+// projects.likes is kept in sync by a database trigger.
 export async function likeProject(userId, projectId) {
   const { error } = await supabase
     .from('project_likes')
@@ -68,5 +116,11 @@ export async function unlikeProject(userId, projectId) {
     .delete()
     .eq('user_id', userId)
     .eq('project_id', projectId);
+  if (error) throw error;
+}
+
+/** Count a view (the database ignores the creator's own views). */
+export async function recordProjectView(projectId) {
+  const { error } = await supabase.rpc('increment_project_view', { p_project_id: Number(projectId) });
   if (error) throw error;
 }

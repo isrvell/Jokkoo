@@ -1,21 +1,45 @@
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { X, Send, CheckCircle } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { sendOffer } from '../lib/hiring';
+import { errorText } from '../lib/format';
 
+const inputClass =
+  'w-full px-3.5 py-2 bg-surface border-none rounded-xl text-[13px] text-cream focus:outline-none focus:ring-2 focus:ring-accent/30';
+
+/**
+ * Hire someone directly: sends them a contract offer (and a message) that
+ * they accept or decline under Contracts.
+ */
 export default function HireModal({ freelancer, onClose }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [sent, setSent] = useState(false);
-  const [form, setForm] = useState({
-    subject: '',
-    message: '',
-    budget: '',
-    timeline: '',
-  });
-
-  function handleSubmit(e) {
-    e.preventDefault();
-    setSent(true);
-  }
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({ title: '', description: '', amount: '', timeline: '' });
 
   if (!freelancer) return null;
+  const firstName = freelancer.name.split(' ')[0];
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    setSending(true);
+    setError('');
+    try {
+      await sendOffer({ freelancerId: freelancer.id, ...form });
+      setSent(true);
+    } catch (err) {
+      setError(errorText(err, 'Could not send the offer.'));
+    } finally {
+      setSending(false);
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -23,9 +47,9 @@ export default function HireModal({ freelancer, onClose }) {
       <div className="relative bg-card rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
         <div className="sticky top-0 bg-card border-b border-border px-5 py-4 flex items-center justify-between rounded-t-2xl">
           <h2 className="text-[15px] font-semibold text-cream">
-            {sent ? 'Sent!' : `Hire ${freelancer.name.split(' ')[0]}`}
+            {sent ? 'Offer sent' : `Hire ${firstName}`}
           </h2>
-          <button onClick={onClose} className="p-1 hover:bg-surface rounded-lg transition-colors">
+          <button onClick={onClose} className="p-1 hover:bg-surface rounded-lg transition-colors" aria-label="Close">
             <X className="w-4 h-4 text-muted" />
           </button>
         </div>
@@ -34,13 +58,25 @@ export default function HireModal({ freelancer, onClose }) {
           {sent ? (
             <div className="text-center py-6">
               <CheckCircle className="w-12 h-12 text-accent mx-auto mb-3" />
-              <h3 className="text-[15px] font-semibold text-cream">Request sent!</h3>
-              <p className="text-[13px] text-muted mt-2 max-w-[260px] mx-auto">
-                {freelancer.name.split(' ')[0]} will respond within 24-48 hours.
+              <h3 className="text-[15px] font-semibold text-cream">Offer sent to {firstName}</h3>
+              <p className="text-[13px] text-muted mt-2 max-w-[280px] mx-auto">
+                {firstName} can accept or decline it. We also put it in your messages so you can talk it through.
               </p>
-              <button onClick={onClose} className="mt-5 px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full">
-                Done
-              </button>
+              <div className="mt-5 flex justify-center gap-2">
+                <Link to="/contracts" className="px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full">
+                  View contracts
+                </Link>
+                <button onClick={onClose} className="px-5 py-2 bg-surface text-cream text-[13px] font-medium rounded-full">
+                  Done
+                </button>
+              </div>
+            </div>
+          ) : !user ? (
+            <div className="text-center py-6">
+              <p className="text-[13px] text-muted">Log in to send {firstName} an offer.</p>
+              <Link to="/login" className="mt-4 inline-block px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full">
+                Log in
+              </Link>
             </div>
           ) : (
             <>
@@ -54,13 +90,14 @@ export default function HireModal({ freelancer, onClose }) {
 
               <form onSubmit={handleSubmit} className="space-y-3.5">
                 <div>
-                  <label className="block text-[12px] font-medium text-cream mb-1">Project title</label>
+                  <label className="block text-[12px] font-medium text-cream mb-1">What do you need?</label>
                   <input
                     type="text"
                     required
-                    value={form.subject}
-                    onChange={e => setForm({ ...form, subject: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-surface border-none rounded-xl text-[13px] focus:outline-none focus:ring-2 focus:ring-accent/30"
+                    maxLength={140}
+                    value={form.title}
+                    onChange={e => setForm({ ...form, title: e.target.value })}
+                    className={inputClass}
                     placeholder="e.g. Website redesign"
                   />
                 </div>
@@ -68,51 +105,47 @@ export default function HireModal({ freelancer, onClose }) {
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
                     <label className="block text-[12px] font-medium text-cream mb-1">Budget</label>
-                    <select
-                      value={form.budget}
-                      onChange={e => setForm({ ...form, budget: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-surface border-none rounded-xl text-[13px] focus:outline-none focus:ring-2 focus:ring-accent/30"
-                    >
-                      <option value="">Select</option>
-                      <option value="<1k">Under $1K</option>
-                      <option value="1k-5k">$1K - $5K</option>
-                      <option value="5k-10k">$5K - $10K</option>
-                      <option value="10k+">$10K+</option>
-                    </select>
+                    <input
+                      type="text"
+                      value={form.amount}
+                      onChange={e => setForm({ ...form, amount: e.target.value })}
+                      className={inputClass}
+                      placeholder="e.g. 150,000"
+                    />
                   </div>
                   <div>
                     <label className="block text-[12px] font-medium text-cream mb-1">Timeline</label>
-                    <select
+                    <input
+                      type="text"
                       value={form.timeline}
                       onChange={e => setForm({ ...form, timeline: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-surface border-none rounded-xl text-[13px] focus:outline-none focus:ring-2 focus:ring-accent/30"
-                    >
-                      <option value="">Select</option>
-                      <option value="1week">&lt; 1 week</option>
-                      <option value="2weeks">1-2 weeks</option>
-                      <option value="1month">1 month</option>
-                      <option value="ongoing">Ongoing</option>
-                    </select>
+                      className={inputClass}
+                      placeholder="e.g. 2 weeks"
+                    />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[12px] font-medium text-cream mb-1">Message</label>
+                  <label className="block text-[12px] font-medium text-cream mb-1">Details</label>
                   <textarea
                     required
-                    rows={3}
-                    value={form.message}
-                    onChange={e => setForm({ ...form, message: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-surface border-none rounded-xl text-[13px] focus:outline-none focus:ring-2 focus:ring-accent/30 resize-none"
-                    placeholder="Describe what you need..."
+                    rows={4}
+                    maxLength={5000}
+                    value={form.description}
+                    onChange={e => setForm({ ...form, description: e.target.value })}
+                    className={`${inputClass} resize-none`}
+                    placeholder="Describe the work and what you expect at the end..."
                   />
                 </div>
 
+                {error && <p className="text-[12px] text-red-400">{error}</p>}
+
                 <button
                   type="submit"
-                  className="w-full py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors flex items-center justify-center gap-2"
+                  disabled={sending}
+                  className="w-full py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  <Send className="w-3.5 h-3.5" /> Send Request
+                  <Send className="w-3.5 h-3.5" /> {sending ? 'Sending...' : 'Send offer'}
                 </button>
               </form>
             </>

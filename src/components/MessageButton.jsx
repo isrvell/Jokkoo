@@ -1,0 +1,50 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { MessageSquare } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { startConversation } from '../lib/messages';
+import { errorText } from '../lib/format';
+
+/**
+ * Opens (or creates) the conversation with `userId` and goes to it.
+ * Signed-out visitors are sent to log in first.
+ */
+export default function MessageButton({ userId, name, className = '' }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  if (user && user.id === userId) return null;
+
+  async function handleClick() {
+    if (!user) {
+      navigate('/login', { state: { from: window.location.pathname } });
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const id = await startConversation(userId);
+      navigate(`/messages?c=${id}`);
+    } catch (err) {
+      setError(errorText(err, 'Could not open the conversation.'));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-stretch">
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={busy}
+        className={`inline-flex items-center justify-center gap-2 px-5 py-2 bg-surface-alt border border-border text-cream text-[13px] font-semibold rounded-full hover:border-terra/30 transition-colors disabled:opacity-50 ${className}`}
+      >
+        <MessageSquare className="w-3.5 h-3.5" />
+        {busy ? 'Opening...' : `Message${name ? ` ${name.split(' ')[0]}` : ''}`}
+      </button>
+      {error && <p className="text-[11px] text-red-400 mt-1">{error}</p>}
+    </div>
+  );
+}

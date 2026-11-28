@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SocialAuth from '../components/SocialAuth';
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Send people back where they were (e.g. a profile they wanted to message).
+  const from = typeof location.state?.from === 'string' && location.state.from.startsWith('/') ? location.state.from : '/dashboard';
   const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({ email: '', password: '' });
@@ -22,7 +25,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login({ email: form.email, password: form.password });
-      navigate('/dashboard');
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid credentials. Please try again.');
     } finally {
