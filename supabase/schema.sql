@@ -1,5 +1,6 @@
 -- Contra Platform - Supabase Schema
--- Run this in the Supabase SQL Editor to set up the database
+-- Run this in the Supabase SQL Editor to set up the database,
+-- then run every file in supabase/migrations/ in filename order.
 
 -- Profiles (extends Supabase auth.users)
 create table if not exists public.profiles (

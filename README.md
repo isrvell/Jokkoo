@@ -17,6 +17,11 @@ cp .env.example .env   # add your Supabase keys
 npm run dev
 ```
 
+## Database
+
+Run `supabase/schema.sql` in the Supabase SQL Editor, then each file in
+`supabase/migrations/` in filename order. Migrations are safe to re-run.
+
 ## Deploy
 
 Hosted on Vercel. Push to `main` triggers auto-deploy.
