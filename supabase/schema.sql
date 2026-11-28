@@ -23,6 +23,7 @@ create table if not exists public.profiles (
   hires integer default 0,
   earnings text default '0 FCFA',
   featured boolean default false,
+  email_notifications boolean not null default true,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );

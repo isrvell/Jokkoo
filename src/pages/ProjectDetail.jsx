@@ -4,6 +4,7 @@ import { Heart, Eye, Star, Briefcase } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import HireModal from '../components/HireModal';
 import MessageButton from '../components/MessageButton';
+import ShareButtons from '../components/ShareButtons';
 import { useAuth } from '../context/AuthContext';
 import { getProject, hasLiked, likeProject, unlikeProject, recordProjectView } from '../lib/projects';
 import { formatPrice } from '../lib/format';
@@ -135,6 +136,11 @@ export default function ProjectDetail() {
                 ))}
               </div>
             )}
+            <ShareButtons
+              className="mt-5"
+              path={`/projects/${project.id}`}
+              text={t('{title} by {name} on Jokkoo', { title: project.title, name: project.creator.name })}
+            />
           </div>
 
           {/* Creator */}

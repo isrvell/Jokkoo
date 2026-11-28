@@ -5,6 +5,7 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import ProjectCard from '../components/ProjectCard';
 import HireModal from '../components/HireModal';
 import MessageButton from '../components/MessageButton';
+import ShareButtons from '../components/ShareButtons';
 import { useAuth } from '../context/AuthContext';
 import { getProfile, getProfileProjects, getReviews, normalizeProfile } from '../lib/profiles';
 import { avatarFor, formatPrice, timeAgo } from '../lib/format';
@@ -143,6 +144,14 @@ export default function FreelancerProfile() {
                   </span>
                 ))}
               </div>
+
+              <ShareButtons
+                className="mt-5"
+                path={`/people/${freelancer.id}`}
+                text={isMe
+                  ? t('My profile on Jokkoo: {name}', { name: freelancer.name })
+                  : t('{name} on Jokkoo', { name: freelancer.name })}
+              />
             </div>
 
             {isMe ? (

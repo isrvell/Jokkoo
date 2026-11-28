@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Clock, Wallet, Star } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import MessageButton from '../components/MessageButton';
+import ShareButtons from '../components/ShareButtons';
 import { useAuth } from '../context/AuthContext';
 import {
   getJob, getProposalsForJob, submitProposal, withdrawProposal,
@@ -162,6 +163,11 @@ export default function JobDetail() {
                   ))}
                 </div>
               )}
+              <ShareButtons
+                className="mt-5"
+                path={`/jobs/${job.id}`}
+                text={t('Job on Jokkoo: {title}', { title: job.title })}
+              />
             </div>
 
             {error && <p className="text-[13px] text-red-400">{error}</p>}
