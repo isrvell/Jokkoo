@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 import { sanitizeSearch } from './format';
 
 // Admin moderation. Every write goes through a database function that checks
-// admin rights itself (see supabase/migrations/20261128130000_admin_moderation.sql),
+// admin rights itself (see supabase/migrations/20261128140000_admin_moderation.sql),
 // so the admin page is only a remote control: hiding it is not what keeps
 // other users out.
 
