@@ -84,7 +84,7 @@ export default function HireModal({ freelancer, onClose }) {
           ) : (
             <>
               <div className="flex items-center gap-3 mb-5 p-3 bg-surface rounded-xl">
-                <img src={freelancer.avatar} alt={freelancer.name} className="w-9 h-9 rounded-full object-cover" />
+                <img loading="lazy" decoding="async" src={freelancer.avatar} alt={freelancer.name} className="w-9 h-9 rounded-full object-cover" />
                 <div className="min-w-0">
                   <p className="text-[13px] font-medium text-cream">{freelancer.name}</p>
                   <p className="text-[11px] text-muted">{freelancer.role}</p>

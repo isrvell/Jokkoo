@@ -45,7 +45,7 @@ export default function About() {
       {/* Values */}
       <div className="max-w-[800px] mx-auto px-5 lg:px-8 pb-10">
         <h2 className="text-[18px] font-bold text-cream mb-5 text-center">{t('Our values')}</h2>
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {values.map(v => (
             <div key={v.title} className="bg-card rounded-xl p-5 flex gap-3">
               <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">

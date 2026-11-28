@@ -104,7 +104,7 @@ export default function Dashboard() {
           ))}
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Quick Actions */}
@@ -152,7 +152,7 @@ export default function Dashboard() {
                     className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-alt transition-colors"
                   >
                     {project.image || project.images?.[0] ? (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={project.image || project.images[0]}
                         alt={project.title}
                         className="w-12 h-12 rounded-lg object-cover"
@@ -223,7 +223,7 @@ export default function Dashboard() {
                     to={`/people/${person.id}`}
                     className="flex items-center gap-3 p-2 rounded-lg hover:bg-surface-alt transition-colors"
                   >
-                    <img src={person.avatar} alt={person.name} className="w-9 h-9 rounded-full object-cover" />
+                    <img loading="lazy" decoding="async" src={person.avatar} alt={person.name} className="w-9 h-9 rounded-full object-cover" />
                     <div className="flex-1 min-w-0">
                       <p className="text-[13px] font-medium text-cream truncate">{person.name}</p>
                       <p className="text-[11px] text-text-secondary">{person.role}</p>

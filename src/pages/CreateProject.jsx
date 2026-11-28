@@ -87,7 +87,7 @@ export default function CreateProject() {
             <div className="grid grid-cols-3 gap-3 mb-3">
               {form.images.map(img => (
                 <div key={img.id} className="relative aspect-[3/2] rounded-xl overflow-hidden group">
-                  <img src={img.url} alt="" className="w-full h-full object-cover" />
+                  <img loading="lazy" decoding="async" src={img.url} alt="" className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => removeImage(img.id)}
@@ -190,10 +190,10 @@ export default function CreateProject() {
                 value={newSkill}
                 onChange={e => setNewSkill(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addSkill(e)}
-                className="flex-1 px-3.5 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                className="flex-1 min-w-0 px-3.5 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                 placeholder={t('Add a skill tag...')}
               />
-              <button type="button" onClick={addSkill} className="px-3 py-2 bg-terra text-cream rounded-xl text-[13px]">
+              <button type="button" onClick={addSkill} className="shrink-0 px-3 py-2 bg-terra text-cream rounded-xl text-[13px]">
                 {t('Add')}
               </button>
             </div>

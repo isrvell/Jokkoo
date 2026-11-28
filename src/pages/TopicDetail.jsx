@@ -54,7 +54,7 @@ export default function TopicDetail() {
         {/* Contributors */}
         <div className="mt-8">
           <h2 className="text-[16px] font-semibold text-cream mb-4">{t('Top contributors')}</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {freelancers.slice(0, 3).map(f => <FreelancerCard key={f.id} freelancer={f} />)}
           </div>
         </div>

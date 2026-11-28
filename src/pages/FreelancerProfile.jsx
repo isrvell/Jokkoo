@@ -90,7 +90,7 @@ export default function FreelancerProfile() {
         {/* Profile Card */}
         <div className="bg-card rounded-2xl p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row items-start gap-5">
-            <img
+            <img decoding="async"
               src={freelancer.avatar}
               alt={freelancer.name}
               className="w-20 h-20 rounded-full object-cover"
@@ -172,7 +172,7 @@ export default function FreelancerProfile() {
         <div className="mt-8">
           <h2 className="text-[16px] font-semibold text-cream mb-4">{t('Projects')}</h2>
           {freelancerProjects.length > 0 ? (
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {freelancerProjects.map(project => (
                 <ProjectCard key={project.id} project={project} />
               ))}
@@ -192,7 +192,7 @@ export default function FreelancerProfile() {
               {reviews.map(r => (
                 <div key={r.id} className="bg-card rounded-2xl p-5">
                   <div className="flex items-center gap-3">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={avatarFor(r.reviewer?.name, r.reviewer?.avatar_url)}
                       alt=""
                       className="w-8 h-8 rounded-full object-cover"
