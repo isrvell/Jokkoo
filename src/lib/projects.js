@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
 import { avatarFor, sanitizeSearch } from './format';
 
-const PROJECT_SELECT = '*, creator:profiles!projects_creator_id_fkey(id, name, role, avatar_url, rating, hires, type, price_min, price_max, price_unit)';
+const PROJECT_SELECT = '*, creator:profiles!projects_creator_id_fkey(id, name, role, avatar_url, rating, hires, type, price_min, price_max, price_unit, verified)';
 
 /** Shape a project row for ProjectCard / ProjectDetail. */
 export function normalizeProject(p) {
@@ -21,6 +21,7 @@ export function normalizeProject(p) {
       priceMin: p.creator?.price_min ?? null,
       priceMax: p.creator?.price_max ?? null,
       priceUnit: p.creator?.price_unit || 'project',
+      verified: p.creator?.verified || false,
     },
   };
 }

@@ -5,7 +5,7 @@ import { normalizeType, TALENT_TYPES, PROFILE_TYPES } from './profileTypes';
 
 // Public columns only: email stays out of lists other people can see.
 export const PUBLIC_PROFILE_COLUMNS =
-  'id, name, role, type, bio, location, website, price_min, price_max, price_unit, avatar_url, skills, social, rating, hires, earnings, featured, created_at';
+  'id, name, role, type, bio, location, website, price_min, price_max, price_unit, avatar_url, skills, social, rating, hires, earnings, featured, verified, created_at';
 
 /** Shape a profile row for FreelancerCard and friends. */
 export function normalizeProfile(p) {
@@ -20,6 +20,7 @@ export function normalizeProfile(p) {
     hires: p.hires || 0,
     skills: p.skills || [],
     featured: p.featured || false,
+    verified: p.verified || false,
     bio: p.bio || '',
     location: p.location || '',
     type: normalizeType(p.type),
@@ -114,7 +115,7 @@ export async function getProfile(id) {
 export async function getProfileProjects(userId) {
   const { data, error } = await supabase
     .from('projects')
-    .select('*, creator:profiles!projects_creator_id_fkey(id, name, role, avatar_url)')
+    .select('*, creator:profiles!projects_creator_id_fkey(id, name, role, avatar_url, verified)')
     .eq('creator_id', userId)
     .eq('status', 'published')
     .order('created_at', { ascending: false });

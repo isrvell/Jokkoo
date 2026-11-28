@@ -6,6 +6,7 @@ import { I18nProvider } from './i18n/I18nContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
 import CookieConsent from './components/CookieConsent';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -38,6 +39,7 @@ const About = lazy(() => import('./pages/About'));
 const Careers = lazy(() => import('./pages/Careers'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
+const Admin = lazy(() => import('./pages/Admin'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function LoadingSpinner() {
@@ -87,6 +89,7 @@ function App() {
                 <Route path="/jobs/new" element={<ProtectedRoute><PostJob /></ProtectedRoute>} />
                 <Route path="/jobs/:id" element={<JobDetail />} />
                 <Route path="/contracts" element={<ProtectedRoute><Contracts /></ProtectedRoute>} />
+                <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
                 <Route path="/search" element={<SearchResults />} />
                 <Route path="/topics/:name" element={<TopicDetail />} />
                 <Route path="/community" element={<Community />} />
