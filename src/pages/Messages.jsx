@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { ArrowLeft, Send, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getConversations, getMessages, sendMessage as sendMsg, markMessagesRead, subscribeToMessages } from '../lib/messages';
+import { getConversations, getMessages, getUnreadCounts, sendMessage as sendMsg, markMessagesRead, subscribeToMyMessages } from '../lib/messages';
 
 function timeAgo(dateStr) {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -11,6 +11,21 @@ function timeAgo(dateStr) {
   if (hours < 24) return `${hours}h`;
   const days = Math.floor(hours / 24);
   return `${days}d`;
+}
+
+function toChatMessage(m, userId) {
+  return {
+    id: m.id,
+    from: m.sender_id === userId ? 'me' : 'them',
+    text: m.content,
+    time: m.created_at,
+  };
+}
+
+// Add or replace a message by id, keeping the list in time order.
+function upsertMessage(list, msg) {
+  const without = list.filter(m => m.id !== msg.id);
+  return [...without, msg].sort((a, b) => new Date(a.time) - new Date(b.time));
 }
 
 export default function Messages() {
@@ -23,72 +38,98 @@ export default function Messages() {
   const [loading, setLoading] = useState(true);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const messagesEndRef = useRef(null);
-  const subscriptionRef = useRef(null);
+  const activeIdRef = useRef(null);
+  const knownConversationIds = useRef(new Set());
 
   useEffect(() => {
+    activeIdRef.current = activeId;
+  }, [activeId]);
+
+  const loadConversations = useCallback(async () => {
     if (!user) return;
-    getConversations(user.id)
-      .then(data => {
-        if (data?.length) {
-          const formatted = data.map(c => {
-            const other = c.participant_1 === user.id ? c.participant_2_profile : c.participant_1_profile;
-            return {
-              id: c.id,
-              with: { name: other?.name || 'User', avatar: other?.avatar_url || '', role: other?.role || '' },
-              lastActive: c.last_message_at,
-              unread: 0,
-            };
-          });
-          setConversations(formatted);
-        } else {
-          setConversations([]);
-        }
-      })
-      .catch(() => {
-        setConversations([]);
-      })
-      .finally(() => setLoading(false));
+    try {
+      const [data, unread] = await Promise.all([
+        getConversations(user.id),
+        getUnreadCounts(user.id).catch(() => ({})),
+      ]);
+      const formatted = (data || []).map(c => {
+        const other = c.participant_1 === user.id ? c.participant_2_profile : c.participant_1_profile;
+        return {
+          id: c.id,
+          with: { name: other?.name || 'User', avatar: other?.avatar_url || '', role: other?.role || '' },
+          lastActive: c.last_message_at,
+          unread: c.id === activeIdRef.current ? 0 : unread[c.id] || 0,
+        };
+      });
+      knownConversationIds.current = new Set(formatted.map(c => c.id));
+      setConversations(formatted);
+    } catch {
+      setConversations([]);
+    } finally {
+      setLoading(false);
+    }
   }, [user]);
 
   useEffect(() => {
+    loadConversations();
+  }, [loadConversations]);
+
+  // Live updates: one realtime channel for every message the user can see.
+  useEffect(() => {
+    if (!user) return;
+    return subscribeToMyMessages(user.id, (row) => {
+      const isActive = row.conversation_id === activeIdRef.current;
+      const fromThem = row.sender_id !== user.id;
+
+      if (isActive) {
+        setMessages(prev => upsertMessage(prev, toChatMessage(row, user.id)));
+        if (fromThem) markMessagesRead(row.conversation_id, user.id).catch(() => {});
+      }
+
+      if (!knownConversationIds.current.has(row.conversation_id)) {
+        // Someone started a new conversation with us: reload the list.
+        loadConversations();
+        return;
+      }
+
+      setConversations(prev => {
+        const conv = prev.find(c => c.id === row.conversation_id);
+        if (!conv) return prev;
+        const updated = {
+          ...conv,
+          lastActive: row.created_at,
+          unread: !isActive && fromThem ? conv.unread + 1 : conv.unread,
+        };
+        return [updated, ...prev.filter(c => c.id !== row.conversation_id)];
+      });
+    });
+  }, [user, loadConversations]);
+
+  useEffect(() => {
     if (!activeId || !user) return;
+    let cancelled = false;
+    setMessages([]);
     setMessagesLoading(true);
+    setConversations(prev => prev.map(c => (c.id === activeId ? { ...c, unread: 0 } : c)));
     getMessages(activeId)
       .then(data => {
-        if (data?.length) {
-          setMessages(data.map(m => ({
-            id: m.id,
-            from: m.sender_id === user.id ? 'me' : 'them',
-            text: m.content,
-            time: m.created_at,
-          })));
-        } else {
-          setMessages([]);
-        }
+        if (cancelled) return;
+        // Merge rather than replace, so a message that arrived over realtime
+        // while this request was in flight isn't lost.
+        setMessages(prev =>
+          (data || []).reduce((list, m) => upsertMessage(list, toChatMessage(m, user.id)), prev)
+        );
         markMessagesRead(activeId, user.id).catch(() => {});
       })
       .catch(() => {
-        setMessages([]);
+        if (!cancelled) setMessages([]);
       })
-      .finally(() => setMessagesLoading(false));
-
-    if (subscriptionRef.current) {
-      subscriptionRef.current.unsubscribe();
-    }
-    subscriptionRef.current = subscribeToMessages(activeId, (newMsg) => {
-      setMessages(prev => [...prev, {
-        id: newMsg.id,
-        from: newMsg.sender_id === user.id ? 'me' : 'them',
-        text: newMsg.content,
-        time: newMsg.created_at,
-      }]);
-    });
+      .finally(() => {
+        if (!cancelled) setMessagesLoading(false);
+      });
 
     return () => {
-      if (subscriptionRef.current) {
-        subscriptionRef.current.unsubscribe();
-        subscriptionRef.current = null;
-      }
+      cancelled = true;
     };
   }, [activeId, user]);
 
@@ -105,12 +146,18 @@ export default function Messages() {
     e.preventDefault();
     if (!newMessage.trim() || !activeId || !user) return;
     const text = newMessage.trim();
+    const conversationId = activeId;
+    const tempId = `temp-${Date.now()}`;
     setNewMessage('');
-    setMessages(prev => [...prev, { id: Date.now(), from: 'me', text, time: new Date().toISOString() }]);
+    setMessages(prev => upsertMessage(prev, { id: tempId, from: 'me', text, time: new Date().toISOString(), pending: true }));
     try {
-      await sendMsg({ conversationId: activeId, senderId: user.id, content: text });
+      const saved = await sendMsg({ conversationId, senderId: user.id, content: text });
+      if (activeIdRef.current !== conversationId) return;
+      // Swap the optimistic copy for the saved row. If realtime already
+      // delivered it, upsertMessage replaces it instead of duplicating.
+      setMessages(prev => upsertMessage(prev.filter(m => m.id !== tempId), toChatMessage(saved, user.id)));
     } catch {
-      // Message already shown optimistically
+      setMessages(prev => prev.map(m => (m.id === tempId ? { ...m, pending: false, failed: true } : m)));
     }
   }
 
@@ -223,7 +270,11 @@ export default function Messages() {
                             }`}>
                               <p className="text-[13px]">{msg.text}</p>
                               <p className={`text-[10px] mt-1 ${msg.from === 'me' ? 'text-cream/60' : 'text-text-secondary'}`}>
-                                {new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                {msg.failed
+                                  ? 'Not sent'
+                                  : msg.pending
+                                    ? 'Sending...'
+                                    : new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </p>
                             </div>
                           </div>

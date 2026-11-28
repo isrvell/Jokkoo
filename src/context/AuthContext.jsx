@@ -7,12 +7,17 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  // True until the signed-in user's profile row has been fetched (or failed to).
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         setUser(session.user);
         fetchProfile(session.user.id);
+      } else {
+        setProfileLoading(false);
       }
       setLoading(false);
     });
@@ -24,6 +29,7 @@ export function AuthProvider({ children }) {
       } else {
         setUser(null);
         setProfile(null);
+        setProfileLoading(false);
       }
     });
 
@@ -31,12 +37,19 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function fetchProfile(userId) {
-    const { data } = await supabase
+    setProfileLoading(true);
+    setProfileError(null);
+    const { data, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
       .single();
-    if (data) setProfile(data);
+    if (data) {
+      setProfile(data);
+    } else {
+      setProfileError(error || new Error('Profile not found'));
+    }
+    setProfileLoading(false);
   }
 
   async function signup({ email, password, name, role, type }) {
@@ -76,6 +89,9 @@ export function AuthProvider({ children }) {
 
   async function updateProfile(updates) {
     if (!user) return;
+    // Never write to a profile we haven't loaded: the form would be built from
+    // empty defaults and the update would blank out the real data.
+    if (!profile) throw new Error('Profile not loaded yet');
     const { data, error } = await supabase
       .from('profiles')
       .update(updates)
@@ -91,6 +107,9 @@ export function AuthProvider({ children }) {
     user,
     profile,
     loading,
+    profileLoading,
+    profileError,
+    refreshProfile: () => user && fetchProfile(user.id),
     signup,
     login,
     logout,

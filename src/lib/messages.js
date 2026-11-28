@@ -35,12 +35,8 @@ export async function sendMessage({ conversationId, senderId, content }) {
     .select()
     .single();
   if (error) throw error;
-
-  await supabase
-    .from('conversations')
-    .update({ last_message_at: new Date().toISOString() })
-    .eq('id', conversationId);
-
+  // conversations.last_message_at is bumped by a database trigger
+  // (see supabase/migrations/20261128000000_lock_fields_and_realtime_messages.sql).
   return data;
 }
 
@@ -72,13 +68,36 @@ export async function markMessagesRead(conversationId, userId) {
   if (error) throw error;
 }
 
-export function subscribeToMessages(conversationId, callback) {
-  return supabase
-    .channel(`messages:${conversationId}`)
+export async function getUnreadCounts(userId) {
+  const { data, error } = await supabase
+    .from('messages')
+    .select('conversation_id')
+    .neq('sender_id', userId)
+    .eq('read', false);
+  if (error) throw error;
+  const counts = {};
+  for (const row of data) {
+    counts[row.conversation_id] = (counts[row.conversation_id] || 0) + 1;
+  }
+  return counts;
+}
+
+/**
+ * Listen for every new message the signed-in user is allowed to see.
+ * Row Level Security on `messages` limits the stream to the user's own
+ * conversations, so one channel covers both the open chat and the sidebar.
+ * Returns a function that stops listening.
+ */
+export function subscribeToMyMessages(userId, callback) {
+  const channel = supabase
+    .channel(`messages:user:${userId}`)
     .on(
       'postgres_changes',
-      { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
+      { event: 'INSERT', schema: 'public', table: 'messages' },
       payload => callback(payload.new)
     )
     .subscribe();
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }

@@ -1,34 +1,39 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, Save, ArrowLeft, Plus, X, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProfileSettings() {
   const navigate = useNavigate();
-  const { profile, updateProfile } = useAuth();
+  const { profile, profileLoading, profileError, refreshProfile, updateProfile } = useAuth();
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({
-    name: profile?.name || '',
-    role: profile?.role || '',
-    bio: profile?.bio || '',
-    location: profile?.location || '',
-    website: profile?.website || '',
-    hourly_rate: profile?.hourly_rate || '',
-    skills: profile?.skills || [],
-    social: profile?.social || { twitter: '', linkedin: '', github: '', dribbble: '' },
-  });
+  const [saveError, setSaveError] = useState('');
+  // null until the real profile has been loaded into the form. The form is not
+  // rendered (and cannot be saved) before that, so a save after a page refresh
+  // can never overwrite the profile with empty values.
+  const [form, setForm] = useState(null);
   const [newSkill, setNewSkill] = useState('');
+
+  useEffect(() => {
+    if (profile && form === null) {
+      setForm(profileToForm(profile));
+    }
+  }, [profile, form]);
 
   async function handleSave(e) {
     e.preventDefault();
+    if (!form || !profile) return;
     setSaving(true);
+    setSaveError('');
     try {
-      await updateProfile(form);
+      const updated = await updateProfile(form);
+      if (updated) setForm(profileToForm(updated));
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
       console.error(err);
+      setSaveError('Could not save your changes. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -44,6 +49,24 @@ export default function ProfileSettings() {
 
   function removeSkill(skill) {
     setForm({ ...form, skills: form.skills.filter(s => s !== skill) });
+  }
+
+  if (!form) {
+    if (!profileLoading && profileError) {
+      return (
+        <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+          <p className="text-[13px] text-text-secondary">We couldn't load your profile.</p>
+          <button type="button" onClick={refreshProfile} className="px-4 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full">
+            Try again
+          </button>
+        </div>
+      );
+    }
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-terra/30 border-t-terra rounded-full animate-spin" />
+      </div>
+    );
   }
 
   return (
@@ -208,9 +231,27 @@ export default function ProfileSettings() {
               {saving ? 'Saving...' : 'Save Changes'}
             </button>
             {saved && <span className="text-[13px] text-terra font-medium">Saved!</span>}
+            {saveError && <span className="text-[13px] text-red-400 font-medium">{saveError}</span>}
           </div>
         </form>
       </div>
     </div>
   );
+}
+
+const EMPTY_SOCIAL = { twitter: '', linkedin: '', github: '', dribbble: '' };
+
+// Only the fields the user is allowed to edit. Server-owned fields (rating,
+// earnings, hires, featured) are never sent from this page.
+function profileToForm(profile) {
+  return {
+    name: profile.name || '',
+    role: profile.role || '',
+    bio: profile.bio || '',
+    location: profile.location || '',
+    website: profile.website || '',
+    hourly_rate: profile.hourly_rate || '',
+    skills: profile.skills || [],
+    social: { ...EMPTY_SOCIAL, ...(profile.social || {}) },
+  };
 }
