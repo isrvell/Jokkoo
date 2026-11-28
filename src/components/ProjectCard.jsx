@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Heart, Eye } from 'lucide-react';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function ProjectCard({ project }) {
+  const { t } = useI18n();
   return (
     <Link to={`/projects/${project.id}`} className="group block">
       {/* Outer shell */}
@@ -16,7 +18,7 @@ export default function ProjectCard({ project }) {
             />
             <div className="absolute inset-x-0 bottom-0 h-1/2 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-2 group-hover:translate-y-0">
-              <span className="px-3 py-1 bg-card/90 backdrop-blur-sm rounded-lg text-[10px] font-bold text-cream uppercase tracking-wide">{project.category}</span>
+              <span className="px-3 py-1 bg-card/90 backdrop-blur-sm rounded-lg text-[10px] font-bold text-cream uppercase tracking-wide">{t(project.category)}</span>
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1 text-[11px] text-white/90 font-medium">
                   <Heart className="w-3 h-3" /> {project.likes}

@@ -3,15 +3,17 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Send, Search } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getConversations, getMessages, getUnreadCounts, sendMessage as sendMsg, markMessagesRead, subscribeToMyMessages } from '../lib/messages';
+import { useI18n } from '../i18n/I18nContext';
+import { translate, locale } from '../i18n/translate';
 
 function timeAgo(dateStr) {
   const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins}m`;
+  const mins = Math.max(0, Math.floor(diff / 60000));
+  if (mins < 60) return translate('{n}m', { n: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h`;
+  if (hours < 24) return translate('{n}h', { n: hours });
   const days = Math.floor(hours / 24);
-  return `${days}d`;
+  return translate('{n}d', { n: days });
 }
 
 function toChatMessage(m, userId) {
@@ -31,6 +33,7 @@ function upsertMessage(list, msg) {
 
 export default function Messages() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const [conversations, setConversations] = useState([]);
   // The open conversation lives in the URL (?c=123) so profile, project and
@@ -64,7 +67,7 @@ export default function Messages() {
         const other = c.participant_1 === user.id ? c.participant_2_profile : c.participant_1_profile;
         return {
           id: c.id,
-          with: { id: other?.id, name: other?.name || 'User', avatar: other?.avatar_url || '', role: other?.role || '' },
+          with: { id: other?.id, name: other?.name || translate('User'), avatar: other?.avatar_url || '', role: other?.role || '' },
           lastActive: c.last_message_at,
           unread: c.id === activeIdRef.current ? 0 : unread[c.id] || 0,
         };
@@ -189,14 +192,14 @@ export default function Messages() {
             {/* Sidebar */}
             <div className={`w-full md:w-[320px] border-r border-border flex flex-col ${activeId ? 'hidden md:flex' : 'flex'}`}>
               <div className="p-4 border-b border-border">
-                <h1 className="text-[16px] font-bold text-cream mb-3">Messages</h1>
+                <h1 className="text-[16px] font-bold text-cream mb-3">{t('Messages')}</h1>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-secondary" />
                   <input
                     type="text"
                     value={search}
                     onChange={e => setSearch(e.target.value)}
-                    placeholder="Search conversations..."
+                    placeholder={t('Search conversations...')}
                     className="w-full pl-9 pr-3 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30"
                   />
                 </div>
@@ -235,7 +238,7 @@ export default function Messages() {
                 ))}
                 {filtered.length === 0 && (
                   <div className="p-6 text-center">
-                    <p className="text-[13px] text-text-secondary">No conversations yet</p>
+                    <p className="text-[13px] text-text-secondary">{t('No conversations yet')}</p>
                   </div>
                 )}
               </div>
@@ -246,7 +249,7 @@ export default function Messages() {
               {active ? (
                 <>
                   <div className="flex items-center gap-3 p-4 border-b border-border">
-                    <button onClick={() => setActiveId(null)} className="md:hidden p-1">
+                    <button onClick={() => setActiveId(null)} aria-label={t('Back')} className="md:hidden p-1">
                       <ArrowLeft className="w-4 h-4 text-cream" />
                     </button>
                     {active.with.avatar ? (
@@ -271,7 +274,7 @@ export default function Messages() {
                       <>
                         {messages.length === 0 && (
                           <div className="flex items-center justify-center h-full">
-                            <p className="text-[13px] text-text-secondary">No messages yet. Say hello to {active.with.name.split(' ')[0]}.</p>
+                            <p className="text-[13px] text-text-secondary">{t('No messages yet. Say hello to {name} and agree on the details together.', { name: active.with.name.split(' ')[0] })}</p>
                           </div>
                         )}
                         {messages.map(msg => (
@@ -284,10 +287,10 @@ export default function Messages() {
                               <p className="text-[13px] whitespace-pre-line break-words">{msg.text}</p>
                               <p className={`text-[10px] mt-1 ${msg.from === 'me' ? 'text-cream/60' : 'text-text-secondary'}`}>
                                 {msg.failed
-                                  ? 'Not sent'
+                                  ? t('Not sent')
                                   : msg.pending
-                                    ? 'Sending...'
-                                    : new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                    ? t('Sending...')
+                                    : new Date(msg.time).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
                               </p>
                             </div>
                           </div>
@@ -303,12 +306,13 @@ export default function Messages() {
                         type="text"
                         value={newMessage}
                         onChange={e => setNewMessage(e.target.value)}
-                        placeholder="Type a message..."
+                        placeholder={t('Type a message...')}
                         className="flex-1 px-4 py-2.5 bg-surface-alt border border-border rounded-full text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30"
                       />
                       <button
                         type="submit"
                         disabled={!newMessage.trim()}
+                        aria-label={t('Send')}
                         className="w-10 h-10 bg-terra rounded-full flex items-center justify-center hover:shadow-terra transition-all disabled:opacity-40"
                       >
                         <Send className="w-4 h-4 text-cream" />
@@ -322,8 +326,8 @@ export default function Messages() {
                     <div className="w-16 h-16 bg-surface-alt border border-border rounded-full flex items-center justify-center mx-auto mb-3">
                       <Send className="w-6 h-6 text-text-secondary" />
                     </div>
-                    <p className="text-[14px] font-medium text-cream">Your Messages</p>
-                    <p className="text-[12px] text-text-secondary mt-1">Select a conversation to start chatting</p>
+                    <p className="text-[14px] font-medium text-cream">{t('Your Messages')}</p>
+                    <p className="text-[12px] text-text-secondary mt-1">{t('Select a conversation to start chatting')}</p>
                   </div>
                 </div>
               )}

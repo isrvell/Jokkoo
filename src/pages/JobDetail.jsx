@@ -8,7 +8,10 @@ import {
   getJob, getProposalsForJob, submitProposal, withdrawProposal,
   declineProposal, acceptProposal, setJobStatus,
 } from '../lib/hiring';
-import { avatarFor, errorText, timeAgo } from '../lib/format';
+import { avatarFor, displayAmount, errorText, timeAgo } from '../lib/format';
+import { useI18n } from '../i18n/I18nContext';
+
+const PROPOSAL_STATUS = { pending: 'Pending', accepted: 'Accepted', declined: 'Declined', withdrawn: 'Withdrawn' };
 
 const inputClass =
   'w-full px-3.5 py-2.5 bg-surface border border-border rounded-xl text-cream text-[13px] placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-terra/30';
@@ -21,6 +24,7 @@ const proposalBadge = {
 };
 
 function ProposalForm({ jobId, onSent }) {
+  const { t } = useI18n();
   const [form, setForm] = useState({ coverLetter: '', rate: '', timeline: '' });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -40,30 +44,30 @@ function ProposalForm({ jobId, onSent }) {
 
   return (
     <form onSubmit={handleSubmit} className="bg-card rounded-2xl p-5 space-y-3.5">
-      <h2 className="text-[15px] font-semibold text-cream">Send a proposal</h2>
+      <h2 className="text-[15px] font-semibold text-cream">{t('Send a proposal')}</h2>
       <div>
-        <label className="block text-[12px] font-medium text-cream mb-1">Why you're a good fit</label>
+        <label className="block text-[12px] font-medium text-cream mb-1">{t("Why you're a good fit")}</label>
         <textarea
           required rows={5} maxLength={5000}
           value={form.coverLetter}
           onChange={e => setForm({ ...form, coverLetter: e.target.value })}
           className={`${inputClass} resize-none`}
-          placeholder="Your relevant experience, how you'd approach it, and any questions."
+          placeholder={t("Your relevant experience, how you'd approach it, and any questions.")}
         />
       </div>
       <div className="grid grid-cols-2 gap-2.5">
         <div>
-          <label className="block text-[12px] font-medium text-cream mb-1">Your price</label>
-          <input type="text" value={form.rate} onChange={e => setForm({ ...form, rate: e.target.value })} className={inputClass} placeholder="e.g. 180,000" />
+          <label className="block text-[12px] font-medium text-cream mb-1">{t('Your price (FCFA)')}</label>
+          <input type="text" value={form.rate} onChange={e => setForm({ ...form, rate: e.target.value })} className={inputClass} placeholder={t('e.g. 180 000')} />
         </div>
         <div>
-          <label className="block text-[12px] font-medium text-cream mb-1">Delivery time</label>
-          <input type="text" value={form.timeline} onChange={e => setForm({ ...form, timeline: e.target.value })} className={inputClass} placeholder="e.g. 2 weeks" />
+          <label className="block text-[12px] font-medium text-cream mb-1">{t('Delivery time')}</label>
+          <input type="text" value={form.timeline} onChange={e => setForm({ ...form, timeline: e.target.value })} className={inputClass} placeholder={t('e.g. 2 weeks')} />
         </div>
       </div>
       {error && <p className="text-[12px] text-red-400">{error}</p>}
       <button type="submit" disabled={sending} className="px-5 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full disabled:opacity-50">
-        {sending ? 'Sending...' : 'Send proposal'}
+        {sending ? t('Sending...') : t('Send proposal')}
       </button>
     </form>
   );
@@ -72,6 +76,7 @@ function ProposalForm({ jobId, onSent }) {
 export default function JobDetail() {
   const { id } = useParams();
   const { user } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [job, setJob] = useState(null);
   const [proposals, setProposals] = useState([]);
@@ -118,8 +123,8 @@ export default function JobDetail() {
   if (!job) {
     return (
       <div className="max-w-[1440px] mx-auto px-5 lg:px-8 py-20 text-center">
-        <p className="text-[14px] text-muted">Job not found.</p>
-        <Link to="/jobs" className="text-accent text-[13px] mt-4 inline-block">Back to Jobs</Link>
+        <p className="text-[14px] text-muted">{t('Job not found.')}</p>
+        <Link to="/jobs" className="text-accent text-[13px] mt-4 inline-block">{t('Back to Jobs')}</Link>
       </div>
     );
   }
@@ -127,12 +132,12 @@ export default function JobDetail() {
   const isOwner = user?.id === job.client_id;
   const mine = !isOwner ? proposals.find(p => p.freelancer_id === user?.id) : null;
   const canApply = user && !isOwner && job.status === 'open' && (!mine || mine.status === 'withdrawn');
-  const statusLabel = { open: 'Open', in_progress: 'Hired', closed: 'Closed' }[job.status];
+  const statusLabel = t({ open: 'Open', in_progress: 'Hired', closed: 'Closed' }[job.status] || job.status);
 
   return (
     <div className="bg-surface min-h-screen">
       <div className="max-w-[1000px] mx-auto px-5 lg:px-8 py-8">
-        <Breadcrumbs items={[{ label: 'Jobs', to: '/jobs' }, { label: job.title }]} />
+        <Breadcrumbs items={[{ label: t('Jobs'), to: '/jobs' }, { label: job.title }]} />
 
         <div className="flex flex-col lg:flex-row gap-6">
           <div className="flex-1 min-w-0 space-y-6">
@@ -141,12 +146,12 @@ export default function JobDetail() {
                 <span className={`text-[11px] font-medium px-2 py-[3px] rounded-full ${job.status === 'open' ? 'bg-emerald-900/20 text-emerald-400' : 'bg-surface text-muted'}`}>
                   {statusLabel}
                 </span>
-                {job.category && <span className="text-[11px] font-medium text-accent bg-accent/10 px-2 py-[3px] rounded-full">{job.category}</span>}
+                {job.category && <span className="text-[11px] font-medium text-accent bg-accent/10 px-2 py-[3px] rounded-full">{t(job.category)}</span>}
               </div>
               <h1 className="text-[22px] font-bold text-cream mt-3">{job.title}</h1>
-              <p className="text-[12px] text-muted mt-1">Posted {timeAgo(job.created_at)}</p>
+              <p className="text-[12px] text-muted mt-1">{t('Posted {time}', { time: timeAgo(job.created_at) })}</p>
               <div className="flex flex-wrap gap-4 mt-4 text-[13px] text-muted">
-                {job.budget && <span className="flex items-center gap-1"><Wallet className="w-3.5 h-3.5" /> {job.budget}</span>}
+                {job.budget && <span className="flex items-center gap-1"><Wallet className="w-3.5 h-3.5" /> {displayAmount(job.budget)}</span>}
                 {job.timeline && <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {job.timeline}</span>}
               </div>
               <p className="mt-5 text-[14px] text-muted leading-relaxed whitespace-pre-line">{job.description}</p>
@@ -165,11 +170,11 @@ export default function JobDetail() {
             {isOwner && (
               <div>
                 <h2 className="text-[16px] font-semibold text-cream mb-3">
-                  Proposals {proposals.length > 0 && <span className="text-muted font-normal">({proposals.length})</span>}
+                  {t('Proposals')} {proposals.length > 0 && <span className="text-muted font-normal">({proposals.length})</span>}
                 </h2>
                 {proposals.length === 0 ? (
                   <div className="bg-card rounded-2xl p-8 text-center">
-                    <p className="text-[13px] text-muted">No proposals yet. You'll get a notification when one arrives.</p>
+                    <p className="text-[13px] text-muted">{t("No proposals yet. You'll get a notification when one arrives.")}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -180,9 +185,9 @@ export default function JobDetail() {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2">
                               <Link to={`/people/${p.freelancer_id}`} className="text-[14px] font-semibold text-cream hover:text-accent">
-                                {p.freelancer?.name || 'Freelancer'}
+                                {p.freelancer?.name || t('Producer')}
                               </Link>
-                              <span className={`text-[11px] font-medium px-2 py-[3px] rounded-full capitalize ${proposalBadge[p.status]}`}>{p.status}</span>
+                              <span className={`text-[11px] font-medium px-2 py-[3px] rounded-full ${proposalBadge[p.status]}`}>{t(PROPOSAL_STATUS[p.status] || p.status)}</span>
                             </div>
                             <p className="text-[12px] text-muted flex items-center gap-2">
                               {p.freelancer?.role}
@@ -194,7 +199,7 @@ export default function JobDetail() {
                         </div>
                         <p className="text-[13px] text-muted mt-3 leading-relaxed whitespace-pre-line">{p.cover_letter}</p>
                         <div className="flex flex-wrap gap-4 mt-3 text-[12px] text-muted">
-                          {p.rate && <span className="flex items-center gap-1"><Wallet className="w-3.5 h-3.5" /> {p.rate}</span>}
+                          {p.rate && <span className="flex items-center gap-1"><Wallet className="w-3.5 h-3.5" /> {displayAmount(p.rate)}</span>}
                           {p.timeline && <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {p.timeline}</span>}
                           <span>{timeAgo(p.created_at)}</span>
                         </div>
@@ -206,14 +211,14 @@ export default function JobDetail() {
                                 onClick={() => act(p.id, () => acceptProposal(p.id), () => navigate('/contracts'))}
                                 className="px-4 py-1.5 bg-terra text-cream text-[12px] font-semibold rounded-full disabled:opacity-50"
                               >
-                                Hire {p.freelancer?.name?.split(' ')[0] || ''}
+                                {t('Hire {name}', { name: p.freelancer?.name?.split(' ')[0] || '' })}
                               </button>
                               <button
                                 disabled={busyId === p.id}
                                 onClick={() => act(p.id, () => declineProposal(p.id))}
                                 className="px-4 py-1.5 bg-surface text-cream text-[12px] font-medium rounded-full disabled:opacity-50"
                               >
-                                Decline
+                                {t('Decline')}
                               </button>
                             </>
                           )}
@@ -230,12 +235,12 @@ export default function JobDetail() {
             {!isOwner && mine && mine.status !== 'withdrawn' && (
               <div className="bg-card rounded-2xl p-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-[15px] font-semibold text-cream">Your proposal</h2>
-                  <span className={`text-[11px] font-medium px-2 py-[3px] rounded-full capitalize ${proposalBadge[mine.status]}`}>{mine.status}</span>
+                  <h2 className="text-[15px] font-semibold text-cream">{t('Your proposal')}</h2>
+                  <span className={`text-[11px] font-medium px-2 py-[3px] rounded-full ${proposalBadge[mine.status]}`}>{t(PROPOSAL_STATUS[mine.status] || mine.status)}</span>
                 </div>
                 <p className="text-[13px] text-muted mt-3 whitespace-pre-line">{mine.cover_letter}</p>
                 {mine.status === 'accepted' && (
-                  <Link to="/contracts" className="mt-4 inline-block text-[13px] text-terra font-medium">You were hired. Go to the contract</Link>
+                  <Link to="/contracts" className="mt-4 inline-block text-[13px] text-terra font-medium">{t('You were hired. Go to the mission')}</Link>
                 )}
                 {mine.status === 'pending' && (
                   <button
@@ -243,7 +248,7 @@ export default function JobDetail() {
                     onClick={() => act(mine.id, () => withdrawProposal(mine.id))}
                     className="mt-4 px-4 py-1.5 bg-surface text-cream text-[12px] font-medium rounded-full disabled:opacity-50"
                   >
-                    Withdraw proposal
+                    {t('Withdraw proposal')}
                   </button>
                 )}
               </div>
@@ -251,8 +256,8 @@ export default function JobDetail() {
             {canApply && <ProposalForm jobId={job.id} onSent={load} />}
             {!user && job.status === 'open' && (
               <div className="bg-card rounded-2xl p-6 text-center">
-                <p className="text-[13px] text-muted">Log in to send a proposal.</p>
-                <Link to="/login" state={{ from: `/jobs/${job.id}` }} className="mt-3 inline-block px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full">Log in</Link>
+                <p className="text-[13px] text-muted">{t('Log in to send a proposal.')}</p>
+                <Link to="/login" state={{ from: `/jobs/${job.id}` }} className="mt-3 inline-block px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full">{t('Log in')}</Link>
               </div>
             )}
           </div>
@@ -260,11 +265,11 @@ export default function JobDetail() {
           {/* Client card */}
           <div className="lg:w-[280px] shrink-0">
             <div className="bg-card rounded-2xl p-5">
-              <p className="text-[11px] uppercase tracking-wider text-muted font-medium mb-3">Posted by</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted font-medium mb-3">{t('Posted by')}</p>
               <Link to={`/people/${job.client_id}`} className="flex items-center gap-3 group">
                 <img src={avatarFor(job.client?.name, job.client?.avatar_url)} alt="" className="w-10 h-10 rounded-full object-cover" />
                 <div>
-                  <p className="text-[13px] font-semibold text-cream group-hover:text-accent transition-colors">{job.client?.name || 'Client'}</p>
+                  <p className="text-[13px] font-semibold text-cream group-hover:text-accent transition-colors">{job.client?.name || t('Client')}</p>
                   <p className="text-[11px] text-muted">{job.client?.role}</p>
                 </div>
               </Link>
@@ -275,7 +280,7 @@ export default function JobDetail() {
                   onClick={() => act('job', () => setJobStatus(job.id, job.status === 'open' ? 'closed' : 'open'))}
                   className="w-full mt-4 py-2 bg-surface text-cream text-[13px] font-medium rounded-full disabled:opacity-50"
                 >
-                  {job.status === 'open' ? 'Close to new proposals' : 'Reopen job'}
+                  {job.status === 'open' ? t('Close to new proposals') : t('Reopen job')}
                 </button>
               )}
             </div>

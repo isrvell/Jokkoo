@@ -1,74 +1,55 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ChevronDown } from 'lucide-react';
+import { useI18n } from '../i18n/I18nContext';
 
-const plans = [
-  {
-    name: 'Free',
-    price: '$0',
-    period: 'forever',
-    desc: 'For independents getting started.',
-    features: ['Profile & portfolio', 'Apply to opportunities', 'Commission-free payments', 'Basic analytics', 'Community access'],
-    cta: 'Get started',
-    highlighted: false,
-  },
-  {
-    name: 'Pro',
-    price: '$19',
-    period: '/mo',
-    desc: 'For serious freelancers.',
-    features: ['Everything in Free', 'Priority in search', 'Pro badge', 'Advanced analytics', 'Custom URL', 'Priority support'],
-    cta: 'Go Pro',
-    highlighted: true,
-  },
-  {
-    name: 'Business',
-    price: '$49',
-    period: '/mo',
-    desc: 'For teams hiring talent.',
-    features: ['Unlimited postings', 'Team tools', 'Advanced filtering', 'Account manager', 'API access', 'Custom contracts'],
-    cta: 'Contact sales',
-    highlighted: false,
-  },
+// Jokkoo is free while it is a connection platform. Paid plans and in-app
+// payments can come back later (see src/lib/features.js).
+
+const features = [
+  'Profile and portfolio',
+  'Show your price or price range in FCFA',
+  'Post jobs and send proposals',
+  'Unlimited messages',
+  'Missions and reviews',
+  'French and English',
 ];
 
 const faqs = [
   {
-    q: 'Is Jokkoo really commission-free?',
-    a: 'Yes. Freelancers keep 100% of their earnings on all plans. We make money through Pro subscriptions and Business plans, not by taking a cut of your work.',
+    q: 'Is Jokkoo really free?',
+    a: 'Yes. Creating a profile, posting a job, sending proposals and messaging are all free, with no commission.',
   },
   {
-    q: 'Can I switch plans at any time?',
-    a: 'Absolutely. Upgrade or downgrade whenever you want. If you downgrade mid-cycle, your Pro features stay active until the end of the billing period.',
+    q: 'How do I pay a producer or influencer?',
+    a: 'Jokkoo does not handle payments for now. You agree on the price and how to pay (cash, Mobile Money, bank transfer...) directly with each other in Messages.',
   },
   {
-    q: 'How does payment protection work?',
-    a: 'Clients fund milestones before work begins. Once you deliver and the client approves, funds are released to your account within 2-3 business days.',
+    q: 'Are the prices on profiles fixed?',
+    a: 'No. They are an indication in FCFA. The final price depends on the work, and you agree on it together.',
   },
   {
-    q: 'What happens to my projects if I cancel Pro?',
-    a: 'All your projects, portfolio, and connections stay intact. You just lose access to Pro-only features like priority search placement and advanced analytics.',
-  },
-  {
-    q: 'Do you offer refunds?',
-    a: 'We offer a full refund within the first 14 days of any paid plan. After that, you can cancel anytime but the current period is non-refundable.',
+    q: 'Will there be payments in the app later?',
+    a: 'Yes, we plan to add them in a later update. Until then, nothing changes for your profile, missions or reviews.',
   },
 ];
 
 function FAQItem({ faq }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
     <div className="border border-border rounded-xl overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
+        aria-expanded={open}
         className="w-full flex items-center justify-between p-5 text-left hover:bg-surface/50 transition-colors"
       >
-        <span className="text-[14px] font-semibold text-cream pr-4">{faq.q}</span>
+        <span className="text-[14px] font-semibold text-cream pr-4">{t(faq.q)}</span>
         <ChevronDown className={`w-4 h-4 text-muted shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div className="px-5 pb-5 -mt-1">
-          <p className="text-[13px] text-muted leading-relaxed">{faq.a}</p>
+          <p className="text-[13px] text-muted leading-relaxed">{t(faq.a)}</p>
         </div>
       )}
     </div>
@@ -76,54 +57,42 @@ function FAQItem({ faq }) {
 }
 
 export default function Pricing() {
+  const { t } = useI18n();
   return (
     <div className="bg-surface min-h-screen">
-      <div className="relative overflow-hidden">
-        
-        <div className="relative max-w-[700px] mx-auto px-5 lg:px-8 py-14 text-center">
-          <h1 className="text-[32px] font-black text-cream">Simple, transparent pricing</h1>
-          <p className="mt-3 text-[15px] text-muted">No hidden fees. Freelancers keep 100%.</p>
-        </div>
+      <div className="relative max-w-[700px] mx-auto px-5 lg:px-8 py-14 text-center">
+        <h1 className="text-[32px] font-black text-cream">{t('Free for everyone')}</h1>
+        <p className="mt-3 text-[15px] text-muted">{t('Jokkoo connects people. No fees, no commission.')}</p>
       </div>
 
-      <div className="max-w-[900px] mx-auto px-5 lg:px-8 py-10">
-        <div className="grid md:grid-cols-3 gap-5">
-          {plans.map(plan => (
-            <div key={plan.name} className={`bg-card rounded-2xl p-6 border card-hover ${plan.highlighted ? 'border-accent shadow-glow' : 'border-border'}`}>
-              {plan.highlighted && (
-                <span className="text-[10px] font-bold uppercase tracking-wider text-cream bg-terra px-3 py-1 rounded-full mb-3 inline-block">
-                  Popular
-                </span>
-              )}
-              <h3 className="text-[16px] font-bold text-cream">{plan.name}</h3>
-              <div className="mt-2 flex items-baseline gap-0.5">
-                <span className="text-[32px] font-black text-cream">{plan.price}</span>
-                <span className="text-[13px] text-muted">{plan.period}</span>
-              </div>
-              <p className="mt-1 text-[13px] text-muted">{plan.desc}</p>
+      <div className="max-w-[420px] mx-auto px-5 lg:px-8">
+        <div className="bg-card rounded-2xl p-6 border border-accent shadow-glow">
+          <h3 className="text-[16px] font-bold text-cream">Jokkoo</h3>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <span className="text-[32px] font-black text-cream">0 FCFA</span>
+          </div>
+          <p className="mt-1 text-[13px] text-muted">{t('For clients, producers and influencers.')}</p>
 
-              <ul className="mt-6 space-y-2.5">
-                {plan.features.map(f => (
-                  <li key={f} className="flex items-center gap-2.5 text-[13px] text-muted">
-                    <div className="w-4 h-4 rounded-md bg-accent/15 flex items-center justify-center shrink-0">
-                      <Check className="w-3 h-3 text-accent" />
-                    </div>
-                    {f}
-                  </li>
-                ))}
-              </ul>
+          <ul className="mt-6 space-y-2.5">
+            {features.map(f => (
+              <li key={f} className="flex items-center gap-2.5 text-[13px] text-muted">
+                <div className="w-4 h-4 rounded-md bg-accent/15 flex items-center justify-center shrink-0">
+                  <Check className="w-3 h-3 text-accent" />
+                </div>
+                {t(f)}
+              </li>
+            ))}
+          </ul>
 
-              <Link to="/signup" className={`mt-6 block text-center py-3 rounded-xl text-[13px] font-bold transition-all ${plan.highlighted ? 'bg-terra text-cream shadow-glow hover:shadow-glow-lg' : 'bg-surface text-cream border border-border hover:border-accent/30'}`}>
-                {plan.cta}
-              </Link>
-            </div>
-          ))}
+          <Link to="/signup" className="mt-6 block text-center py-3 rounded-xl text-[13px] font-bold bg-terra text-cream shadow-glow hover:shadow-glow-lg transition-all">
+            {t('Get started')}
+          </Link>
         </div>
       </div>
 
       {/* FAQs */}
       <div className="max-w-[640px] mx-auto px-5 lg:px-8 py-14">
-        <h2 className="text-[22px] font-black text-cream text-center mb-8">Frequently asked questions</h2>
+        <h2 className="text-[22px] font-black text-cream text-center mb-8">{t('Frequently asked questions')}</h2>
         <div className="space-y-3">
           {faqs.map(faq => <FAQItem key={faq.q} faq={faq} />)}
         </div>

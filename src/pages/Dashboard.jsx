@@ -1,12 +1,18 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Briefcase, Users, Star, TrendingUp, Settings, FileText, MessageSquare, Bell, DollarSign, Plus, Handshake } from 'lucide-react';
+import { Briefcase, Users, Star, Tag, Settings, FileText, MessageSquare, Bell, Plus, Handshake } from 'lucide-react';
 import { getUserProjects } from '../lib/projects';
 import { getSuggestedProfiles } from '../lib/profiles';
+import { getMyJobs } from '../lib/hiring';
+import { formatPrice } from '../lib/format';
+import { PROFILE_TYPE_LABEL, isTalent, normalizeType } from '../lib/profileTypes';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function Dashboard() {
   const { user, profile } = useAuth();
+  const { t } = useI18n();
+  const [openJobs, setOpenJobs] = useState(0);
   const [userProjects, setUserProjects] = useState(null);
   const [loading, setLoading] = useState(true);
   const [suggestedFreelancers, setSuggested] = useState([]);
@@ -22,6 +28,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (!user) return;
     getSuggestedProfiles({ excludeId: user.id }).then(setSuggested).catch(() => setSuggested([]));
+    getMyJobs(user.id).then(jobs => setOpenJobs(jobs.filter(j => j.status === 'open').length)).catch(() => {});
   }, [user]);
 
   if (loading) {
@@ -35,12 +42,23 @@ export default function Dashboard() {
   const recentProjects = userProjects?.slice(0, 3) || [];
   const projectCount = userProjects?.length || 0;
 
+  const type = normalizeType(profile?.type);
+  const talent = isTalent(type);
+  const myPrice = talent && profile
+    ? formatPrice({ priceMin: profile.price_min, priceMax: profile.price_max, priceUnit: profile.price_unit })
+    : '';
+
+  // Earnings stay in the database (server-owned, in FCFA) but are not shown
+  // while payments are off: nothing is paid through Jokkoo yet.
   const stats = [
-    { label: 'Projects', value: String(projectCount), icon: Briefcase, trend: projectCount > 0 ? `+${projectCount}` : '--' },
-    { label: 'Jobs completed', value: String(profile?.hires || 0), icon: Handshake, trend: '--' },
-    { label: 'Rating', value: Number(profile?.rating) ? Number(profile.rating).toFixed(1) : 'New', icon: Star, trend: '--' },
-    { label: 'Earnings', value: profile?.earnings || '$0', icon: TrendingUp, trend: '--' },
+    { label: t('Projects'), value: String(projectCount), icon: Briefcase, trend: projectCount > 0 ? `+${projectCount}` : '--' },
+    { label: t('Jobs completed'), value: String(profile?.hires || 0), icon: Handshake, trend: '--' },
+    { label: t('Rating'), value: Number(profile?.rating) ? Number(profile.rating).toFixed(1) : t('New'), icon: Star, trend: '--' },
+    talent
+      ? { label: t('Your price'), value: myPrice || t('Not set'), icon: Tag, trend: '--', to: myPrice ? null : '/dashboard/settings', small: true }
+      : { label: t('Open job posts'), value: String(openJobs), icon: FileText, trend: '--', to: '/contracts' },
   ];
+  const roleLine = profile?.role || t(PROFILE_TYPE_LABEL[type]);
 
   return (
     <div className="bg-brand min-h-screen">
@@ -49,14 +67,15 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-[22px] font-bold text-cream">
-              Welcome back, {profile?.name || user.email?.split('@')[0]}
+              {t('Welcome back, {name}', { name: profile?.name || user.email?.split('@')[0] })}
             </h1>
             <p className="text-[13px] text-text-secondary mt-1">
-              {profile?.role || 'Freelancer'} &middot; Here's what's happening
+              {roleLine} &middot; {t("Here's what's happening")}
             </p>
           </div>
           <Link
             to="/dashboard/settings"
+            aria-label={t('Settings')}
             className="p-2.5 bg-card rounded-xl border border-border hover:border-terra/20 transition-colors"
           >
             <Settings className="w-4 h-4 text-text-secondary" />
@@ -77,7 +96,9 @@ export default function Dashboard() {
                   </span>
                 )}
               </div>
-              <p className="text-[20px] font-bold text-cream">{stat.value}</p>
+              <p className={`${stat.small ? 'text-[15px] leading-tight' : 'text-[20px]'} font-bold text-cream`}>
+                {stat.to ? <Link to={stat.to} className="hover:text-terra">{stat.value}</Link> : stat.value}
+              </p>
               <p className="text-[12px] text-text-secondary mt-0.5">{stat.label}</p>
             </div>
           ))}
@@ -88,35 +109,31 @@ export default function Dashboard() {
           <div className="lg:col-span-2 space-y-6">
             {/* Quick Actions */}
             <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
-              <h2 className="text-[15px] font-semibold text-cream mb-4">Quick Actions</h2>
-              <div className="grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-7 gap-3">
+              <h2 className="text-[15px] font-semibold text-cream mb-4">{t('Quick Actions')}</h2>
+              <div className="grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-6 gap-3">
                 <Link to="/dashboard/create" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <Plus className="w-5 h-5 text-terra" />
-                  <span className="text-[12px] font-medium text-cream">New Project</span>
+                  <span className="text-[12px] font-medium text-cream">{t('New Project')}</span>
                 </Link>
                 <Link to="/people" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <Users className="w-5 h-5 text-terra" />
-                  <span className="text-[12px] font-medium text-cream">Find Talent</span>
+                  <span className="text-[12px] font-medium text-cream">{t('Find Talent')}</span>
                 </Link>
                 <Link to="/contracts" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <Handshake className="w-5 h-5 text-terra" />
-                  <span className="text-[12px] font-medium text-cream">Hiring</span>
+                  <span className="text-[12px] font-medium text-cream">{t('Missions')}</span>
                 </Link>
                 <Link to="/messages" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <MessageSquare className="w-5 h-5 text-terra" />
-                  <span className="text-[12px] font-medium text-cream">Messages</span>
+                  <span className="text-[12px] font-medium text-cream">{t('Messages')}</span>
                 </Link>
                 <Link to="/notifications" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <Bell className="w-5 h-5 text-terra" />
-                  <span className="text-[12px] font-medium text-cream">Notifications</span>
-                </Link>
-                <Link to="/payments" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
-                  <DollarSign className="w-5 h-5 text-terra" />
-                  <span className="text-[12px] font-medium text-cream">Payments</span>
+                  <span className="text-[12px] font-medium text-cream">{t('Notifications')}</span>
                 </Link>
                 <Link to="/dashboard/settings" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <Settings className="w-5 h-5 text-terra" />
-                  <span className="text-[12px] font-medium text-cream">Settings</span>
+                  <span className="text-[12px] font-medium text-cream">{t('Settings')}</span>
                 </Link>
               </div>
             </div>
@@ -124,8 +141,8 @@ export default function Dashboard() {
             {/* Recent Projects */}
             <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-[15px] font-semibold text-cream">Recent Projects</h2>
-                <Link to="/projects" className="text-[12px] text-terra font-medium">View all</Link>
+                <h2 className="text-[15px] font-semibold text-cream">{t('Recent Projects')}</h2>
+                <Link to="/projects" className="text-[12px] text-terra font-medium">{t('View all')}</Link>
               </div>
               <div className="space-y-3">
                 {recentProjects.map(project => (
@@ -147,18 +164,18 @@ export default function Dashboard() {
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="text-[13px] font-medium text-cream truncate">{project.title}</p>
-                      <p className="text-[11px] text-text-secondary">{project.category}</p>
+                      <p className="text-[11px] text-text-secondary">{t(project.category)}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[12px] font-medium text-cream">{project.likes || 0} likes</p>
-                      <p className="text-[11px] text-text-secondary">{project.views || 0} views</p>
+                      <p className="text-[12px] font-medium text-cream">{t('{n} likes', { n: project.likes || 0 })}</p>
+                      <p className="text-[11px] text-text-secondary">{t('{n} views', { n: project.views || 0 })}</p>
                     </div>
                   </Link>
                 ))}
                 {recentProjects.length === 0 && (
                   <div className="text-center py-6">
-                    <p className="text-[13px] text-text-secondary">No projects yet.</p>
-                    <Link to="/dashboard/create" className="text-[12px] text-terra font-medium mt-1 inline-block">Create your first project</Link>
+                    <p className="text-[13px] text-text-secondary">{t('No projects yet.')}</p>
+                    <Link to="/dashboard/create" className="text-[12px] text-terra font-medium mt-1 inline-block">{t('Create your first project')}</Link>
                   </div>
                 )}
               </div>
@@ -174,22 +191,23 @@ export default function Dashboard() {
                   {(profile?.name || user.email)?.[0]?.toUpperCase() || 'U'}
                 </span>
               </div>
-              <h3 className="text-[15px] font-semibold text-cream">{profile?.name || 'User'}</h3>
-              <p className="text-[12px] text-text-secondary mt-0.5">{profile?.role || 'Freelancer'}</p>
+              <h3 className="text-[15px] font-semibold text-cream">{profile?.name || t('User')}</h3>
+              <p className="text-[12px] text-text-secondary mt-0.5">{roleLine}</p>
+              {myPrice && <p className="text-[12px] font-semibold text-terra mt-1">{myPrice}</p>}
               <p className="text-[12px] text-text-secondary">{user.email}</p>
               <div className="mt-4 pt-4 border-t border-border">
                 <div className="flex justify-center gap-6 text-center">
                   <div>
                     <p className="text-[16px] font-bold text-cream">{projectCount}</p>
-                    <p className="text-[11px] text-text-secondary">Projects</p>
+                    <p className="text-[11px] text-text-secondary">{t('Projects')}</p>
                   </div>
                   <div>
                     <p className="text-[16px] font-bold text-cream">{profile?.hires || 0}</p>
-                    <p className="text-[11px] text-text-secondary">Jobs done</p>
+                    <p className="text-[11px] text-text-secondary">{t('Jobs done')}</p>
                   </div>
                   <div>
                     <p className="text-[16px] font-bold text-cream">{profile?.rating || '0.0'}</p>
-                    <p className="text-[11px] text-text-secondary">Rating</p>
+                    <p className="text-[11px] text-text-secondary">{t('Rating')}</p>
                   </div>
                 </div>
               </div>
@@ -197,7 +215,7 @@ export default function Dashboard() {
 
             {/* Suggested */}
             <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
-              <h2 className="text-[15px] font-semibold text-cream mb-4">Top freelancers</h2>
+              <h2 className="text-[15px] font-semibold text-cream mb-4">{t('Top producers and influencers')}</h2>
               <div className="space-y-3">
                 {suggestedFreelancers.map(person => (
                   <Link
@@ -213,7 +231,7 @@ export default function Dashboard() {
                   </Link>
                 ))}
                 {suggestedFreelancers.length === 0 && (
-                  <p className="text-[12px] text-text-secondary">No one to suggest yet.</p>
+                  <p className="text-[12px] text-text-secondary">{t('No one to suggest yet.')}</p>
                 )}
               </div>
             </div>

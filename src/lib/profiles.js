@@ -1,10 +1,11 @@
 import { supabase } from './supabase';
 import { avatarFor, sanitizeSearch } from './format';
 import { normalizeProject } from './projects';
+import { normalizeType, TALENT_TYPES, PROFILE_TYPES } from './profileTypes';
 
 // Public columns only: email stays out of lists other people can see.
 export const PUBLIC_PROFILE_COLUMNS =
-  'id, name, role, type, bio, location, website, hourly_rate, avatar_url, skills, social, rating, hires, earnings, featured, created_at';
+  'id, name, role, type, bio, location, website, price_min, price_max, price_unit, avatar_url, skills, social, rating, hires, earnings, featured, created_at';
 
 /** Shape a profile row for FreelancerCard and friends. */
 export function normalizeProfile(p) {
@@ -14,34 +15,62 @@ export function normalizeProfile(p) {
     role: p.role || '',
     avatar: avatarFor(p.name, p.avatar_url),
     rating: Number(p.rating) || 0,
-    earnings: p.earnings || '$0',
+    // Server-owned, kept for when payments come back. Not shown for now.
+    earnings: p.earnings || '0 FCFA',
     hires: p.hires || 0,
     skills: p.skills || [],
     featured: p.featured || false,
     bio: p.bio || '',
     location: p.location || '',
-    hourlyRate: p.hourly_rate || '',
+    type: normalizeType(p.type),
+    priceMin: p.price_min ?? null,
+    priceMax: p.price_max ?? null,
+    priceUnit: p.price_unit || 'project',
   };
 }
 
-export async function getProfiles({ role, limit = 50, offset = 0 } = {}) {
+/**
+ * `type`: 'producer' | 'influencer' | 'client', or 'talent' for producers and
+ * influencers together. Leave it out for everyone.
+ */
+function filterByType(query, type) {
+  if (type === 'talent') return query.in('type', TALENT_TYPES);
+  if (PROFILE_TYPES.includes(type)) return query.eq('type', type);
+  return query;
+}
+
+/**
+ * Browse people. `q` matches name, role, skills and location; `maxPrice`
+ * keeps people whose starting price fits the budget (people with no price
+ * are kept: they're open to discussion).
+ */
+export async function getProfiles({ type, q, maxPrice, limit = 50, offset = 0 } = {}) {
   let query = supabase
     .from('profiles')
     .select(PUBLIC_PROFILE_COLUMNS)
+    .neq('name', '')
+    .order('featured', { ascending: false })
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
 
-  if (role) {
-    query = query.ilike('role', `%${sanitizeSearch(role)}%`);
+  query = filterByType(query, type);
+
+  const term = sanitizeSearch(q);
+  if (term) {
+    query = query.or(`name.ilike.%${term}%,role.ilike.%${term}%,bio.ilike.%${term}%,location.ilike.%${term}%,skills.cs.{"${term}"}`);
+  }
+
+  if (Number.isFinite(maxPrice) && maxPrice > 0) {
+    query = query.or(`price_min.is.null,price_min.lte.${Math.floor(maxPrice)}`);
   }
 
   const { data, error } = await query;
   if (error) throw error;
-  return data;
+  return (data || []).map(normalizeProfile);
 }
 
 /** Best-rated people first, for "people to follow" style lists. */
-export async function getSuggestedProfiles({ excludeId, limit = 4 } = {}) {
+export async function getSuggestedProfiles({ excludeId, type = 'talent', limit = 4 } = {}) {
   let query = supabase
     .from('profiles')
     .select(PUBLIC_PROFILE_COLUMNS)
@@ -51,20 +80,23 @@ export async function getSuggestedProfiles({ excludeId, limit = 4 } = {}) {
     .order('hires', { ascending: false })
     .limit(limit);
   if (excludeId) query = query.neq('id', excludeId);
+  query = filterByType(query, type);
   const { data, error } = await query;
   if (error) throw error;
   return (data || []).map(normalizeProfile);
 }
 
-export async function searchProfiles(q, limit = 24) {
+export async function searchProfiles(q, { type, limit = 24 } = {}) {
   const term = sanitizeSearch(q);
   if (!term) return [];
-  const { data, error } = await supabase
+  let query = supabase
     .from('profiles')
     .select(PUBLIC_PROFILE_COLUMNS)
     .or(`name.ilike.%${term}%,role.ilike.%${term}%,bio.ilike.%${term}%,location.ilike.%${term}%,skills.cs.{"${term}"}`)
     .order('rating', { ascending: false })
     .limit(limit);
+  query = filterByType(query, type);
+  const { data, error } = await query;
   if (error) throw error;
   return (data || []).map(normalizeProfile);
 }

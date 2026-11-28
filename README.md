@@ -1,6 +1,9 @@
 # Jokkoo
 
-A commission-free freelance platform connecting talent with opportunity.
+A free platform for Benin that connects clients with producers and
+influencers. People find each other, see prices in FCFA, and agree on the
+details in Messages. Payments are switched off for now (see
+`src/lib/features.js`).
 
 ## Tech Stack
 
@@ -16,6 +19,12 @@ npm install
 cp .env.example .env   # add your Supabase keys
 npm run dev
 ```
+
+## Languages
+
+French is the default, English is optional (FR | EN switch in the header and
+footer). English text is the key and `src/i18n/fr.js` holds the French. After
+adding text, run `npm run i18n:check` to list strings without a translation.
 
 ## Database
 

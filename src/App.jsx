@@ -1,7 +1,8 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useEffect, lazy, Suspense } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { I18nProvider } from './i18n/I18nContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -22,7 +23,6 @@ const ProfileSettings = lazy(() => import('./pages/ProfileSettings'));
 const CreateProject = lazy(() => import('./pages/CreateProject'));
 const Messages = lazy(() => import('./pages/Messages'));
 const Notifications = lazy(() => import('./pages/Notifications'));
-const Payments = lazy(() => import('./pages/Payments'));
 const Jobs = lazy(() => import('./pages/Jobs'));
 const JobDetail = lazy(() => import('./pages/JobDetail'));
 const PostJob = lazy(() => import('./pages/PostJob'));
@@ -57,6 +57,7 @@ function ScrollToTop() {
 function App() {
   return (
     <BrowserRouter>
+      <I18nProvider>
       <ThemeProvider>
       <AuthProvider>
         <ScrollToTop />
@@ -80,7 +81,8 @@ function App() {
                 <Route path="/dashboard/create" element={<ProtectedRoute><CreateProject /></ProtectedRoute>} />
                 <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
                 <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
-                <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
+                {/* Payments are off for now (see src/lib/features.js). Old links land on the dashboard. */}
+                <Route path="/payments" element={<Navigate to="/dashboard" replace />} />
                 <Route path="/jobs" element={<Jobs />} />
                 <Route path="/jobs/new" element={<ProtectedRoute><PostJob /></ProtectedRoute>} />
                 <Route path="/jobs/:id" element={<JobDetail />} />
@@ -105,6 +107,7 @@ function App() {
         </div>
       </AuthProvider>
       </ThemeProvider>
+      </I18nProvider>
     </BrowserRouter>
   );
 }

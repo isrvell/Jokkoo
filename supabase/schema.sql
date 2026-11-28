@@ -1,4 +1,4 @@
--- Contra Platform - Supabase Schema
+-- Jokkoo - Supabase Schema
 -- Run this in the Supabase SQL Editor to set up the database,
 -- then run every file in supabase/migrations/ in filename order.
 
@@ -8,17 +8,20 @@ create table if not exists public.profiles (
   name text not null default '',
   email text not null default '',
   role text default '',
-  type text default 'freelancer' check (type in ('freelancer', 'client', 'both')),
+  type text not null default 'producer' check (type in ('client', 'producer', 'influencer')),
   bio text default '',
   location text default '',
   website text default '',
   hourly_rate text default '',
+  price_min integer,
+  price_max integer,
+  price_unit text not null default 'project',
   avatar_url text default '',
   skills text[] default '{}',
   social jsonb default '{"twitter": "", "linkedin": "", "github": "", "dribbble": ""}',
   rating numeric(2,1) default 0.0,
   hires integer default 0,
-  earnings text default '$0',
+  earnings text default '0 FCFA',
   featured boolean default false,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
@@ -206,7 +209,7 @@ begin
     coalesce(new.raw_user_meta_data->>'name', ''),
     new.email,
     coalesce(new.raw_user_meta_data->>'role', ''),
-    coalesce(new.raw_user_meta_data->>'type', 'freelancer')
+    coalesce(new.raw_user_meta_data->>'type', 'producer')
   );
   return new;
 end;

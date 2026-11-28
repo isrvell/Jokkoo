@@ -6,10 +6,17 @@ import JobCard from '../components/JobCard';
 import { searchProfiles } from '../lib/profiles';
 import { searchProjects } from '../lib/projects';
 import { getJobs } from '../lib/hiring';
+import { PROFILE_TYPES, PROFILE_TYPE_PLURAL } from '../lib/profileTypes';
+import { useI18n } from '../i18n/I18nContext';
+
+const TYPE_TABS = ['all', ...PROFILE_TYPES];
+const TYPE_TAB_LABEL = { all: 'Everyone', ...PROFILE_TYPE_PLURAL };
 
 export default function SearchResults() {
-  const [searchParams] = useSearchParams();
+  const { t, tn } = useI18n();
+  const [searchParams, setSearchParams] = useSearchParams();
   const query = (searchParams.get('q') || '').trim();
+  const type = TYPE_TABS.includes(searchParams.get('type')) ? searchParams.get('type') : 'all';
   const [results, setResults] = useState({ people: [], projects: [], jobs: [] });
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -20,7 +27,7 @@ export default function SearchResults() {
     setLoading(true);
     setFailed(false);
     Promise.all([
-      searchProfiles(query),
+      searchProfiles(query, { type: type === 'all' ? undefined : type }),
       searchProjects(query),
       getJobs({ q: query, limit: 10 }),
     ])
@@ -28,32 +35,62 @@ export default function SearchResults() {
       .catch(() => { if (!cancelled) { setFailed(true); setResults({ people: [], projects: [], jobs: [] }); } })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [query]);
+  }, [query, type]);
+
+  function setType(next) {
+    const params = new URLSearchParams(searchParams);
+    if (next === 'all') params.delete('type');
+    else params.set('type', next);
+    setSearchParams(params);
+  }
 
   const { people, projects, jobs } = results;
   const total = people.length + projects.length + jobs.length;
 
-  let summary = 'Enter a search term.';
-  if (query && loading) summary = 'Searching...';
-  else if (query && failed) summary = 'Search is unavailable right now. Please try again.';
-  else if (query && total === 0) summary = 'No results found.';
-  else if (query) summary = `${people.length} people, ${projects.length} projects, ${jobs.length} open jobs`;
+  let summary = t('Enter a search term.');
+  if (query && loading) summary = t('Searching...');
+  else if (query && failed) summary = t('Search is unavailable right now. Please try again.');
+  else if (query && total === 0) summary = t('No results found.');
+  else if (query) {
+    summary = [
+      tn(people.length, '{n} person', '{n} people'),
+      tn(projects.length, '{n} project', '{n} projects'),
+      tn(jobs.length, '{n} open job', '{n} open jobs'),
+    ].join(', ');
+  }
 
   return (
     <div className="bg-surface min-h-screen">
       <div className="bg-card border-b border-border">
         <div className="max-w-[1440px] mx-auto px-5 lg:px-8 py-6">
           <h1 className="text-[22px] font-bold text-cream">
-            {query ? `Results for "${query}"` : 'Search'}
+            {query ? t('Results for "{q}"', { q: query }) : t('Search')}
           </h1>
           <p className="text-[13px] text-muted mt-1">{summary}</p>
+          {query && (
+            <div className="flex gap-2 mt-4 overflow-x-auto no-scrollbar" role="tablist" aria-label={t('Profile type')}>
+              {TYPE_TABS.map(tab => (
+                <button
+                  key={tab}
+                  role="tab"
+                  aria-selected={type === tab}
+                  onClick={() => setType(tab)}
+                  className={`shrink-0 px-3.5 py-[6px] rounded-full text-[12px] font-medium transition-colors ${
+                    type === tab ? 'bg-terra text-cream' : 'bg-surface text-muted hover:text-cream'
+                  }`}
+                >
+                  {t(TYPE_TAB_LABEL[tab])}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
       <div className="max-w-[1440px] mx-auto px-5 lg:px-8 py-8">
         {people.length > 0 && (
           <div className="mb-10">
-            <h2 className="text-[16px] font-semibold text-cream mb-4">People</h2>
+            <h2 className="text-[16px] font-semibold text-cream mb-4">{t('People')}</h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {people.map(f => <FreelancerCard key={f.id} freelancer={f} />)}
             </div>
@@ -62,8 +99,8 @@ export default function SearchResults() {
         {jobs.length > 0 && (
           <div className="mb-10">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-[16px] font-semibold text-cream">Open jobs</h2>
-              <Link to={`/jobs?q=${encodeURIComponent(query)}`} className="text-[12px] text-terra font-medium">See all</Link>
+              <h2 className="text-[16px] font-semibold text-cream">{t('Open jobs')}</h2>
+              <Link to={`/jobs?q=${encodeURIComponent(query)}`} className="text-[12px] text-terra font-medium">{t('See all')}</Link>
             </div>
             <div className="grid lg:grid-cols-2 gap-3">
               {jobs.map(j => <JobCard key={j.id} job={j} />)}
@@ -72,7 +109,7 @@ export default function SearchResults() {
         )}
         {projects.length > 0 && (
           <div>
-            <h2 className="text-[16px] font-semibold text-cream mb-4">Projects</h2>
+            <h2 className="text-[16px] font-semibold text-cream mb-4">{t('Projects')}</h2>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
               {projects.map(p => <ProjectCard key={p.id} project={p} />)}
             </div>
