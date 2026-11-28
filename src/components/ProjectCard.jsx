@@ -11,7 +11,7 @@ export default function ProjectCard({ project }) {
         {/* Inner */}
         <div className="bg-card rounded-[calc(1.5rem-4px)] overflow-hidden">
           <div className="relative aspect-[4/3] overflow-hidden">
-            <img
+            <img loading="lazy" decoding="async"
               src={project.image}
               alt={project.title}
               className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105"
@@ -31,7 +31,7 @@ export default function ProjectCard({ project }) {
           </div>
           <div className="p-4">
             <div className="flex items-center gap-3">
-              <img
+              <img loading="lazy" decoding="async"
                 src={project.creator.avatar}
                 alt={project.creator.name}
                 className="w-7 h-7 rounded-lg object-cover ring-1 ring-border"

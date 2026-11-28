@@ -24,7 +24,7 @@ export default function Blog() {
         {/* Featured */}
         <div className="bg-card rounded-2xl overflow-hidden mb-6">
           <div className="aspect-[2.5/1]">
-            <img src={posts[0].image} alt={t(posts[0].title)} className="w-full h-full object-cover" />
+            <img loading="lazy" decoding="async" src={posts[0].image} alt={t(posts[0].title)} className="w-full h-full object-cover" />
           </div>
           <div className="p-5">
             <span className="text-[11px] font-medium text-accent">{t(posts[0].category)}</span>
@@ -38,11 +38,11 @@ export default function Blog() {
         </div>
 
         {/* Grid */}
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {posts.slice(1).map(post => (
             <article key={post.id} className="bg-card rounded-xl overflow-hidden">
               <div className="aspect-[2/1]">
-                <img src={post.image} alt={t(post.title)} className="w-full h-full object-cover" />
+                <img loading="lazy" decoding="async" src={post.image} alt={t(post.title)} className="w-full h-full object-cover" />
               </div>
               <div className="p-4">
                 <span className="text-[11px] font-medium text-accent">{t(post.category)}</span>

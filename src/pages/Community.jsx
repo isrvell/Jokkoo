@@ -39,7 +39,7 @@ export default function Community() {
         {/* Topics */}
         <div className="mb-8">
           <h2 className="text-[16px] font-semibold text-cream mb-4">{t('Trending topics')}</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {topics.map(topic => <TopicCard key={topic.name} topic={topic} />)}
           </div>
         </div>
@@ -52,7 +52,7 @@ export default function Community() {
               {t('View all')} <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {freelancers.slice(0, 4).map(f => <FreelancerCard key={f.id} freelancer={f} />)}
           </div>
         </div>

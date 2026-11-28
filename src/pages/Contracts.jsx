@@ -122,7 +122,7 @@ function ContractCard({ contract, userId, onChange }) {
   return (
     <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
       <div className="flex items-start gap-3">
-        <img src={avatarFor(other?.name, other?.avatar_url)} alt="" className="w-10 h-10 rounded-full object-cover" />
+        <img loading="lazy" decoding="async" src={avatarFor(other?.name, other?.avatar_url)} alt="" className="w-10 h-10 rounded-full object-cover" />
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
