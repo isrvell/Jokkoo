@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function CookieConsent() {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -26,12 +28,12 @@ export default function CookieConsent() {
       <div className="bg-card rounded-2xl p-5 border border-border shadow-glow-lg">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[13px] font-semibold text-cream">We use cookies</p>
+            <p className="text-[13px] font-semibold text-cream">{t('We use cookies')}</p>
             <p className="text-[12px] text-muted mt-1 leading-relaxed">
-              We use cookies to improve your experience. By continuing, you agree to our cookie policy.
+              {t('We use cookies to improve your experience. By continuing, you agree to our cookie policy.')}
             </p>
           </div>
-          <button onClick={dismiss} className="p-1 text-muted hover:text-cream shrink-0">
+          <button onClick={dismiss} aria-label={t('Close')} className="p-1 text-muted hover:text-cream shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -40,13 +42,13 @@ export default function CookieConsent() {
             onClick={accept}
             className="flex-1 py-2.5 text-[12px] font-bold text-cream bg-terra rounded-xl shadow-glow hover:shadow-glow-lg transition-all"
           >
-            Accept all
+            {t('Accept all')}
           </button>
           <button
             onClick={dismiss}
             className="flex-1 py-2.5 text-[12px] font-semibold text-cream bg-surface border border-border rounded-xl hover:bg-surface-alt transition-colors"
           >
-            Necessary only
+            {t('Necessary only')}
           </button>
         </div>
       </div>

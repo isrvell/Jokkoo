@@ -5,12 +5,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { getUnreadCount, subscribeToNotifications } from '../lib/notifications';
+import { useI18n } from '../i18n/I18nContext';
+import LanguageSwitch from '../i18n/LanguageSwitch';
 
 export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, profile, logout } = useAuth();
   const { resolvedTheme, toggle } = useTheme();
+  const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [unread, setUnread] = useState(0);
@@ -28,11 +31,11 @@ export default function Navbar() {
   }, [user]);
 
   const navLinks = [
-    { to: '/', label: 'Discover' },
-    { to: '/jobs', label: 'Jobs' },
-    { to: '/projects', label: 'Projects' },
-    { to: '/people', label: 'People' },
-    { to: '/community', label: 'Community' },
+    { to: '/', label: t('Discover') },
+    { to: '/jobs', label: t('Jobs') },
+    { to: '/projects', label: t('Projects') },
+    { to: '/people', label: t('People') },
+    { to: '/community', label: t('Community') },
   ];
 
   function handleSearch(e) {
@@ -86,15 +89,16 @@ export default function Navbar() {
                   type="search"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search"
-                  aria-label="Search people, projects and jobs"
+                  placeholder={t('Search')}
+                  aria-label={t('Search people, projects and jobs')}
                   className="w-[170px] focus:w-[220px] transition-all pl-8 pr-3 py-1.5 bg-card/[0.06] border border-border rounded-xl text-[12px] text-cream placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-terra/30"
                 />
               </form>
+              <LanguageSwitch />
               <button
                 onClick={toggle}
                 className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300"
-                aria-label="Toggle theme"
+                aria-label={t('Toggle theme')}
               >
                 {resolvedTheme === 'dark' ? <Sun className="w-[17px] h-[17px]" /> : <Moon className="w-[17px] h-[17px]" />}
               </button>
@@ -105,15 +109,15 @@ export default function Navbar() {
                     className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-bold text-cream bg-terra/80 rounded-xl btn-glass shadow-terra transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-terra-lg hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    Post
+                    {t('Post')}
                   </Link>
-                  <Link to="/contracts" title="Hiring" aria-label="Hiring" className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
+                  <Link to="/contracts" title={t('Missions')} aria-label={t('Missions')} className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
                     <Briefcase className="w-[17px] h-[17px]" />
                   </Link>
-                  <Link to="/messages" aria-label="Messages" className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
+                  <Link to="/messages" aria-label={t('Messages')} className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
                     <MessageSquare className="w-[17px] h-[17px]" />
                   </Link>
-                  <Link to="/notifications" aria-label={unread ? `Notifications (${unread} unread)` : 'Notifications'} className="relative p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
+                  <Link to="/notifications" aria-label={unread ? t('Notifications ({n} unread)', { n: unread }) : t('Notifications')} className="relative p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
                     <Bell className="w-[17px] h-[17px]" />
                     {unread > 0 && <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-terra rounded-full" />}
                   </Link>
@@ -121,7 +125,7 @@ export default function Navbar() {
                     <Link to="/dashboard" className="w-7 h-7 bg-terra rounded-lg flex items-center justify-center">
                       <span className="text-white text-[10px] font-bold">{(profile?.name || user.email)?.[0]?.toUpperCase() || 'U'}</span>
                     </Link>
-                    <button onClick={handleLogout} className="p-1.5 text-text-secondary hover:text-terra transition-colors duration-300">
+                    <button onClick={handleLogout} aria-label={t('Log out')} title={t('Log out')} className="p-1.5 text-text-secondary hover:text-terra transition-colors duration-300">
                       <LogOut className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -129,20 +133,20 @@ export default function Navbar() {
               ) : (
                 <>
                   <Link to="/login" className="px-4 py-2 text-[13px] font-medium text-text-secondary hover:text-cream transition-colors duration-300">
-                    Log in
+                    {t('Log in')}
                   </Link>
                   <Link
                     to="/signup"
                     className="px-5 py-2 text-[12px] font-bold text-cream bg-terra/80 rounded-xl btn-glass shadow-terra transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-terra-lg hover:scale-[1.02] active:scale-[0.98]"
                   >
-                    Get started
+                    {t('Get started')}
                   </Link>
                 </>
               )}
             </div>
 
             {/* Mobile toggle */}
-            <button className="md:hidden p-2 text-cream" onClick={() => setMobileOpen(!mobileOpen)}>
+            <button className="md:hidden p-2 text-cream" aria-label={t('Menu')} onClick={() => setMobileOpen(!mobileOpen)}>
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
@@ -159,7 +163,8 @@ export default function Navbar() {
             transition={{ duration: 0.3 }}
             className="fixed inset-0 z-50 bg-brand/95 backdrop-blur-3xl flex flex-col px-6 pt-20 pb-8"
           >
-            <button className="absolute top-6 right-6 p-2 text-cream" onClick={() => setMobileOpen(false)}>
+            <div className="absolute top-6 left-6"><LanguageSwitch /></div>
+            <button className="absolute top-6 right-6 p-2 text-cream" aria-label={t('Close')} onClick={() => setMobileOpen(false)}>
               <X className="w-6 h-6" />
             </button>
             <form
@@ -172,17 +177,16 @@ export default function Navbar() {
                 type="search"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search people, projects and jobs"
+                placeholder={t('Search people, projects and jobs')}
                 className="w-full pl-10 pr-4 py-3 bg-card/[0.06] border border-border rounded-xl text-[14px] text-cream placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-terra/30"
               />
             </form>
             <div className="flex-1 flex flex-col justify-center gap-2">
               {[...navLinks, ...(user ? [
-                { to: '/dashboard', label: 'Dashboard' },
-                { to: '/contracts', label: 'Hiring' },
-                { to: '/messages', label: 'Messages' },
-                { to: '/notifications', label: unread ? `Notifications (${unread})` : 'Notifications' },
-                { to: '/payments', label: 'Payments' },
+                { to: '/dashboard', label: t('Dashboard') },
+                { to: '/contracts', label: t('Missions') },
+                { to: '/messages', label: t('Messages') },
+                { to: '/notifications', label: unread ? `${t('Notifications')} (${unread})` : t('Notifications') },
               ] : [])].map((link, i) => (
                 <motion.div
                   key={link.to}
@@ -205,15 +209,15 @@ export default function Navbar() {
             <div className="pt-6 border-t border-border">
               {user ? (
                 <button onClick={() => { handleLogout(); setMobileOpen(false); }} className="text-[14px] font-medium text-terra">
-                  Log out
+                  {t('Log out')}
                 </button>
               ) : (
                 <div className="flex gap-3">
                   <Link to="/login" onClick={() => setMobileOpen(false)} className="flex-1 py-3 text-[14px] font-medium text-center text-cream rounded-xl border border-border">
-                    Log in
+                    {t('Log in')}
                   </Link>
                   <Link to="/signup" onClick={() => setMobileOpen(false)} className="flex-1 py-3 text-[14px] font-bold text-center text-cream bg-terra rounded-xl">
-                    Get started
+                    {t('Get started')}
                   </Link>
                 </div>
               )}

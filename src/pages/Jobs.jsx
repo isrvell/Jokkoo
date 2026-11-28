@@ -4,9 +4,11 @@ import { Plus, Search } from 'lucide-react';
 import JobCard from '../components/JobCard';
 import { useAuth } from '../context/AuthContext';
 import { getJobs } from '../lib/hiring';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function Jobs() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get('q') || '';
   const [input, setInput] = useState(q);
@@ -33,15 +35,15 @@ export default function Jobs() {
       <div className="bg-card border-b border-border">
         <div className="max-w-[1000px] mx-auto px-5 lg:px-8 py-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-[22px] font-bold text-cream">Jobs</h1>
-            <p className="text-[13px] text-muted mt-1">Open work from clients. Send a proposal to get hired.</p>
+            <h1 className="text-[22px] font-bold text-cream">{t('Jobs')}</h1>
+            <p className="text-[13px] text-muted mt-1">{t('Open work from clients. Send a proposal to get hired.')}</p>
           </div>
           <Link
             to={user ? '/jobs/new' : '/login'}
             state={user ? undefined : { from: '/jobs/new' }}
             className="inline-flex items-center gap-1.5 px-4 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full self-start"
           >
-            <Plus className="w-3.5 h-3.5" /> Post a job
+            <Plus className="w-3.5 h-3.5" /> {t('Post a job')}
           </Link>
         </div>
       </div>
@@ -53,7 +55,7 @@ export default function Jobs() {
             type="search"
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder="Search jobs by title, skill or category"
+            placeholder={t('Search jobs by title, skill or category')}
             className="w-full pl-10 pr-4 py-2.5 bg-card border border-border rounded-full text-[13px] text-cream focus:outline-none focus:ring-2 focus:ring-terra/30"
           />
         </form>
@@ -68,8 +70,8 @@ export default function Jobs() {
           </div>
         ) : (
           <div className="text-center py-16 bg-card rounded-2xl">
-            <p className="text-[14px] text-muted">{q ? `No open jobs match "${q}".` : 'No open jobs yet.'}</p>
-            {user && <Link to="/jobs/new" className="text-[13px] text-terra font-medium mt-2 inline-block">Post the first one</Link>}
+            <p className="text-[14px] text-muted">{q ? t('No open jobs match "{q}".', { q }) : t('No open jobs yet.')}</p>
+            {user && <Link to="/jobs/new" className="text-[13px] text-terra font-medium mt-2 inline-block">{t('Post the first one')}</Link>}
           </div>
         )}
       </div>

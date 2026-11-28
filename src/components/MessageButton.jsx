@@ -4,6 +4,7 @@ import { MessageSquare } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { startConversation } from '../lib/messages';
 import { errorText } from '../lib/format';
+import { useI18n } from '../i18n/I18nContext';
 
 /**
  * Opens (or creates) the conversation with `userId` and goes to it.
@@ -11,6 +12,7 @@ import { errorText } from '../lib/format';
  */
 export default function MessageButton({ userId, name, className = '' }) {
   const { user } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -42,7 +44,7 @@ export default function MessageButton({ userId, name, className = '' }) {
         className={`inline-flex items-center justify-center gap-2 px-5 py-2 bg-surface-alt border border-border text-cream text-[13px] font-semibold rounded-full hover:border-terra/30 transition-colors disabled:opacity-50 ${className}`}
       >
         <MessageSquare className="w-3.5 h-3.5" />
-        {busy ? 'Opening...' : `Message${name ? ` ${name.split(' ')[0]}` : ''}`}
+        {busy ? t('Opening...') : name ? t('Message {name}', { name: name.split(' ')[0] }) : t('Message')}
       </button>
       {error && <p className="text-[11px] text-red-400 mt-1">{error}</p>}
     </div>

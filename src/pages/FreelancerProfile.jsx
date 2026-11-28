@@ -7,11 +7,14 @@ import HireModal from '../components/HireModal';
 import MessageButton from '../components/MessageButton';
 import { useAuth } from '../context/AuthContext';
 import { getProfile, getProfileProjects, getReviews, normalizeProfile } from '../lib/profiles';
-import { avatarFor, timeAgo } from '../lib/format';
+import { avatarFor, formatPrice, timeAgo } from '../lib/format';
+import { PROFILE_TYPE_LABEL, isTalent } from '../lib/profileTypes';
+import { useI18n } from '../i18n/I18nContext';
 
 function Stars({ value }) {
+  const { t } = useI18n();
   return (
-    <span className="flex items-center gap-0.5" aria-label={`${value} out of 5`}>
+    <span className="flex items-center gap-0.5" aria-label={t('{n} out of 5', { n: value })}>
       {[1, 2, 3, 4, 5].map(n => (
         <Star key={n} className={`w-3 h-3 ${n <= value ? 'text-yellow fill-yellow' : 'text-muted'}`} />
       ))}
@@ -22,6 +25,7 @@ function Stars({ value }) {
 export default function FreelancerProfile() {
   const { id } = useParams();
   const { user } = useAuth();
+  const { t, tn } = useI18n();
   const [freelancer, setFreelancer] = useState(null);
   const [freelancerProjects, setFreelancerProjects] = useState([]);
   const [reviews, setReviews] = useState([]);
@@ -64,20 +68,22 @@ export default function FreelancerProfile() {
   if (!freelancer) {
     return (
       <div className="max-w-[1440px] mx-auto px-5 lg:px-8 py-20 text-center">
-        <p className="text-[14px] text-muted">Profile not found.</p>
-        <Link to="/people" className="text-accent text-[13px] mt-4 inline-block">Back to People</Link>
+        <p className="text-[14px] text-muted">{t('Profile not found.')}</p>
+        <Link to="/people" className="text-accent text-[13px] mt-4 inline-block">{t('Back to People')}</Link>
       </div>
     );
   }
 
   const isMe = user?.id === freelancer.id;
   const firstName = freelancer.name.split(' ')[0];
+  const talent = isTalent(freelancer.type);
+  const price = talent ? formatPrice(freelancer) : '';
 
   return (
     <div className="bg-surface min-h-screen">
       <div className="max-w-[900px] mx-auto px-5 lg:px-8 py-8">
         <Breadcrumbs items={[
-          { label: 'People', to: '/people' },
+          { label: t('People'), to: '/people' },
           { label: freelancer.name },
         ]} />
 
@@ -92,6 +98,9 @@ export default function FreelancerProfile() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="text-[20px] font-bold text-cream">{freelancer.name}</h1>
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-alt text-text-secondary border border-border">
+                  {t(PROFILE_TYPE_LABEL[freelancer.type])}
+                </span>
                 {freelancer.featured && (
                   <span className="w-5 h-5 bg-yellow rounded-full flex items-center justify-center">
                     <span className="text-[10px] font-bold text-cream">&#x2713;</span>
@@ -104,19 +113,26 @@ export default function FreelancerProfile() {
                   <MapPin className="w-3 h-3" /> {freelancer.location}
                 </p>
               )}
-              <p className="text-[14px] text-muted mt-3 leading-relaxed">{freelancer.bio}</p>
+              <p className="text-[14px] text-muted mt-3 leading-relaxed whitespace-pre-line">{freelancer.bio}</p>
+
+              {talent && (
+                <div className="mt-4 p-3 rounded-xl bg-surface border border-border">
+                  <p className="text-[11px] uppercase tracking-wider text-muted font-medium">{t('Price')}</p>
+                  <p className="text-[16px] font-bold text-terra mt-0.5">{price || t('Price on request')}</p>
+                  <p className="text-[11px] text-muted mt-1">{t('An indication only. Agree on the final price together in Messages.')}</p>
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center gap-4 mt-4">
                 <span className="flex items-center gap-1 text-[13px] text-muted">
                   <Star className="w-3.5 h-3.5 text-yellow fill-yellow" />
-                  <span className="font-medium text-cream">{freelancer.rating ? freelancer.rating.toFixed(1) : 'New'}</span>
+                  <span className="font-medium text-cream">{freelancer.rating ? freelancer.rating.toFixed(1) : t('New')}</span>
                   {reviews.length > 0 && <span>({reviews.length})</span>}
                 </span>
-                <span className="flex items-center gap-1 text-[13px] text-muted">
-                  <Briefcase className="w-3.5 h-3.5" /> {freelancer.hires} {freelancer.hires === 1 ? 'job' : 'jobs'} completed
-                </span>
-                {freelancer.hourlyRate && (
-                  <span className="text-[13px] font-semibold text-accent">{freelancer.hourlyRate}</span>
+                {talent && (
+                  <span className="flex items-center gap-1 text-[13px] text-muted">
+                    <Briefcase className="w-3.5 h-3.5" /> {tn(freelancer.hires, '{n} job completed', '{n} jobs completed')}
+                  </span>
                 )}
               </div>
 
@@ -134,16 +150,18 @@ export default function FreelancerProfile() {
                 to="/dashboard/settings"
                 className="shrink-0 px-5 py-2 bg-surface-alt border border-border text-cream text-[13px] font-semibold rounded-full"
               >
-                Edit profile
+                {t('Edit profile')}
               </Link>
             ) : (
               <div className="shrink-0 flex flex-col gap-2 w-full sm:w-auto">
-                <button
-                  onClick={() => setShowHire(true)}
-                  className="px-5 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors"
-                >
-                  Hire {firstName}
-                </button>
+                {talent && (
+                  <button
+                    onClick={() => setShowHire(true)}
+                    className="px-5 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors"
+                  >
+                    {t('Hire {name}', { name: firstName })}
+                  </button>
+                )}
                 <MessageButton userId={freelancer.id} name={freelancer.name} />
               </div>
             )}
@@ -152,7 +170,7 @@ export default function FreelancerProfile() {
 
         {/* Projects */}
         <div className="mt-8">
-          <h2 className="text-[16px] font-semibold text-cream mb-4">Projects</h2>
+          <h2 className="text-[16px] font-semibold text-cream mb-4">{t('Projects')}</h2>
           {freelancerProjects.length > 0 ? (
             <div className="grid sm:grid-cols-2 gap-4">
               {freelancerProjects.map(project => (
@@ -161,14 +179,14 @@ export default function FreelancerProfile() {
             </div>
           ) : (
             <div className="text-center py-10 bg-card rounded-2xl">
-              <p className="text-[13px] text-muted">No projects published yet.</p>
+              <p className="text-[13px] text-muted">{t('No projects published yet.')}</p>
             </div>
           )}
         </div>
 
         {/* Reviews */}
         <div className="mt-8">
-          <h2 className="text-[16px] font-semibold text-cream mb-4">Reviews</h2>
+          <h2 className="text-[16px] font-semibold text-cream mb-4">{t('Reviews')}</h2>
           {reviews.length > 0 ? (
             <div className="space-y-3">
               {reviews.map(r => (
@@ -181,7 +199,7 @@ export default function FreelancerProfile() {
                     />
                     <div className="flex-1 min-w-0">
                       <Link to={`/people/${r.reviewer?.id}`} className="text-[13px] font-semibold text-cream hover:text-accent">
-                        {r.reviewer?.name || 'Someone'}
+                        {r.reviewer?.name || t('Someone')}
                       </Link>
                       <div className="flex items-center gap-2">
                         <Stars value={r.rating} />
@@ -195,7 +213,7 @@ export default function FreelancerProfile() {
             </div>
           ) : (
             <div className="text-center py-10 bg-card rounded-2xl">
-              <p className="text-[13px] text-muted">No reviews yet.</p>
+              <p className="text-[13px] text-muted">{t('No reviews yet.')}</p>
             </div>
           )}
         </div>

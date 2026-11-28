@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Heart, MessageSquare, UserPlus, Briefcase, DollarSign, Check, FileText, Star, Handshake } from 'lucide-react';
+import { Bell, Heart, MessageSquare, UserPlus, Briefcase, Check, FileText, Star, Handshake } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getNotifications, markNotificationRead, markAllNotificationsRead, subscribeToNotifications } from '../lib/notifications';
+import { getNotifications, markNotificationRead, markAllNotificationsRead, subscribeToNotifications, localizeNotification } from '../lib/notifications';
+import { useI18n } from '../i18n/I18nContext';
 import { timeAgo } from '../lib/format';
 
 const iconMap = {
@@ -10,7 +11,6 @@ const iconMap = {
   like: Heart,
   message: MessageSquare,
   follow: UserPlus,
-  payment: DollarSign,
   proposal: FileText,
   contract: Handshake,
   review: Star,
@@ -21,7 +21,6 @@ const colorMap = {
   like: 'bg-pink-900/20 text-pink-400',
   message: 'bg-terra/[0.08] text-terra',
   follow: 'bg-purple-900/20 text-purple-400',
-  payment: 'bg-emerald-900/20 text-emerald-400',
   proposal: 'bg-blue-900/20 text-blue-400',
   contract: 'bg-emerald-900/20 text-emerald-400',
   review: 'bg-yellow-900/20 text-yellow-400',
@@ -42,6 +41,7 @@ function toItem(n) {
 
 export default function Notifications() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [notifications, setNotifications] = useState([]);
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
@@ -58,12 +58,15 @@ export default function Notifications() {
   useEffect(() => {
     if (!user) return;
     return subscribeToNotifications(user.id, row => {
+      if (row.type === 'payment') return;
       setNotifications(prev => (prev.some(n => n.id === row.id) ? prev : [toItem(row), ...prev]));
     });
   }, [user]);
 
   const unreadCount = notifications.filter(n => !n.read).length;
-  const filtered = filter === 'all' ? notifications : notifications.filter(n => !n.read);
+  // Localize at render time so switching language updates the list.
+  const filtered = (filter === 'all' ? notifications : notifications.filter(n => !n.read))
+    .map(localizeNotification);
 
   async function markAllRead() {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
@@ -91,9 +94,9 @@ export default function Notifications() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-[20px] font-bold text-cream">Notifications</h1>
+            <h1 className="text-[20px] font-bold text-cream">{t('Notifications')}</h1>
             <p className="text-[13px] text-text-secondary mt-0.5">
-              {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!'}
+              {unreadCount > 0 ? t('{n} unread', { n: unreadCount }) : t('All caught up!')}
             </p>
           </div>
           {unreadCount > 0 && (
@@ -102,7 +105,7 @@ export default function Notifications() {
               className="flex items-center gap-1.5 px-3.5 py-2 bg-card border border-border rounded-full text-[12px] font-medium text-cream hover:bg-surface-alt transition-colors"
             >
               <Check className="w-3.5 h-3.5" />
-              Mark all read
+              {t('Mark all read')}
             </button>
           )}
         </div>
@@ -117,7 +120,7 @@ export default function Notifications() {
                 filter === tab ? 'bg-terra text-cream' : 'text-text-secondary hover:text-cream'
               }`}
             >
-              {tab === 'all' ? 'All' : `Unread (${unreadCount})`}
+              {tab === 'all' ? t('All') : t('Unread ({n})', { n: unreadCount })}
             </button>
           ))}
         </div>
@@ -165,8 +168,8 @@ export default function Notifications() {
               <div className="w-14 h-14 bg-card border border-border rounded-full flex items-center justify-center mx-auto mb-3">
                 <Bell className="w-6 h-6 text-text-secondary" />
               </div>
-              <p className="text-[14px] font-medium text-cream">No notifications</p>
-              <p className="text-[12px] text-text-secondary mt-1">You're all caught up!</p>
+              <p className="text-[14px] font-medium text-cream">{t('No notifications')}</p>
+              <p className="text-[12px] text-text-secondary mt-1">{t("You're all caught up!")}</p>
             </div>
           )}
         </div>

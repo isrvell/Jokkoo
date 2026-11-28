@@ -66,7 +66,7 @@ export function AuthProvider({ children }) {
         name,
         email,
         role: role || '',
-        type: type || 'freelancer',
+        type: type || 'producer',
       });
     }
     return data;

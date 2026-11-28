@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import ProjectCard from '../components/ProjectCard';
 import { getProjects } from '../lib/projects';
 import { categories } from '../data/mock';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function Projects() {
+  const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const initialCategory = searchParams.get('category') || 'All';
   const [activeCategory, setActiveCategory] = useState(initialCategory);
@@ -32,8 +34,8 @@ export default function Projects() {
       {/* Header */}
       <div className="bg-card border-b border-border">
         <div className="max-w-[1440px] mx-auto px-5 lg:px-8 py-6">
-          <h1 className="text-[22px] font-bold text-cream">Projects</h1>
-          <p className="text-[13px] text-muted mt-1">Discover outstanding work from independents.</p>
+          <h1 className="text-[22px] font-bold text-cream">{t('Projects')}</h1>
+          <p className="text-[13px] text-muted mt-1">{t('Discover work by producers and influencers.')}</p>
         </div>
       </div>
 
@@ -49,7 +51,7 @@ export default function Projects() {
                   : 'bg-surface text-muted hover:text-cream'
               }`}
             >
-              All
+              {t('All')}
             </button>
             {categories.map(cat => (
               <button
@@ -61,7 +63,7 @@ export default function Projects() {
                     : 'bg-surface text-muted hover:text-cream'
                 }`}
               >
-                {cat}
+                {t(cat)}
               </button>
             ))}
           </div>
@@ -84,7 +86,7 @@ export default function Projects() {
 
             {projectList.length === 0 && (
               <div className="text-center py-16">
-                <p className="text-[14px] text-muted">No projects found in this category.</p>
+                <p className="text-[14px] text-muted">{t('No projects found in this category.')}</p>
               </div>
             )}
           </>

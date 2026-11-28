@@ -2,10 +2,28 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, Save, ArrowLeft, Plus, X, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useI18n } from '../i18n/I18nContext';
+import { PROFILE_TYPES, PROFILE_TYPE_LABEL, isTalent } from '../lib/profileTypes';
+import { PRICE_UNITS, formatPrice, parseFCFA } from '../lib/format';
+
+const UNIT_OPTION = {
+  project: 'Per project',
+  hour: 'Per hour',
+  day: 'Per day',
+  post: 'Per post',
+  month: 'Per month',
+};
+
+const TYPE_HELP = {
+  producer: 'You make things: video, music, design, photos, websites...',
+  influencer: 'You promote brands to your audience on social media.',
+  client: 'You are looking for producers or influencers.',
+};
 
 export default function ProfileSettings() {
   const navigate = useNavigate();
   const { profile, profileLoading, profileError, refreshProfile, updateProfile } = useAuth();
+  const { t } = useI18n();
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
@@ -24,16 +42,22 @@ export default function ProfileSettings() {
   async function handleSave(e) {
     e.preventDefault();
     if (!form || !profile) return;
+    const priceMin = parseFCFA(form.price_min);
+    const priceMax = parseFCFA(form.price_max);
+    if (priceMin !== null && priceMax !== null && priceMax < priceMin) {
+      setSaveError(t('The highest price must be at least the lowest price.'));
+      return;
+    }
     setSaving(true);
     setSaveError('');
     try {
-      const updated = await updateProfile(form);
+      const updated = await updateProfile(formToUpdate(form));
       if (updated) setForm(profileToForm(updated));
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
       console.error(err);
-      setSaveError('Could not save your changes. Please try again.');
+      setSaveError(t('Could not save your changes. Please try again.'));
     } finally {
       setSaving(false);
     }
@@ -55,9 +79,9 @@ export default function ProfileSettings() {
     if (!profileLoading && profileError) {
       return (
         <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
-          <p className="text-[13px] text-text-secondary">We couldn't load your profile.</p>
+          <p className="text-[13px] text-text-secondary">{t("We couldn't load your profile.")}</p>
           <button type="button" onClick={refreshProfile} className="px-4 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full">
-            Try again
+            {t('Try again')}
           </button>
         </div>
       );
@@ -74,19 +98,19 @@ export default function ProfileSettings() {
       <div className="max-w-[680px] mx-auto px-5 lg:px-8 py-8">
         {/* Header */}
         <div className="flex items-center gap-3 mb-8">
-          <button onClick={() => navigate('/dashboard')} className="p-2 rounded-xl hover:bg-surface-alt transition-colors">
+          <button type="button" onClick={() => navigate('/dashboard')} aria-label={t('Back')} className="p-2 rounded-xl hover:bg-surface-alt transition-colors">
             <ArrowLeft className="w-4 h-4 text-cream" />
           </button>
           <div>
-            <h1 className="text-[20px] font-bold text-cream">Profile Settings</h1>
-            <p className="text-[13px] text-text-secondary">Manage your profile information</p>
+            <h1 className="text-[20px] font-bold text-cream">{t('Profile Settings')}</h1>
+            <p className="text-[13px] text-text-secondary">{t('Manage your profile information')}</p>
           </div>
         </div>
 
         <form onSubmit={handleSave} className="space-y-6">
           {/* Avatar */}
           <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
-            <h2 className="text-[14px] font-semibold text-cream mb-4">Photo</h2>
+            <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Photo')}</h2>
             <div className="flex items-center gap-4">
               <div className="relative">
                 <div className="w-20 h-20 bg-terra/[0.08] border border-terra/10 rounded-full flex items-center justify-center">
@@ -103,18 +127,87 @@ export default function ProfileSettings() {
                 </div>
               </div>
               <div>
-                <p className="text-[13px] font-medium text-cream">Upload a photo</p>
-                <p className="text-[11px] text-text-secondary mt-0.5">JPG, PNG. Max 2MB.</p>
+                <p className="text-[13px] font-medium text-cream">{t('Upload a photo')}</p>
+                <p className="text-[11px] text-text-secondary mt-0.5">{t('JPG, PNG. Max 2MB.')}</p>
               </div>
             </div>
           </div>
 
+          {/* Profile type */}
+          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+            <h2 className="text-[14px] font-semibold text-cream mb-1">{t('I am a...')}</h2>
+            <p className="text-[12px] text-text-secondary mb-4">{t('This decides where people find you.')}</p>
+            <div className="grid sm:grid-cols-3 gap-2.5">
+              {PROFILE_TYPES.map(type => (
+                <label
+                  key={type}
+                  className={`block p-3.5 rounded-xl cursor-pointer transition-all border ${
+                    form.type === type ? 'bg-terra/[0.06] border-terra/30' : 'bg-surface-alt border-border hover:border-terra/20'
+                  }`}
+                >
+                  <input type="radio" name="type" value={type} checked={form.type === type} onChange={() => setForm({ ...form, type })} className="sr-only" />
+                  <span className="text-[13px] font-bold text-cream">{t(PROFILE_TYPE_LABEL[type])}</span>
+                  <span className="block text-[11px] text-text-secondary mt-0.5">{t(TYPE_HELP[type])}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Price */}
+          {isTalent(form.type) && (
+            <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+              <h2 className="text-[14px] font-semibold text-cream mb-1">{t('Your price')}</h2>
+              <p className="text-[12px] text-text-secondary mb-4">
+                {t('Set one price, or a range. Clients see it on your profile and card, then agree on the details with you in Messages.')}
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div>
+                  <label htmlFor="price_min" className="block text-[12px] font-medium text-cream mb-1">{t('From (FCFA)')}</label>
+                  <input
+                    id="price_min" type="text" inputMode="numeric"
+                    value={form.price_min}
+                    onChange={e => setForm({ ...form, price_min: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                    placeholder="50 000"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="price_max" className="block text-[12px] font-medium text-cream mb-1">{t('To (FCFA, optional)')}</label>
+                  <input
+                    id="price_max" type="text" inputMode="numeric"
+                    value={form.price_max}
+                    onChange={e => setForm({ ...form, price_max: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                    placeholder="150 000"
+                  />
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <label htmlFor="price_unit" className="block text-[12px] font-medium text-cream mb-1">{t('Unit')}</label>
+                  <select
+                    id="price_unit"
+                    value={form.price_unit}
+                    onChange={e => setForm({ ...form, price_unit: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                  >
+                    {PRICE_UNITS.map(u => <option key={u} value={u}>{t(UNIT_OPTION[u])}</option>)}
+                  </select>
+                </div>
+              </div>
+              <p className="text-[12px] text-text-secondary mt-3">
+                {t('Shown as:')}{' '}
+                <span className="font-semibold text-terra">
+                  {formatPrice({ priceMin: parseFCFA(form.price_min), priceMax: parseFCFA(form.price_max), priceUnit: form.price_unit }) || t('Price on request')}
+                </span>
+              </p>
+            </div>
+          )}
+
           {/* Basic Info */}
           <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
-            <h2 className="text-[14px] font-semibold text-cream mb-4">Basic Information</h2>
+            <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Basic Information')}</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-[12px] font-medium text-cream mb-1">Full Name</label>
+                <label className="block text-[12px] font-medium text-cream mb-1">{t('Full Name')}</label>
                 <input
                   type="text"
                   value={form.name}
@@ -123,55 +216,45 @@ export default function ProfileSettings() {
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-cream mb-1">Role / Title</label>
+                <label className="block text-[12px] font-medium text-cream mb-1">{t('Role / Title')}</label>
                 <input
                   type="text"
                   value={form.role}
                   onChange={e => setForm({ ...form, role: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
-                  placeholder="e.g. Product Designer"
+                  placeholder={t('e.g. Videographer, Fashion influencer')}
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-cream mb-1">Bio</label>
+                <label className="block text-[12px] font-medium text-cream mb-1">{t('Bio')}</label>
                 <textarea
                   value={form.bio}
                   onChange={e => setForm({ ...form, bio: e.target.value })}
                   rows={3}
                   className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 resize-none"
-                  placeholder="Tell clients about yourself..."
+                  placeholder={t('Tell people about yourself...')}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div>
                 <div>
-                  <label className="block text-[12px] font-medium text-cream mb-1">Location</label>
+                  <label className="block text-[12px] font-medium text-cream mb-1">{t('Location')}</label>
                   <input
                     type="text"
                     value={form.location}
                     onChange={e => setForm({ ...form, location: e.target.value })}
                     className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
-                    placeholder="City, Country"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[12px] font-medium text-cream mb-1">Hourly Rate</label>
-                  <input
-                    type="text"
-                    value={form.hourly_rate}
-                    onChange={e => setForm({ ...form, hourly_rate: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
-                    placeholder="$75/hr"
+                    placeholder={t('e.g. Cotonou, Benin')}
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-cream mb-1">Website</label>
+                <label className="block text-[12px] font-medium text-cream mb-1">{t('Website')}</label>
                 <input
                   type="url"
                   value={form.website}
                   onChange={e => setForm({ ...form, website: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
-                  placeholder="https://yoursite.com"
+                  placeholder={t('https://yoursite.com')}
                 />
               </div>
             </div>
@@ -179,12 +262,12 @@ export default function ProfileSettings() {
 
           {/* Skills */}
           <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
-            <h2 className="text-[14px] font-semibold text-cream mb-4">Skills</h2>
+            <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Skills')}</h2>
             <div className="flex flex-wrap gap-2 mb-3">
               {form.skills.map(skill => (
                 <span key={skill} className="flex items-center gap-1 px-3 py-1.5 bg-terra/[0.08] text-terra text-[12px] font-medium rounded-full border border-terra/10">
                   {skill}
-                  <button type="button" onClick={() => removeSkill(skill)}>
+                  <button type="button" onClick={() => removeSkill(skill)} aria-label={t('Remove {name}', { name: skill })}>
                     <X className="w-3 h-3" />
                   </button>
                 </span>
@@ -197,9 +280,9 @@ export default function ProfileSettings() {
                 onChange={e => setNewSkill(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addSkill(e)}
                 className="flex-1 px-3.5 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
-                placeholder="Add a skill..."
+                placeholder={t('Add a skill...')}
               />
-              <button type="button" onClick={addSkill} className="px-3 py-2 bg-terra text-cream rounded-xl">
+              <button type="button" onClick={addSkill} aria-label={t('Add')} className="px-3 py-2 bg-terra text-cream rounded-xl">
                 <Plus className="w-4 h-4" />
               </button>
             </div>
@@ -207,7 +290,7 @@ export default function ProfileSettings() {
 
           {/* Social Links */}
           <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
-            <h2 className="text-[14px] font-semibold text-cream mb-4">Social Links</h2>
+            <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Social Links')}</h2>
             <div className="space-y-3">
               {Object.entries(form.social).map(([key, value]) => (
                 <div key={key}>
@@ -228,9 +311,9 @@ export default function ProfileSettings() {
           <div className="flex items-center gap-3">
             <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full shadow-terra hover:shadow-terra-lg transition-all duration-500 active:scale-[0.98] disabled:opacity-60">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              {saving ? 'Saving...' : 'Save Changes'}
+              {saving ? t('Saving...') : t('Save Changes')}
             </button>
-            {saved && <span className="text-[13px] text-terra font-medium">Saved!</span>}
+            {saved && <span className="text-[13px] text-terra font-medium">{t('Saved!')}</span>}
             {saveError && <span className="text-[13px] text-red-400 font-medium">{saveError}</span>}
           </div>
         </form>
@@ -240,9 +323,11 @@ export default function ProfileSettings() {
 }
 
 const EMPTY_SOCIAL = { twitter: '', linkedin: '', github: '', dribbble: '' };
+const PROFILE_TYPE_SET = new Set(PROFILE_TYPES);
 
 // Only the fields the user is allowed to edit. Server-owned fields (rating,
-// earnings, hires, featured) are never sent from this page.
+// earnings, hires, featured) are never sent from this page, and the database
+// ignores them if they are.
 function profileToForm(profile) {
   return {
     name: profile.name || '',
@@ -250,8 +335,21 @@ function profileToForm(profile) {
     bio: profile.bio || '',
     location: profile.location || '',
     website: profile.website || '',
-    hourly_rate: profile.hourly_rate || '',
+    type: PROFILE_TYPE_SET.has(profile.type) ? profile.type : 'producer',
+    price_min: profile.price_min ?? '',
+    price_max: profile.price_max ?? '',
+    price_unit: profile.price_unit || 'project',
     skills: profile.skills || [],
     social: { ...EMPTY_SOCIAL, ...(profile.social || {}) },
+  };
+}
+
+// Prices are stored as whole FCFA, or null when empty. Clients have none.
+function formToUpdate(form) {
+  const talent = isTalent(form.type);
+  return {
+    ...form,
+    price_min: talent ? parseFCFA(form.price_min) : null,
+    price_max: talent ? parseFCFA(form.price_max) : null,
   };
 }

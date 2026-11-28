@@ -3,10 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SocialAuth from '../components/SocialAuth';
+import { useI18n } from '../i18n/I18nContext';
 
 export default function Signup() {
   const navigate = useNavigate();
   const { signup } = useAuth();
+  const { t } = useI18n();
   const [showPassword, setShowPassword] = useState(false);
   const [step, setStep] = useState(1);
   const [form, setForm] = useState({ name: '', email: '', password: '', role: '', type: '' });
@@ -15,15 +17,15 @@ export default function Signup() {
 
   function handleStep1(e) {
     e.preventDefault();
-    if (!form.name || !form.email || !form.password) { setError('Please fill in all fields.'); return; }
-    if (form.password.length < 8) { setError('Password must be at least 8 characters.'); return; }
+    if (!form.name || !form.email || !form.password) { setError(t('Please fill in all fields.')); return; }
+    if (form.password.length < 8) { setError(t('Password must be at least 8 characters.')); return; }
     setError('');
     setStep(2);
   }
 
   async function handleStep2(e) {
     e.preventDefault();
-    if (!form.type) { setError('Please select how you want to use Jokkoo.'); return; }
+    if (!form.type) { setError(t('Please select how you want to use Jokkoo.')); return; }
     setError('');
     setSubmitting(true);
     try {
@@ -36,7 +38,7 @@ export default function Signup() {
       });
       navigate('/verify-email');
     } catch (err) {
-      setError(err.message || 'Something went wrong. Please try again.');
+      setError(t(err.message || 'Something went wrong. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -51,10 +53,10 @@ export default function Signup() {
               <span className="text-cream text-lg font-black">J</span>
             </div>
             <h1 className="text-[22px] font-black text-cream">
-              {step === 1 ? 'Create your account' : 'About you'}
+              {step === 1 ? t('Create your account') : t('About you')}
             </h1>
             <p className="text-[13px] text-text-secondary mt-1.5">
-              {step === 1 ? 'Join the Jokkoo network.' : 'Personalize your experience.'}
+              {step === 1 ? t('Join the Jokkoo network.') : t('Personalize your experience.')}
             </p>
           </div>
 
@@ -72,7 +74,7 @@ export default function Signup() {
             <div className="my-5">
               <div className="relative">
                 <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                <div className="relative flex justify-center"><span className="px-3 bg-card text-[11px] font-semibold text-text-secondary uppercase">or</span></div>
+                <div className="relative flex justify-center"><span className="px-3 bg-card text-[11px] font-semibold text-text-secondary uppercase">{t('or')}</span></div>
               </div>
             </div>
             </>
@@ -81,24 +83,24 @@ export default function Signup() {
           {step === 1 && (
             <form onSubmit={handleStep1} className="space-y-4">
               <div>
-                <label className="block text-[12px] font-bold text-cream mb-1.5">Full name</label>
-                <input type="text" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all" placeholder="Your name" />
+                <label className="block text-[12px] font-bold text-cream mb-1.5">{t('Full name')}</label>
+                <input type="text" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all" placeholder={t('Your name')} />
               </div>
               <div>
-                <label className="block text-[12px] font-bold text-cream mb-1.5">Email</label>
-                <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all" placeholder="you@example.com" />
+                <label className="block text-[12px] font-bold text-cream mb-1.5">{t('Email')}</label>
+                <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all" placeholder={t('you@example.com')} />
               </div>
               <div>
-                <label className="block text-[12px] font-bold text-cream mb-1.5">Password</label>
+                <label className="block text-[12px] font-bold text-cream mb-1.5">{t('Password')}</label>
                 <div className="relative">
-                  <input type={showPassword ? 'text' : 'password'} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 pr-10 transition-all" placeholder="Min 8 characters" />
+                  <input type={showPassword ? 'text' : 'password'} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 pr-10 transition-all" placeholder={t('Min 8 characters')} />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-cream">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
               <button type="submit" className="w-full py-3 text-[14px] font-bold text-cream bg-terra/80 rounded-xl btn-glass shadow-terra hover:shadow-terra-lg transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]">
-                Continue
+                {t('Continue')}
               </button>
             </form>
           )}
@@ -106,12 +108,12 @@ export default function Signup() {
           {step === 2 && (
             <form onSubmit={handleStep2} className="space-y-4">
               <div>
-                <label className="block text-[12px] font-bold text-cream mb-2.5">I want to...</label>
+                <label className="block text-[12px] font-bold text-cream mb-2.5">{t('I am a...')}</label>
                 <div className="space-y-2.5">
                   {[
-                    { value: 'freelancer', label: 'Find work', desc: 'Showcase portfolio & get hired' },
-                    { value: 'client', label: 'Hire talent', desc: 'Find freelancers for projects' },
-                    { value: 'both', label: 'Both', desc: 'Hire and offer services' },
+                    { value: 'producer', label: t('Producer'), desc: t('I make things (video, music, design, photos...) and get hired') },
+                    { value: 'influencer', label: t('Influencer'), desc: t('I promote brands to my audience on social media') },
+                    { value: 'client', label: t('Client'), desc: t('I am looking for producers or influencers') },
                   ].map(opt => (
                     <label key={opt.value} className={`block p-4 rounded-xl cursor-pointer transition-all border ${form.type === opt.value ? 'bg-terra/[0.06] border-terra/30 ring-glow' : 'bg-surface-alt border-border hover:border-terra/20'}`}>
                       <input type="radio" name="type" value={opt.value} checked={form.type === opt.value} onChange={e => setForm({ ...form, type: e.target.value })} className="sr-only" />
@@ -122,12 +124,12 @@ export default function Signup() {
                 </div>
               </div>
               <div>
-                <label className="block text-[12px] font-bold text-cream mb-1.5">Your role (optional)</label>
-                <input type="text" value={form.role} onChange={e => setForm({ ...form, role: e.target.value })} className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all" placeholder="e.g. Product Designer" />
+                <label className="block text-[12px] font-bold text-cream mb-1.5">{t('Your role (optional)')}</label>
+                <input type="text" value={form.role} onChange={e => setForm({ ...form, role: e.target.value })} className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all" placeholder={t('e.g. Videographer, Fashion influencer')} />
               </div>
               <div className="flex gap-3">
                 <button type="button" onClick={() => setStep(1)} className="flex-1 py-3 text-[14px] font-bold text-cream bg-surface-alt border border-border rounded-xl hover:bg-surface-elevated transition-all active:scale-[0.98]">
-                  Back
+                  {t('Back')}
                 </button>
                 <button
                   type="submit"
@@ -135,14 +137,14 @@ export default function Signup() {
                   className="flex-1 py-3 text-[14px] font-bold text-cream bg-terra/80 rounded-xl btn-glass shadow-terra hover:shadow-terra-lg transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] disabled:opacity-60 active:scale-[0.98] flex items-center justify-center gap-2"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  {submitting ? 'Creating...' : 'Create account'}
+                  {submitting ? t('Creating...') : t('Create account')}
                 </button>
               </div>
             </form>
           )}
 
           <p className="text-center mt-6 text-[13px] text-text-secondary">
-            Already have an account? <Link to="/login" className="text-terra font-bold hover:text-terra-light">Sign in</Link>
+            {t('Already have an account?')} <Link to="/login" className="text-terra font-bold hover:text-terra-light">{t('Sign in')}</Link>
           </p>
         </div>
       </div>

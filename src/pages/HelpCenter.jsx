@@ -1,56 +1,59 @@
 import { useState } from 'react';
 import { Search, ChevronDown, ChevronUp, Mail } from 'lucide-react';
+import { useI18n } from '../i18n/I18nContext';
 
 const faqs = [
   {
     category: 'Getting Started',
     items: [
-      { q: 'How do I create an account?', a: 'Click "Sign up" in the navigation, fill out your details, and choose whether you want to hire or offer services.' },
-      { q: 'Is it really commission-free?', a: 'Yes. Freelancers keep 100% of their earnings. We monetize through optional Pro subscriptions and business plans.' },
+      { q: 'How do I create an account?', a: 'Click "Get started", fill in your details, and choose whether you are a client, a producer or an influencer.' },
+      { q: 'Is it really free?', a: 'Yes. Jokkoo takes no commission and charges no fees.' },
       { q: 'How do I get verified?', a: 'Complete your profile, add portfolio pieces, and maintain a positive track record. Verification is reviewed within 48 hours.' },
     ],
   },
   {
-    category: 'Payments',
+    category: 'Prices and agreements',
     items: [
-      { q: 'How do payments work?', a: 'Clients fund milestones upfront. When you deliver and the client approves, payment is released within 2-3 business days.' },
-      { q: 'What payment methods are supported?', a: 'Bank transfers, PayPal, Wise, and major debit/credit cards.' },
-      { q: 'What about disputes?', a: 'Our resolution team mediates disputes. Both parties submit evidence, and a resolution is reached within 5 business days.' },
+      { q: 'How do payments work?', a: 'Jokkoo does not handle payments for now. You agree on the price and how to pay directly with each other in Messages.' },
+      { q: 'What do the prices on profiles mean?', a: 'Producers and influencers show a price or a price range in FCFA as an indication. The final price is agreed together.' },
+      { q: 'What about disputes?', a: 'Keep your agreement in writing in Messages. If something goes wrong, contact us and we will look at the conversation with you.' },
     ],
   },
   {
     category: 'For Clients',
     items: [
-      { q: 'How do I find the right freelancer?', a: 'Use search and filters to narrow by skill, budget, availability, and rating.' },
-      { q: 'Can I hire a team?', a: 'Yes — browse Verified Studios or upgrade to Business for team collaboration features.' },
+      { q: 'How do I find the right person?', a: 'On People, choose producers or influencers, set a budget, and search by name, skill or city.' },
+      { q: 'Can I post a job instead?', a: 'Yes. Post a job and producers and influencers will send you proposals.' },
     ],
   },
 ];
 
 export default function HelpCenter() {
+  const { t } = useI18n();
   const [search, setSearch] = useState('');
   const [openItem, setOpenItem] = useState(null);
 
+  const needle = search.toLowerCase();
   const filtered = faqs.map(cat => ({
-    ...cat,
-    items: cat.items.filter(item =>
-      item.q.toLowerCase().includes(search.toLowerCase()) || item.a.toLowerCase().includes(search.toLowerCase())
-    ),
+    category: t(cat.category),
+    items: cat.items
+      .map(item => ({ q: t(item.q), a: t(item.a) }))
+      .filter(item => item.q.toLowerCase().includes(needle) || item.a.toLowerCase().includes(needle)),
   })).filter(cat => cat.items.length > 0);
 
   return (
     <div className="bg-surface min-h-screen">
       <div className="bg-card border-b border-border">
         <div className="max-w-[600px] mx-auto px-5 lg:px-8 py-10 text-center">
-          <h1 className="text-[24px] font-bold text-cream">Help Center</h1>
-          <p className="text-[13px] text-muted mt-1.5">Find answers or contact our team.</p>
+          <h1 className="text-[24px] font-bold text-cream">{t('Help Center')}</h1>
+          <p className="text-[13px] text-muted mt-1.5">{t('Find answers or contact our team.')}</p>
           <div className="relative mt-5 max-w-[360px] mx-auto">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
             <input
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search..."
+              placeholder={t('Search...')}
               className="w-full pl-9 pr-3 py-2 bg-surface border-none rounded-full text-[13px] focus:outline-none focus:ring-2 focus:ring-accent/30"
             />
           </div>
@@ -87,16 +90,16 @@ export default function HelpCenter() {
 
         {filtered.length === 0 && (
           <div className="text-center py-10">
-            <p className="text-[13px] text-muted">No results for "{search}"</p>
+            <p className="text-[13px] text-muted">{t('No results for "{q}"', { q: search })}</p>
           </div>
         )}
 
         <div className="mt-10 bg-card rounded-2xl p-6 text-center">
           <Mail className="w-6 h-6 text-accent mx-auto mb-2" />
-          <h3 className="text-[14px] font-semibold text-cream">Still need help?</h3>
-          <p className="text-[12px] text-muted mt-1">We respond within 24 hours.</p>
-          <a href="mailto:support@contra.com" className="inline-block mt-3 px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full hover:bg-brand-light transition-colors">
-            Contact support
+          <h3 className="text-[14px] font-semibold text-cream">{t('Still need help?')}</h3>
+          <p className="text-[12px] text-muted mt-1">{t('We respond within 24 hours.')}</p>
+          <a href="mailto:hello@jokkoo.com" className="inline-block mt-3 px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full hover:bg-brand-light transition-colors">
+            {t('Contact support')}
           </a>
         </div>
       </div>

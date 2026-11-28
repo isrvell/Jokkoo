@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Lightning, CurrencyDollar, ShieldCheck, CaretRight, Star } from '@phosphor-icons/react';
+import { ArrowUpRight, Lightning, ChatCircleText, Handshake, CaretRight, Star } from '@phosphor-icons/react';
 import ProjectCard from '../components/ProjectCard';
 import FreelancerCard from '../components/FreelancerCard';
 import TopicCard from '../components/TopicCard';
 import { getProjects } from '../lib/projects';
 import { getProfiles } from '../lib/profiles';
 import { categories, topics } from '../data/mock';
+import { useI18n } from '../i18n/I18nContext';
 
 const spring = { type: "spring", stiffness: 100, damping: 20 };
 
@@ -19,24 +20,15 @@ const fadeUp = {
 };
 
 export default function Home() {
+  const { t } = useI18n();
   const [featuredProjects, setFeaturedProjects] = useState([]);
   const [featuredFreelancers, setFeaturedFreelancers] = useState([]);
 
   useEffect(() => {
     getProjects({ limit: 6 }).then(data => setFeaturedProjects(data || [])).catch(() => setFeaturedProjects([]));
-    getProfiles({ limit: 5 }).then(data => {
-      setFeaturedFreelancers((data || []).map(p => ({
-        id: p.id,
-        name: p.name,
-        role: p.role,
-        avatar: p.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=c2703e&color=fff`,
-        rating: p.rating || 0,
-        earnings: p.earnings || '$0',
-        hires: p.hires || 0,
-        skills: p.skills || [],
-        featured: p.featured || false,
-      })));
-    }).catch(() => setFeaturedFreelancers([]));
+    getProfiles({ type: 'talent', limit: 5 })
+      .then(data => setFeaturedFreelancers(data || []))
+      .catch(() => setFeaturedFreelancers([]));
   }, []);
 
   return (
@@ -60,9 +52,9 @@ export default function Home() {
                 transition={{ ...spring, delay: 0.08 }}
                 className="font-display text-[48px] sm:text-[64px] lg:text-[76px] xl:text-[88px] font-extrabold text-cream leading-[0.92] tracking-[-0.035em]"
               >
-                Where talent
+                {t('Where talent')}
                 <br />
-                meets <span className="text-terra">opportunity</span>
+                {t('meets')} <span className="text-terra">{t('opportunity')}</span>
               </motion.h1>
 
               <motion.p
@@ -70,7 +62,7 @@ export default function Home() {
                 transition={{ ...spring, delay: 0.16 }}
                 className="mt-8 text-[17px] lg:text-[19px] text-text-secondary leading-[1.6] max-w-[460px]"
               >
-                The professional network built for independents. Find work, hire talent, get paid — zero commission.
+                {t('Jokkoo connects clients with producers and influencers in Benin. Find the right person, see their price in FCFA, and agree on the details by message.')}
               </motion.p>
 
               <motion.div
@@ -82,7 +74,7 @@ export default function Home() {
                   to="/people"
                   className="group inline-flex items-center gap-3 pl-7 pr-2 py-2 text-[14px] font-bold text-cream bg-terra/80 rounded-full btn-glass shadow-terra transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-terra-lg hover:scale-[1.02] active:scale-[0.97]"
                 >
-                  Browse talent
+                  {t('Browse talent')}
                   <span className="w-9 h-9 bg-brand/10 rounded-full flex items-center justify-center transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[2px] group-hover:scale-105">
                     <ArrowUpRight className="w-4 h-4" />
                   </span>
@@ -91,7 +83,7 @@ export default function Home() {
                   to="/signup"
                   className="px-7 py-3.5 text-[14px] font-semibold text-cream border border-border rounded-full transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-cream/20 hover:bg-surface-alt hover:scale-[1.02] active:scale-[0.97]"
                 >
-                  Get started free
+                  {t('Get started free')}
                 </Link>
               </motion.div>
             </div>
@@ -106,12 +98,12 @@ export default function Home() {
           >
             <span className="flex items-center gap-1.5">
               <Star className="w-4 h-4 text-gold fill-gold" />
-              <strong className="text-cream">4.9/5</strong> rating
+              <strong className="text-cream">4.9/5</strong> {t('rating')}
             </span>
             <span className="w-px h-4 bg-border" />
-            <span><strong className="text-cream">10k+</strong> freelancers</span>
+            <span><strong className="text-cream">FR · EN</strong></span>
             <span className="w-px h-4 bg-border" />
-            <span><strong className="text-cream">$0</strong> commission</span>
+            <span><strong className="text-cream">0 FCFA</strong> {t('commission')}</span>
           </motion.div>
         </div>
       </section>
@@ -148,7 +140,7 @@ export default function Home() {
                 to={`/projects?category=${encodeURIComponent(cat)}`}
                 className="shrink-0 px-4 py-2 text-[11px] font-semibold text-text-secondary uppercase tracking-[0.08em] hover:text-cream bg-surface-alt hover:bg-surface-elevated rounded-full border border-transparent hover:border-border transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
               >
-                {cat}
+                {t(cat)}
               </Link>
             ))}
           </div>
@@ -159,11 +151,11 @@ export default function Home() {
       <section className="max-w-[1200px] mx-auto px-5 lg:px-8 py-32">
         <motion.div {...fadeUp} className="flex items-end justify-between mb-14">
           <div>
-            <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-4">Portfolio</span>
-            <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">Standout projects</h2>
+            <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-4">{t('Portfolio')}</span>
+            <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">{t('Standout projects')}</h2>
           </div>
           <Link to="/projects" className="group flex items-center gap-2 text-[13px] font-semibold text-text-secondary hover:text-cream transition-colors duration-500">
-            View all
+            {t('View all')}
             <CaretRight className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" />
           </Link>
         </motion.div>
@@ -194,11 +186,11 @@ export default function Home() {
       <section className="max-w-[1200px] mx-auto px-5 lg:px-8 py-32">
         <motion.div {...fadeUp} className="flex items-end justify-between mb-14">
           <div>
-            <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-4">Community</span>
-            <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">Top independents</h2>
+            <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-4">{t('Community')}</span>
+            <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">{t('Producers and influencers')}</h2>
           </div>
           <Link to="/people" className="group flex items-center gap-2 text-[13px] font-semibold text-text-secondary hover:text-cream transition-colors duration-500">
-            View all
+            {t('View all')}
             <CaretRight className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" />
           </Link>
         </motion.div>
@@ -231,14 +223,14 @@ export default function Home() {
             {/* Inner Core */}
             <div className="bg-surface-elevated rounded-[calc(2.5rem-8px)] p-12 sm:p-16 lg:p-20 shadow-[inset_0_1px_0_rgba(245,240,232,0.03)]">
               <div className="text-center mb-16">
-                <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-5">Why Jokkoo</span>
-                <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">Built for independents</h2>
+                <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-5">{t('Why Jokkoo')}</span>
+                <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">{t('Built for connections')}</h2>
               </div>
               <div className="grid md:grid-cols-3 gap-14 lg:gap-16">
                 {[
-                  { icon: Lightning, title: 'Curated talent', desc: 'Every freelancer is vetted. Browse portfolios, ratings, and verified work history.' },
-                  { icon: CurrencyDollar, title: 'Commission-free', desc: 'Freelancers keep 100% of their earnings. No hidden fees, no surprises.' },
-                  { icon: ShieldCheck, title: 'Secure payments', desc: 'Built-in contracts, milestones, and payment protection for every project.' },
+                  { icon: Lightning, title: t('Producers and influencers'), desc: t('Browse portfolios, ratings and prices in FCFA. Filter by producers, influencers or clients.') },
+                  { icon: ChatCircleText, title: t('Talk directly'), desc: t('Message each other in the app to agree on the price, the timeline and how to pay.') },
+                  { icon: Handshake, title: t('Free, no commission'), desc: t('Jokkoo takes nothing. You keep track of the work with missions and reviews.') },
                 ].map((prop, i) => (
                   <motion.div
                     key={prop.title}
@@ -265,11 +257,11 @@ export default function Home() {
       <section className="max-w-[1200px] mx-auto px-5 lg:px-8 py-32">
         <motion.div {...fadeUp} className="flex items-end justify-between mb-14">
           <div>
-            <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-4">Topics</span>
-            <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">Trending now</h2>
+            <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-4">{t('Topics')}</span>
+            <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">{t('Trending now')}</h2>
           </div>
           <Link to="/community" className="group flex items-center gap-2 text-[13px] font-semibold text-text-secondary hover:text-cream transition-colors duration-500">
-            View all
+            {t('View all')}
             <CaretRight className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" />
           </Link>
         </motion.div>
@@ -297,16 +289,16 @@ export default function Home() {
             <div className="absolute bottom-0 left-0 w-56 h-56 bg-black/[0.06] rounded-full translate-y-1/2 -translate-x-1/4" />
 
             <div className="relative text-center">
-              <h2 className="font-display text-[36px] sm:text-[48px] font-extrabold text-cream leading-[0.95] tracking-[-0.03em]">Ready to connect?</h2>
+              <h2 className="font-display text-[36px] sm:text-[48px] font-extrabold text-cream leading-[0.95] tracking-[-0.03em]">{t('Ready to connect?')}</h2>
               <p className="mt-6 text-[16px] text-cream/60 max-w-[400px] mx-auto leading-relaxed">
-                Join thousands of independents building the future of work together.
+                {t('Join the clients, producers and influencers who work together on Jokkoo.')}
               </p>
               <div className="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
                 <Link
                   to="/signup"
                   className="group inline-flex items-center gap-3 pl-7 pr-2 py-2.5 bg-brand text-cream text-[14px] font-bold rounded-full transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-[1.02] active:scale-[0.97]"
                 >
-                  Join as freelancer
+                  {t('Join as a producer or influencer')}
                   <span className="w-9 h-9 bg-cream/10 rounded-full flex items-center justify-center transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[2px] group-hover:scale-105">
                     <ArrowUpRight className="w-4 h-4" />
                   </span>
@@ -315,7 +307,7 @@ export default function Home() {
                   to="/people"
                   className="px-7 py-3.5 bg-brand/20 text-cream text-[14px] font-semibold rounded-full border border-brand/10 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-brand/30 active:scale-[0.97]"
                 >
-                  Hire talent
+                  {t('Hire talent')}
                 </Link>
               </div>
             </div>

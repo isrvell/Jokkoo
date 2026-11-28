@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
+import { useI18n } from '../i18n/I18nContext';
+import LanguageSwitch from '../i18n/LanguageSwitch';
 
 export default function Footer() {
+  const { t } = useI18n();
   return (
     <footer className="border-t border-border">
       <div className="max-w-[1200px] mx-auto px-5 lg:px-8 py-16">
@@ -14,7 +17,7 @@ export default function Footer() {
               <span className="text-[16px] font-bold text-cream tracking-tight">Jokkoo</span>
             </Link>
             <p className="mt-5 text-[13px] text-text-secondary leading-relaxed max-w-[200px]">
-              The commission-free platform for independents and companies.
+              {t('Where clients meet producers and influencers in Benin.')}
             </p>
             <a href="mailto:hello@jokkoo.com" className="inline-block mt-4 text-[13px] text-terra hover:text-terra-light transition-colors duration-300">
               hello@jokkoo.com
@@ -23,39 +26,39 @@ export default function Footer() {
 
           {/* Platform */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-5">Platform</h4>
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-5">{t('Platform')}</h4>
             <ul className="space-y-3">
-              <li><Link to="/projects" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Projects</Link></li>
-              <li><Link to="/people" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Find Talent</Link></li>
-              <li><Link to="/how-it-works" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">How It Works</Link></li>
-              <li><Link to="/pricing" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Pricing</Link></li>
+              <li><Link to="/projects" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Projects')}</Link></li>
+              <li><Link to="/people" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Find Talent')}</Link></li>
+              <li><Link to="/how-it-works" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('How It Works')}</Link></li>
+              <li><Link to="/pricing" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Pricing')}</Link></li>
             </ul>
           </div>
 
           {/* Resources */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-5">Resources</h4>
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-5">{t('Resources')}</h4>
             <ul className="space-y-3">
-              <li><Link to="/blog" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Blog</Link></li>
-              <li><Link to="/help" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Help Center</Link></li>
-              <li><Link to="/community" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Community</Link></li>
+              <li><Link to="/blog" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Blog')}</Link></li>
+              <li><Link to="/help" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Help Center')}</Link></li>
+              <li><Link to="/community" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Community')}</Link></li>
             </ul>
           </div>
 
           {/* Company */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-5">Company</h4>
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-5">{t('Company')}</h4>
             <ul className="space-y-3">
-              <li><Link to="/about" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">About</Link></li>
-              <li><Link to="/careers" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Careers</Link></li>
-              <li><Link to="/privacy" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Privacy</Link></li>
-              <li><Link to="/terms" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Terms</Link></li>
+              <li><Link to="/about" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('About')}</Link></li>
+              <li><Link to="/careers" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Careers')}</Link></li>
+              <li><Link to="/privacy" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Privacy')}</Link></li>
+              <li><Link to="/terms" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Terms')}</Link></li>
             </ul>
           </div>
 
           {/* Social */}
           <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-5">Connect</h4>
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-5">{t('Connect')}</h4>
             <ul className="space-y-3">
               <li><a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Twitter</a></li>
               <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">LinkedIn</a></li>
@@ -65,10 +68,11 @@ export default function Footer() {
         </div>
 
         <div className="mt-14 pt-8 border-t border-border flex flex-col sm:flex-row justify-between items-center gap-4">
-          <p className="text-[12px] text-text-secondary">&copy; 2026 Jokkoo. All rights reserved.</p>
-          <div className="flex gap-6">
-            <Link to="/privacy" className="text-[12px] text-text-secondary hover:text-cream transition-colors duration-300">Privacy</Link>
-            <Link to="/terms" className="text-[12px] text-text-secondary hover:text-cream transition-colors duration-300">Terms</Link>
+          <p className="text-[12px] text-text-secondary">&copy; 2026 Jokkoo. {t('All rights reserved.')}</p>
+          <div className="flex items-center gap-6">
+            <LanguageSwitch />
+            <Link to="/privacy" className="text-[12px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Privacy')}</Link>
+            <Link to="/terms" className="text-[12px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Terms')}</Link>
           </div>
         </div>
       </div>
