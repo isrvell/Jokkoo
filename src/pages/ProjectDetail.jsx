@@ -5,6 +5,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import HireModal from '../components/HireModal';
 import MessageButton from '../components/MessageButton';
 import ShareButtons from '../components/ShareButtons';
+import VerifiedBadge from '../components/VerifiedBadge';
+import ReportButton from '../components/ReportButton';
 import { useAuth } from '../context/AuthContext';
 import { getProject, hasLiked, likeProject, unlikeProject, recordProjectView } from '../lib/projects';
 import { formatPrice } from '../lib/format';
@@ -97,7 +99,7 @@ export default function ProjectDetail() {
 
         {/* Project Image */}
         <div className="rounded-2xl overflow-hidden bg-card aspect-video">
-          <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
+          <img decoding="async" src={project.image} alt={project.title} className="w-full h-full object-cover" />
         </div>
 
         {/* Info */}
@@ -148,9 +150,12 @@ export default function ProjectDetail() {
             <div className="bg-card rounded-2xl p-5">
               <p className="text-[11px] uppercase tracking-wider text-muted font-medium mb-3">{t('Created by')}</p>
               <Link to={`/people/${project.creator.id}`} className="flex items-center gap-3 group">
-                <img src={project.creator.avatar} alt={project.creator.name} className="w-10 h-10 rounded-full object-cover" />
+                <img loading="lazy" decoding="async" src={project.creator.avatar} alt={project.creator.name} className="w-10 h-10 rounded-full object-cover" />
                 <div>
-                  <p className="text-[13px] font-semibold text-cream group-hover:text-accent transition-colors">{project.creator.name}</p>
+                  <p className="text-[13px] font-semibold text-cream group-hover:text-accent transition-colors flex items-center gap-1">
+                    {project.creator.name}
+                    {project.creator.verified && <VerifiedBadge className="w-3.5 h-3.5" />}
+                  </p>
                   <p className="text-[11px] text-muted">{project.creator.role}</p>
                 </div>
               </Link>
@@ -183,6 +188,11 @@ export default function ProjectDetail() {
                     </button>
                   )}
                   <MessageButton userId={project.creator.id} name={project.creator.name} className="w-full" />
+                </div>
+              )}
+              {!isMine && (
+                <div className="mt-3 text-center">
+                  <ReportButton targetType="project" targetId={project.id} />
                 </div>
               )}
             </div>

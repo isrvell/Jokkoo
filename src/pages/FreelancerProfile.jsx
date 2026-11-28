@@ -6,6 +6,8 @@ import ProjectCard from '../components/ProjectCard';
 import HireModal from '../components/HireModal';
 import MessageButton from '../components/MessageButton';
 import ShareButtons from '../components/ShareButtons';
+import VerifiedBadge from '../components/VerifiedBadge';
+import ReportButton from '../components/ReportButton';
 import { useAuth } from '../context/AuthContext';
 import { getProfile, getProfileProjects, getReviews, normalizeProfile } from '../lib/profiles';
 import { avatarFor, formatPrice, timeAgo } from '../lib/format';
@@ -91,20 +93,21 @@ export default function FreelancerProfile() {
         {/* Profile Card */}
         <div className="bg-card rounded-2xl p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row items-start gap-5">
-            <img
+            <img decoding="async"
               src={freelancer.avatar}
               alt={freelancer.name}
               className="w-20 h-20 rounded-full object-cover"
             />
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-[20px] font-bold text-cream">{freelancer.name}</h1>
+                {freelancer.verified && <VerifiedBadge className="w-5 h-5" />}
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-alt text-text-secondary border border-border">
                   {t(PROFILE_TYPE_LABEL[freelancer.type])}
                 </span>
                 {freelancer.featured && (
-                  <span className="w-5 h-5 bg-yellow rounded-full flex items-center justify-center">
-                    <span className="text-[10px] font-bold text-cream">&#x2713;</span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-terra/10 text-terra border border-terra/20">
+                    <Star className="w-3 h-3 fill-current" aria-hidden="true" /> {t('Featured')}
                   </span>
                 )}
               </div>
@@ -172,6 +175,7 @@ export default function FreelancerProfile() {
                   </button>
                 )}
                 <MessageButton userId={freelancer.id} name={freelancer.name} />
+                <ReportButton targetType="profile" targetId={freelancer.id} className="self-center mt-1" />
               </div>
             )}
           </div>
@@ -181,7 +185,7 @@ export default function FreelancerProfile() {
         <div className="mt-8">
           <h2 className="text-[16px] font-semibold text-cream mb-4">{t('Projects')}</h2>
           {freelancerProjects.length > 0 ? (
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {freelancerProjects.map(project => (
                 <ProjectCard key={project.id} project={project} />
               ))}
@@ -201,7 +205,7 @@ export default function FreelancerProfile() {
               {reviews.map(r => (
                 <div key={r.id} className="bg-card rounded-2xl p-5">
                   <div className="flex items-center gap-3">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={avatarFor(r.reviewer?.name, r.reviewer?.avatar_url)}
                       alt=""
                       className="w-8 h-8 rounded-full object-cover"

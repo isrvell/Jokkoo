@@ -50,7 +50,7 @@ export default function Home() {
               <motion.h1
                 {...fadeUp}
                 transition={{ ...spring, delay: 0.08 }}
-                className="font-display text-[48px] sm:text-[64px] lg:text-[76px] xl:text-[88px] font-extrabold text-cream leading-[0.92] tracking-[-0.035em]"
+                className="font-display text-[clamp(36px,12vw,48px)] sm:text-[64px] lg:text-[76px] xl:text-[88px] font-extrabold text-cream leading-[0.92] tracking-[-0.035em]"
               >
                 {t('Where talent')}
                 <br />
@@ -120,7 +120,7 @@ export default function Home() {
         >
           {[...featuredProjects, ...featuredProjects].map((project, i) => (
             <div key={`${project.id}-${i}`} className="shrink-0 w-[280px] h-[180px] rounded-2xl overflow-hidden border border-border">
-              <img
+              <img loading="lazy" decoding="async"
                 src={project.image}
                 alt={project.title}
                 className="w-full h-full object-cover opacity-70 hover:opacity-100 transition-opacity duration-500"
@@ -226,7 +226,7 @@ export default function Home() {
                 <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-5">{t('Why Jokkoo')}</span>
                 <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">{t('Built for connections')}</h2>
               </div>
-              <div className="grid md:grid-cols-3 gap-14 lg:gap-16">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-14 lg:gap-16">
                 {[
                   { icon: Lightning, title: t('Producers and influencers'), desc: t('Browse portfolios, ratings and prices in FCFA. Filter by producers, influencers or clients.') },
                   { icon: ChatCircleText, title: t('Talk directly'), desc: t('Message each other in the app to agree on the price, the timeline and how to pay.') },

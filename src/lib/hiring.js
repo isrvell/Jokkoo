@@ -6,7 +6,7 @@ import { sanitizeSearch } from './format';
 // supabase/migrations/20261128110000_hiring.sql) so the rules hold no matter
 // what the browser sends.
 
-const PERSON = 'id, name, role, type, avatar_url, rating, hires';
+const PERSON = 'id, name, role, type, avatar_url, rating, hires, verified';
 
 async function rpc(name, args) {
   const { data, error } = await supabase.rpc(name, args);

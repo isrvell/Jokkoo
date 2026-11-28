@@ -91,7 +91,7 @@ export default function SearchResults() {
         {people.length > 0 && (
           <div className="mb-10">
             <h2 className="text-[16px] font-semibold text-cream mb-4">{t('People')}</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {people.map(f => <FreelancerCard key={f.id} freelancer={f} />)}
             </div>
           </div>
@@ -102,7 +102,7 @@ export default function SearchResults() {
               <h2 className="text-[16px] font-semibold text-cream">{t('Open jobs')}</h2>
               <Link to={`/jobs?q=${encodeURIComponent(query)}`} className="text-[12px] text-terra font-medium">{t('See all')}</Link>
             </div>
-            <div className="grid lg:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               {jobs.map(j => <JobCard key={j.id} job={j} />)}
             </div>
           </div>

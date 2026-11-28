@@ -124,7 +124,7 @@ export default function ProfileSettings() {
               <div className="relative">
                 <div className="w-20 h-20 bg-terra/[0.08] border border-terra/10 rounded-full flex items-center justify-center">
                   {profile?.avatar_url ? (
-                    <img src={profile.avatar_url} alt="" className="w-20 h-20 rounded-full object-cover" />
+                    <img loading="lazy" decoding="async" src={profile.avatar_url} alt="" className="w-20 h-20 rounded-full object-cover" />
                   ) : (
                     <span className="text-[28px] font-bold text-terra">
                       {form.name?.charAt(0)?.toUpperCase() || 'U'}
@@ -146,7 +146,7 @@ export default function ProfileSettings() {
           <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
             <h2 className="text-[14px] font-semibold text-cream mb-1">{t('I am a...')}</h2>
             <p className="text-[12px] text-text-secondary mb-4">{t('This decides where people find you.')}</p>
-            <div className="grid sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {PROFILE_TYPES.map(type => (
                 <label
                   key={type}
@@ -288,10 +288,10 @@ export default function ProfileSettings() {
                 value={newSkill}
                 onChange={e => setNewSkill(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addSkill(e)}
-                className="flex-1 px-3.5 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                className="flex-1 min-w-0 px-3.5 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                 placeholder={t('Add a skill...')}
               />
-              <button type="button" onClick={addSkill} aria-label={t('Add')} className="px-3 py-2 bg-terra text-cream rounded-xl">
+              <button type="button" onClick={addSkill} aria-label={t('Add')} className="shrink-0 px-3 py-2 bg-terra text-cream rounded-xl">
                 <Plus className="w-4 h-4" />
               </button>
             </div>
@@ -346,8 +346,8 @@ export default function ProfileSettings() {
             </div>
           )}
 
-          {/* Save */}
-          <div className="flex items-center gap-3">
+          {/* Save: stays in reach at the bottom of the screen on phones. */}
+          <div className="sticky bottom-0 z-10 -mx-5 px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] bg-brand border-t border-border flex flex-wrap items-center gap-x-3 gap-y-1 md:static md:mx-0 md:px-0 md:py-0 md:pb-0 md:border-0 md:bg-transparent">
             <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full shadow-terra hover:shadow-terra-lg transition-all duration-500 active:scale-[0.98] disabled:opacity-60">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               {saving ? t('Saving...') : t('Save Changes')}

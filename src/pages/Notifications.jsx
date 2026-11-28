@@ -140,7 +140,7 @@ export default function Notifications() {
               >
                 <div className="flex-shrink-0">
                   {notif.avatar ? (
-                    <img src={notif.avatar} alt="" className="w-10 h-10 rounded-full object-cover" />
+                    <img loading="lazy" decoding="async" src={notif.avatar} alt="" className="w-10 h-10 rounded-full object-cover" />
                   ) : (
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center ${colorMap[notif.type]}`}>
                       <Icon className="w-4 h-4" />

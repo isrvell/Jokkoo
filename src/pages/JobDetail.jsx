@@ -4,6 +4,8 @@ import { Clock, Wallet, Star } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import MessageButton from '../components/MessageButton';
 import ShareButtons from '../components/ShareButtons';
+import VerifiedBadge from '../components/VerifiedBadge';
+import ReportButton from '../components/ReportButton';
 import { useAuth } from '../context/AuthContext';
 import {
   getJob, getProposalsForJob, submitProposal, withdrawProposal,
@@ -187,7 +189,7 @@ export default function JobDetail() {
                     {proposals.map(p => (
                       <div key={p.id} className="bg-card rounded-2xl p-5">
                         <div className="flex items-start gap-3">
-                          <img src={avatarFor(p.freelancer?.name, p.freelancer?.avatar_url)} alt="" className="w-10 h-10 rounded-full object-cover" />
+                          <img loading="lazy" decoding="async" src={avatarFor(p.freelancer?.name, p.freelancer?.avatar_url)} alt="" className="w-10 h-10 rounded-full object-cover" />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2">
                               <Link to={`/people/${p.freelancer_id}`} className="text-[14px] font-semibold text-cream hover:text-accent">
@@ -273,13 +275,21 @@ export default function JobDetail() {
             <div className="bg-card rounded-2xl p-5">
               <p className="text-[11px] uppercase tracking-wider text-muted font-medium mb-3">{t('Posted by')}</p>
               <Link to={`/people/${job.client_id}`} className="flex items-center gap-3 group">
-                <img src={avatarFor(job.client?.name, job.client?.avatar_url)} alt="" className="w-10 h-10 rounded-full object-cover" />
+                <img loading="lazy" decoding="async" src={avatarFor(job.client?.name, job.client?.avatar_url)} alt="" className="w-10 h-10 rounded-full object-cover" />
                 <div>
-                  <p className="text-[13px] font-semibold text-cream group-hover:text-accent transition-colors">{job.client?.name || t('Client')}</p>
+                  <p className="text-[13px] font-semibold text-cream group-hover:text-accent transition-colors flex items-center gap-1">
+                    {job.client?.name || t('Client')}
+                    {job.client?.verified && <VerifiedBadge className="w-3.5 h-3.5" />}
+                  </p>
                   <p className="text-[11px] text-muted">{job.client?.role}</p>
                 </div>
               </Link>
               {!isOwner && <MessageButton userId={job.client_id} name={job.client?.name} className="w-full mt-4" />}
+              {!isOwner && (
+                <div className="mt-3 text-center">
+                  <ReportButton targetType="job" targetId={job.id} />
+                </div>
+              )}
               {isOwner && job.status !== 'in_progress' && (
                 <button
                   disabled={busyId === 'job'}
