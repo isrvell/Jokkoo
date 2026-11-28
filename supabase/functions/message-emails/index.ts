@@ -6,11 +6,13 @@
 // per person per hour, opt-out respected); this function only writes and
 // sends the emails through Resend.
 //
-// Secrets (Supabase Dashboard > Edge Functions > Secrets):
-//   RESEND_API_KEY      API key from resend.com
-//   EMAIL_FROM          e.g. "Jokkoo <notifications@jokkoo.com>" (a verified domain in Resend)
-//   SITE_URL            e.g. "https://jokkoo.com"
-//   EMAIL_CRON_SECRET   the same random value stored in Vault as 'jokkoo_email_cron_secret'
+// Settings come from Supabase Vault (see
+// supabase/migrations/20261128140000_email_settings_in_vault.sql), or from
+// Edge Function secrets of the same meaning, which win when set:
+//   jokkoo_resend_api_key    / RESEND_API_KEY     API key from resend.com
+//   jokkoo_email_from        / EMAIL_FROM         e.g. "Jokkoo <notifications@jokkoo.com>" (a verified domain in Resend)
+//   jokkoo_site_url          / SITE_URL           e.g. "https://jokkoo.com"
+//   jokkoo_email_cron_secret / EMAIL_CRON_SECRET  random value the schedule sends
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 //
 // Deploy with JWT verification off (the cron secret protects it):
@@ -29,6 +31,22 @@ type Pending = {
 };
 
 const env = (key: string) => Deno.env.get(key) ?? '';
+
+type Settings = { resendKey: string; from: string; siteUrl: string; cronSecret: string };
+
+// deno-lint-ignore no-explicit-any
+async function loadSettings(supabase: any): Promise<Settings> {
+  const { data, error } = await supabase.rpc('email_settings');
+  if (error) console.error('email_settings failed', error);
+  const vault = (data ?? {}) as Record<string, string>;
+  const pick = (secret: string, vaultName: string) => env(secret) || vault[vaultName] || '';
+  return {
+    resendKey: pick('RESEND_API_KEY', 'jokkoo_resend_api_key'),
+    from: pick('EMAIL_FROM', 'jokkoo_email_from'),
+    siteUrl: (pick('SITE_URL', 'jokkoo_site_url') || 'https://jokkoo.com').replace(/\/+$/, ''),
+    cronSecret: pick('EMAIL_CRON_SECRET', 'jokkoo_email_cron_secret'),
+  };
+}
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -93,18 +111,18 @@ function buildEmail(p: Pending, siteUrl: string) {
   return { subject, text, html, settings };
 }
 
-async function sendWithResend(p: Pending, siteUrl: string) {
-  const { subject, text, html, settings } = buildEmail(p, siteUrl);
+async function sendWithResend(p: Pending, cfg: Settings) {
+  const { subject, text, html, settings } = buildEmail(p, cfg.siteUrl);
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${env('RESEND_API_KEY')}`,
+      Authorization: `Bearer ${cfg.resendKey}`,
       'Content-Type': 'application/json',
       // Same message for the same batch of messages: Resend drops duplicates.
       'Idempotency-Key': `jokkoo-msg-${p.user_id}-${p.conversation_id}-${p.unread_count}-${new Date().toISOString().slice(0, 13)}`,
     },
     body: JSON.stringify({
-      from: env('EMAIL_FROM'),
+      from: cfg.from,
       to: [p.email],
       subject,
       text,
@@ -117,18 +135,18 @@ async function sendWithResend(p: Pending, siteUrl: string) {
 }
 
 Deno.serve(async (req) => {
-  const secret = env('EMAIL_CRON_SECRET');
-  if (!secret || req.headers.get('Authorization') !== `Bearer ${secret}`) {
-    return new Response('Unauthorized', { status: 401 });
-  }
-  if (!env('RESEND_API_KEY') || !env('EMAIL_FROM')) {
-    return new Response('RESEND_API_KEY and EMAIL_FROM must be set', { status: 500 });
-  }
-  const siteUrl = (env('SITE_URL') || 'https://jokkoo.com').replace(/\/+$/, '');
-
   const supabase = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
     auth: { persistSession: false },
   });
+  const cfg = await loadSettings(supabase);
+
+  if (!cfg.cronSecret || req.headers.get('Authorization') !== `Bearer ${cfg.cronSecret}`) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+  if (!cfg.resendKey || !cfg.from) {
+    // Not set up yet. Claim nothing, so no message is skipped.
+    return new Response('Resend API key and sender address are not set yet', { status: 503 });
+  }
 
   const { data, error } = await supabase.rpc('claim_message_emails');
   if (error) {
@@ -142,7 +160,7 @@ Deno.serve(async (req) => {
   // Small batches keep us under Resend's rate limit (2 requests/second on the free plan).
   for (let i = 0; i < pending.length; i += 2) {
     const batch = pending.slice(i, i + 2);
-    const results = await Promise.allSettled(batch.map(p => sendWithResend(p, siteUrl)));
+    const results = await Promise.allSettled(batch.map(p => sendWithResend(p, cfg)));
     results.forEach((r, j) => {
       if (r.status === 'fulfilled') sent++;
       else {
