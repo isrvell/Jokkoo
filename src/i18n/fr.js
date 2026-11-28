@@ -656,6 +656,16 @@ const fr = {
   '7. Termination': '7. Résiliation',
   'We may suspend accounts that violate these terms. You may delete your account at any time.': 'Nous pouvons suspendre les comptes qui enfreignent ces conditions. Vous pouvez supprimer votre compte à tout moment.',
   '8. Contact': '8. Contact',
+  "Share on WhatsApp": "Partager sur WhatsApp",
+  "Copy link": "Copier le lien",
+  "Link copied": "Lien copié",
+  "My profile on Jokkoo: {name}": "Mon profil sur Jokkoo : {name}",
+  "{name} on Jokkoo": "{name} sur Jokkoo",
+  "Job on Jokkoo: {title}": "Mission sur Jokkoo : {title}",
+  "{title} by {name} on Jokkoo": "{title} par {name} sur Jokkoo",
+  "Email me about new messages": "Recevoir un email pour les nouveaux messages",
+  "Only for messages you have not read after 10 minutes, and at most one email per hour.": "Seulement pour les messages non lus après 10 minutes, et au plus un email par heure.",
+  "Click Save Changes to keep this choice.": "Cliquez sur Enregistrer pour garder ce choix.",
 
   // ------------------------------------------------------------ Moderation
   'Moderation': 'Modération',

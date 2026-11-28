@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Camera, Save, ArrowLeft, Plus, X, Loader2 } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Camera, Save, ArrowLeft, Plus, X, Loader2, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { PROFILE_TYPES, PROFILE_TYPE_LABEL, isTalent } from '../lib/profileTypes';
@@ -22,6 +22,7 @@ const TYPE_HELP = {
 
 export default function ProfileSettings() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { profile, profileLoading, profileError, refreshProfile, updateProfile } = useAuth();
   const { t } = useI18n();
   const [saved, setSaved] = useState(false);
@@ -38,6 +39,14 @@ export default function ProfileSettings() {
       setForm(profileToForm(profile));
     }
   }, [profile, form]);
+
+  // Links in emails open /dashboard/settings#notifications: scroll there
+  // once the form is on screen.
+  const formReady = form !== null;
+  useEffect(() => {
+    if (!formReady || !location.hash) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [formReady, location.hash]);
 
   async function handleSave(e) {
     e.preventDefault();
@@ -307,6 +316,36 @@ export default function ProfileSettings() {
             </div>
           </div>
 
+          {/* Email notifications (shown once the database has the setting) */}
+          {'email_notifications' in form && (
+            <div id="notifications" className="bg-card rounded-2xl p-6 border border-border shadow-ambient scroll-mt-24">
+              <h2 className="text-[14px] font-semibold text-cream mb-1">{t('Notifications')}</h2>
+              <label className="flex items-start justify-between gap-4 mt-3 cursor-pointer">
+                <span className="flex items-start gap-3">
+                  <Mail className="w-4 h-4 text-terra mt-0.5 shrink-0" />
+                  <span>
+                    <span className="block text-[13px] font-medium text-cream">{t('Email me about new messages')}</span>
+                    <span className="block text-[12px] text-text-secondary mt-0.5">
+                      {t('Only for messages you have not read after 10 minutes, and at most one email per hour.')}
+                    </span>
+                  </span>
+                </span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={form.email_notifications}
+                  onChange={e => setForm({ ...form, email_notifications: e.target.checked })}
+                  className="sr-only peer"
+                />
+                <span
+                  aria-hidden="true"
+                  className="relative shrink-0 w-10 h-6 rounded-full bg-surface-alt border border-border transition-colors peer-checked:bg-terra peer-checked:border-terra peer-focus-visible:ring-2 peer-focus-visible:ring-terra/30 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-[18px] after:h-[18px] after:rounded-full after:bg-cream after:transition-transform peer-checked:after:translate-x-4"
+                />
+              </label>
+              <p className="text-[11px] text-text-secondary mt-3">{t('Click Save Changes to keep this choice.')}</p>
+            </div>
+          )}
+
           {/* Save: stays in reach at the bottom of the screen on phones. */}
           <div className="sticky bottom-0 z-10 -mx-5 px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] bg-brand border-t border-border flex flex-wrap items-center gap-x-3 gap-y-1 md:static md:mx-0 md:px-0 md:py-0 md:pb-0 md:border-0 md:bg-transparent">
             <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full shadow-terra hover:shadow-terra-lg transition-all duration-500 active:scale-[0.98] disabled:opacity-60">
@@ -341,6 +380,9 @@ function profileToForm(profile) {
     price_unit: profile.price_unit || 'project',
     skills: profile.skills || [],
     social: { ...EMPTY_SOCIAL, ...(profile.social || {}) },
+    // Only sent once the email migration has added the column, so saving
+    // keeps working on a database that does not have it yet.
+    ...('email_notifications' in profile ? { email_notifications: profile.email_notifications !== false } : {}),
   };
 }
 
