@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { checkIsAdmin } from '../lib/admin';
 
 const AuthContext = createContext(null);
 
@@ -10,6 +11,9 @@ export function AuthProvider({ children }) {
   // True until the signed-in user's profile row has been fetched (or failed to).
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState(null);
+  // Only decides whether to show the admin page. The database checks admin
+  // rights again on every admin action.
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -29,6 +33,7 @@ export function AuthProvider({ children }) {
       } else {
         setUser(null);
         setProfile(null);
+        setIsAdmin(false);
         setProfileLoading(false);
       }
     });
@@ -39,11 +44,11 @@ export function AuthProvider({ children }) {
   async function fetchProfile(userId) {
     setProfileLoading(true);
     setProfileError(null);
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
+    const [{ data, error }, admin] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', userId).single(),
+      checkIsAdmin(),
+    ]);
+    setIsAdmin(admin);
     if (data) {
       setProfile(data);
     } else {
@@ -85,6 +90,7 @@ export function AuthProvider({ children }) {
     await supabase.auth.signOut();
     setUser(null);
     setProfile(null);
+    setIsAdmin(false);
   }
 
   async function updateProfile(updates) {
@@ -115,6 +121,7 @@ export function AuthProvider({ children }) {
     logout,
     updateProfile,
     isAuthenticated: !!user,
+    isAdmin,
   };
 
   return (

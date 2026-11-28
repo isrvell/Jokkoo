@@ -31,6 +31,19 @@ adding text, run `npm run i18n:check` to list strings without a translation.
 Run `supabase/schema.sql` in the Supabase SQL Editor, then each file in
 `supabase/migrations/` in filename order. Migrations are safe to re-run.
 
+## Admin and moderation
+
+Admins get a Moderation page at `/admin` (shield icon in the header) to verify
+talents, feature profiles, hide or delete profiles, projects and jobs, and work
+through user reports. Admin rights are checked in the database, not in the app.
+Make someone an admin in the Supabase SQL Editor:
+
+```sql
+insert into public.admins (user_id)
+select id from auth.users where email = 'you@example.com'
+on conflict do nothing;
+```
+
 ## Deploy
 
 Hosted on Vercel. Push to `main` triggers auto-deploy.

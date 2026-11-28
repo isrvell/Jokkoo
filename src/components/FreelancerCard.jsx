@@ -3,6 +3,7 @@ import { Star } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import { formatPrice } from '../lib/format';
 import { PROFILE_TYPE_LABEL, isTalent } from '../lib/profileTypes';
+import VerifiedBadge from './VerifiedBadge';
 
 export default function FreelancerCard({ freelancer }) {
   const { t, tn } = useI18n();
@@ -21,13 +22,16 @@ export default function FreelancerCard({ freelancer }) {
                 className="w-12 h-12 rounded-xl object-cover ring-1 ring-border"
               />
               {freelancer.featured && (
-                <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-terra rounded-md flex items-center justify-center border-2 border-card">
-                  <span className="text-[8px] text-white font-bold">&#x2713;</span>
+                <div title={t('Featured')} className="absolute -bottom-1 -right-1 w-5 h-5 bg-terra rounded-md flex items-center justify-center border-2 border-card">
+                  <Star className="w-2.5 h-2.5 text-white fill-white" aria-hidden="true" />
                 </div>
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="text-[14px] font-bold text-cream truncate">{freelancer.name}</h3>
+              <div className="flex items-center gap-1 min-w-0">
+                <h3 className="text-[14px] font-bold text-cream truncate">{freelancer.name}</h3>
+                {freelancer.verified && <VerifiedBadge className="w-3.5 h-3.5" />}
+              </div>
               <p className="text-[12px] text-text-secondary truncate">{freelancer.role}</p>
             </div>
             {typeLabel && (

@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, X, LogOut, User, Bell, MessageSquare, Plus, Sun, Moon, Briefcase } from 'lucide-react';
+import { Search, Menu, X, LogOut, User, Bell, MessageSquare, Plus, Sun, Moon, Briefcase, Shield } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
@@ -11,7 +11,7 @@ import LanguageSwitch from '../i18n/LanguageSwitch';
 export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, profile, logout } = useAuth();
+  const { user, profile, logout, isAdmin } = useAuth();
   const { resolvedTheme, toggle } = useTheme();
   const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -111,6 +111,11 @@ export default function Navbar() {
                     <Plus className="w-3.5 h-3.5" />
                     {t('Post')}
                   </Link>
+                  {isAdmin && (
+                    <Link to="/admin" title={t('Moderation')} aria-label={t('Moderation')} className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
+                      <Shield className="w-[17px] h-[17px]" />
+                    </Link>
+                  )}
                   <Link to="/contracts" title={t('Missions')} aria-label={t('Missions')} className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
                     <Briefcase className="w-[17px] h-[17px]" />
                   </Link>
@@ -187,6 +192,7 @@ export default function Navbar() {
                 { to: '/contracts', label: t('Missions') },
                 { to: '/messages', label: t('Messages') },
                 { to: '/notifications', label: unread ? `${t('Notifications')} (${unread})` : t('Notifications') },
+                ...(isAdmin ? [{ to: '/admin', label: t('Moderation') }] : []),
               ] : [])].map((link, i) => (
                 <motion.div
                   key={link.to}

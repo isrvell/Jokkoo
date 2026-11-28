@@ -5,6 +5,8 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import ProjectCard from '../components/ProjectCard';
 import HireModal from '../components/HireModal';
 import MessageButton from '../components/MessageButton';
+import VerifiedBadge from '../components/VerifiedBadge';
+import ReportButton from '../components/ReportButton';
 import { useAuth } from '../context/AuthContext';
 import { getProfile, getProfileProjects, getReviews, normalizeProfile } from '../lib/profiles';
 import { avatarFor, formatPrice, timeAgo } from '../lib/format';
@@ -96,14 +98,15 @@ export default function FreelancerProfile() {
               className="w-20 h-20 rounded-full object-cover"
             />
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-[20px] font-bold text-cream">{freelancer.name}</h1>
+                {freelancer.verified && <VerifiedBadge className="w-5 h-5" />}
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-alt text-text-secondary border border-border">
                   {t(PROFILE_TYPE_LABEL[freelancer.type])}
                 </span>
                 {freelancer.featured && (
-                  <span className="w-5 h-5 bg-yellow rounded-full flex items-center justify-center">
-                    <span className="text-[10px] font-bold text-cream">&#x2713;</span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-terra/10 text-terra border border-terra/20">
+                    <Star className="w-3 h-3 fill-current" aria-hidden="true" /> {t('Featured')}
                   </span>
                 )}
               </div>
@@ -163,6 +166,7 @@ export default function FreelancerProfile() {
                   </button>
                 )}
                 <MessageButton userId={freelancer.id} name={freelancer.name} />
+                <ReportButton targetType="profile" targetId={freelancer.id} className="self-center mt-1" />
               </div>
             )}
           </div>
