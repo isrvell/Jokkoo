@@ -40,20 +40,12 @@ export async function sendMessage({ conversationId, senderId, content }) {
   return data;
 }
 
-export async function createConversation(userId1, userId2) {
-  const { data: existing } = await supabase
-    .from('conversations')
-    .select('*')
-    .or(`and(participant_1.eq.${userId1},participant_2.eq.${userId2}),and(participant_1.eq.${userId2},participant_2.eq.${userId1})`)
-    .single();
-
-  if (existing) return existing;
-
-  const { data, error } = await supabase
-    .from('conversations')
-    .insert({ participant_1: userId1, participant_2: userId2 })
-    .select()
-    .single();
+/**
+ * Open the conversation with another person, creating it the first time.
+ * Returns the conversation id. The database keeps one conversation per pair.
+ */
+export async function startConversation(otherUserId) {
+  const { data, error } = await supabase.rpc('start_conversation', { p_other: otherUserId });
   if (error) throw error;
   return data;
 }

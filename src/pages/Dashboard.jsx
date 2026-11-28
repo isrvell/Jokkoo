@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Briefcase, Users, Eye, TrendingUp, Settings, FileText, MessageSquare, Bell, DollarSign, Plus } from 'lucide-react';
+import { Briefcase, Users, Star, TrendingUp, Settings, FileText, MessageSquare, Bell, DollarSign, Plus, Handshake } from 'lucide-react';
 import { getUserProjects } from '../lib/projects';
-import { freelancers } from '../data/mock';
+import { getSuggestedProfiles } from '../lib/profiles';
 
 export default function Dashboard() {
   const { user, profile } = useAuth();
   const [userProjects, setUserProjects] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [suggestedFreelancers, setSuggested] = useState([]);
 
   useEffect(() => {
     if (!user) return;
@@ -16,6 +17,11 @@ export default function Dashboard() {
       .then(data => setUserProjects(data?.length ? data : null))
       .catch(() => setUserProjects(null))
       .finally(() => setLoading(false));
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    getSuggestedProfiles({ excludeId: user.id }).then(setSuggested).catch(() => setSuggested([]));
   }, [user]);
 
   if (loading) {
@@ -28,12 +34,11 @@ export default function Dashboard() {
 
   const recentProjects = userProjects?.slice(0, 3) || [];
   const projectCount = userProjects?.length || 0;
-  const suggestedFreelancers = freelancers.filter(f => f.featured).slice(0, 4);
 
   const stats = [
-    { label: 'Profile Views', value: profile?.views || '0', icon: Eye, trend: '--' },
     { label: 'Projects', value: String(projectCount), icon: Briefcase, trend: projectCount > 0 ? `+${projectCount}` : '--' },
-    { label: 'Connections', value: String(profile?.hires || 0), icon: Users, trend: '--' },
+    { label: 'Jobs completed', value: String(profile?.hires || 0), icon: Handshake, trend: '--' },
+    { label: 'Rating', value: Number(profile?.rating) ? Number(profile.rating).toFixed(1) : 'New', icon: Star, trend: '--' },
     { label: 'Earnings', value: profile?.earnings || '$0', icon: TrendingUp, trend: '--' },
   ];
 
@@ -84,7 +89,7 @@ export default function Dashboard() {
             {/* Quick Actions */}
             <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
               <h2 className="text-[15px] font-semibold text-cream mb-4">Quick Actions</h2>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+              <div className="grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-7 gap-3">
                 <Link to="/dashboard/create" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <Plus className="w-5 h-5 text-terra" />
                   <span className="text-[12px] font-medium text-cream">New Project</span>
@@ -92,6 +97,10 @@ export default function Dashboard() {
                 <Link to="/people" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <Users className="w-5 h-5 text-terra" />
                   <span className="text-[12px] font-medium text-cream">Find Talent</span>
+                </Link>
+                <Link to="/contracts" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
+                  <Handshake className="w-5 h-5 text-terra" />
+                  <span className="text-[12px] font-medium text-cream">Hiring</span>
                 </Link>
                 <Link to="/messages" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <MessageSquare className="w-5 h-5 text-terra" />
@@ -176,7 +185,7 @@ export default function Dashboard() {
                   </div>
                   <div>
                     <p className="text-[16px] font-bold text-cream">{profile?.hires || 0}</p>
-                    <p className="text-[11px] text-text-secondary">Connections</p>
+                    <p className="text-[11px] text-text-secondary">Jobs done</p>
                   </div>
                   <div>
                     <p className="text-[16px] font-bold text-cream">{profile?.rating || '0.0'}</p>
@@ -188,7 +197,7 @@ export default function Dashboard() {
 
             {/* Suggested */}
             <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
-              <h2 className="text-[15px] font-semibold text-cream mb-4">People to Follow</h2>
+              <h2 className="text-[15px] font-semibold text-cream mb-4">Top freelancers</h2>
               <div className="space-y-3">
                 {suggestedFreelancers.map(person => (
                   <Link
@@ -203,6 +212,9 @@ export default function Dashboard() {
                     </div>
                   </Link>
                 ))}
+                {suggestedFreelancers.length === 0 && (
+                  <p className="text-[12px] text-text-secondary">No one to suggest yet.</p>
+                )}
               </div>
             </div>
           </div>

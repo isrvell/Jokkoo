@@ -23,6 +23,10 @@ const CreateProject = lazy(() => import('./pages/CreateProject'));
 const Messages = lazy(() => import('./pages/Messages'));
 const Notifications = lazy(() => import('./pages/Notifications'));
 const Payments = lazy(() => import('./pages/Payments'));
+const Jobs = lazy(() => import('./pages/Jobs'));
+const JobDetail = lazy(() => import('./pages/JobDetail'));
+const PostJob = lazy(() => import('./pages/PostJob'));
+const Contracts = lazy(() => import('./pages/Contracts'));
 const SearchResults = lazy(() => import('./pages/SearchResults'));
 const TopicDetail = lazy(() => import('./pages/TopicDetail'));
 const Community = lazy(() => import('./pages/Community'));
@@ -77,6 +81,10 @@ function App() {
                 <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
                 <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
                 <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
+                <Route path="/jobs" element={<Jobs />} />
+                <Route path="/jobs/new" element={<ProtectedRoute><PostJob /></ProtectedRoute>} />
+                <Route path="/jobs/:id" element={<JobDetail />} />
+                <Route path="/contracts" element={<ProtectedRoute><Contracts /></ProtectedRoute>} />
                 <Route path="/search" element={<SearchResults />} />
                 <Route path="/topics/:name" element={<TopicDetail />} />
                 <Route path="/community" element={<Community />} />

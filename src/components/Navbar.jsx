@@ -1,9 +1,10 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, X, LogOut, User, Bell, MessageSquare, Plus, Sun, Moon } from 'lucide-react';
-import { useState } from 'react';
+import { Search, Menu, X, LogOut, User, Bell, MessageSquare, Plus, Sun, Moon, Briefcase } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { getUnreadCount, subscribeToNotifications } from '../lib/notifications';
 
 export default function Navbar() {
   const location = useLocation();
@@ -12,9 +13,23 @@ export default function Navbar() {
   const { resolvedTheme, toggle } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [unread, setUnread] = useState(0);
+
+  // Unread notification count: refreshed on every page change and live when
+  // a new notification arrives.
+  useEffect(() => {
+    if (!user) { setUnread(0); return; }
+    getUnreadCount(user.id).then(setUnread).catch(() => {});
+  }, [user, location.pathname]);
+
+  useEffect(() => {
+    if (!user) return;
+    return subscribeToNotifications(user.id, () => setUnread(n => n + 1));
+  }, [user]);
 
   const navLinks = [
     { to: '/', label: 'Discover' },
+    { to: '/jobs', label: 'Jobs' },
     { to: '/projects', label: 'Projects' },
     { to: '/people', label: 'People' },
     { to: '/community', label: 'Community' },
@@ -65,6 +80,17 @@ export default function Navbar() {
 
             {/* Right */}
             <div className="hidden md:flex items-center gap-2">
+              <form onSubmit={handleSearch} role="search" className="relative hidden lg:block">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-secondary" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="Search"
+                  aria-label="Search people, projects and jobs"
+                  className="w-[170px] focus:w-[220px] transition-all pl-8 pr-3 py-1.5 bg-card/[0.06] border border-border rounded-xl text-[12px] text-cream placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-terra/30"
+                />
+              </form>
               <button
                 onClick={toggle}
                 className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300"
@@ -81,12 +107,15 @@ export default function Navbar() {
                     <Plus className="w-3.5 h-3.5" />
                     Post
                   </Link>
-                  <Link to="/messages" className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
+                  <Link to="/contracts" title="Hiring" aria-label="Hiring" className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
+                    <Briefcase className="w-[17px] h-[17px]" />
+                  </Link>
+                  <Link to="/messages" aria-label="Messages" className="p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
                     <MessageSquare className="w-[17px] h-[17px]" />
                   </Link>
-                  <Link to="/notifications" className="relative p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
+                  <Link to="/notifications" aria-label={unread ? `Notifications (${unread} unread)` : 'Notifications'} className="relative p-2 text-text-secondary hover:text-cream rounded-xl hover:bg-card/[0.04] transition-all duration-300">
                     <Bell className="w-[17px] h-[17px]" />
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-terra rounded-full" />
+                    {unread > 0 && <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-terra rounded-full" />}
                   </Link>
                   <div className="flex items-center gap-2 ml-1 pl-3 border-l border-border">
                     <Link to="/dashboard" className="w-7 h-7 bg-terra rounded-lg flex items-center justify-center">
@@ -133,11 +162,26 @@ export default function Navbar() {
             <button className="absolute top-6 right-6 p-2 text-cream" onClick={() => setMobileOpen(false)}>
               <X className="w-6 h-6" />
             </button>
+            <form
+              onSubmit={e => { handleSearch(e); setMobileOpen(false); }}
+              role="search"
+              className="relative"
+            >
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Search people, projects and jobs"
+                className="w-full pl-10 pr-4 py-3 bg-card/[0.06] border border-border rounded-xl text-[14px] text-cream placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-terra/30"
+              />
+            </form>
             <div className="flex-1 flex flex-col justify-center gap-2">
               {[...navLinks, ...(user ? [
                 { to: '/dashboard', label: 'Dashboard' },
+                { to: '/contracts', label: 'Hiring' },
                 { to: '/messages', label: 'Messages' },
-                { to: '/notifications', label: 'Notifications' },
+                { to: '/notifications', label: unread ? `Notifications (${unread})` : 'Notifications' },
                 { to: '/payments', label: 'Payments' },
               ] : [])].map((link, i) => (
                 <motion.div
