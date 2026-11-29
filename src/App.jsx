@@ -8,6 +8,7 @@ import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import CookieConsent from './components/CookieConsent';
+import { trackPageView } from './lib/analytics';
 
 const Home = lazy(() => import('./pages/Home'));
 const Projects = lazy(() => import('./pages/Projects'));
@@ -56,6 +57,13 @@ function ScrollToTop() {
   return null;
 }
 
+/** Counts each page view for the admin dashboard (our own database, no outside service). */
+function PageTracker() {
+  const { pathname } = useLocation();
+  useEffect(() => { trackPageView(pathname); }, [pathname]);
+  return null;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -63,6 +71,7 @@ function App() {
       <ThemeProvider>
       <AuthProvider>
         <ScrollToTop />
+        <PageTracker />
         <div className="min-h-screen flex flex-col">
           <Navbar />
           <main className="flex-1">

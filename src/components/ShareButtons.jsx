@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link2, Check } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
+import { trackShare } from '../lib/analytics';
 
 function WhatsAppIcon({ className }) {
   return (
@@ -23,6 +24,7 @@ export default function ShareButtons({ path, text, className = '' }) {
   const waHref = `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`;
 
   async function copy() {
+    trackShare('copy_link', path);
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -42,6 +44,7 @@ export default function ShareButtons({ path, text, className = '' }) {
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       <a
         href={waHref}
+        onClick={() => trackShare('share_whatsapp', path)}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#25D366] text-[#0b2e1a] text-[13px] font-semibold rounded-full hover:brightness-95 transition"

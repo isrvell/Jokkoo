@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Flag, Users, Image, Briefcase, History, Search, EyeOff, Eye, Trash2, Star, BadgeCheck, Check, X, RotateCcw } from 'lucide-react';
+import { BarChart3, Flag, Users, Image, Briefcase, History, Search, EyeOff, Eye, Trash2, Star, BadgeCheck, Check, X, RotateCcw } from 'lucide-react';
 import VerifiedBadge from '../components/VerifiedBadge';
+import AdminStats from '../components/admin/AdminStats';
 import { useAuth } from '../context/AuthContext';
 import {
   getReports, getOpenReportCount, resolveReport, reasonLabel,
@@ -13,6 +14,7 @@ import { PROFILE_TYPE_LABEL } from '../lib/profileTypes';
 import { useI18n } from '../i18n/I18nContext';
 
 const TABS = [
+  { id: 'stats', label: 'Dashboard', icon: BarChart3 },
   { id: 'reports', label: 'Reports', icon: Flag },
   { id: 'profiles', label: 'Profiles', icon: Users },
   { id: 'projects', label: 'Projects', icon: Image },
@@ -480,7 +482,7 @@ function LogTab() {
 
 export default function Admin() {
   const { t } = useI18n();
-  const [tab, setTab] = useState('reports');
+  const [tab, setTab] = useState('stats');
   const [openReports, setOpenReports] = useState(null);
 
   useEffect(() => {
@@ -490,9 +492,9 @@ export default function Admin() {
   return (
     <div className="bg-surface min-h-screen">
       <div className="max-w-[1000px] mx-auto px-4 sm:px-5 lg:px-8 py-8">
-        <h1 className="text-[22px] font-bold text-cream">{t('Moderation')}</h1>
+        <h1 className="text-[22px] font-bold text-cream">{t('Admin')}</h1>
         <p className="text-[13px] text-muted mt-1">
-          {t('Verify talents, feature profiles, and hide or delete what breaks the rules. Only admins can see this page.')}
+          {t('See how Jokkoo is doing, verify talents, and hide or delete what breaks the rules. Only admins can see this page.')}
         </p>
 
         <div className="flex gap-1 mt-6 mb-5 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
@@ -515,6 +517,7 @@ export default function Admin() {
           ))}
         </div>
 
+        {tab === 'stats' && <AdminStats onOpenTab={setTab} />}
         {tab === 'reports' && <ReportsTab onCountChange={setOpenReports} />}
         {tab === 'profiles' && <ProfilesTab />}
         {tab === 'projects' && <ContentTab key="project" type="project" />}
