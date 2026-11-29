@@ -13,6 +13,12 @@ export default function ProtectedRoute({ children }) {
     );
   }
 
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (!user) {
+    // A failed Google/GitHub sign-in comes back here with the reason in the URL.
+    // Pass it on so the login page can show it instead of failing silently.
+    const params = new URLSearchParams(location.hash.slice(1) || location.search);
+    const authError = params.get('error_description') || params.get('error') || '';
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search, authError }} />;
+  }
   return children;
 }
