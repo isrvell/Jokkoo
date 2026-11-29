@@ -202,6 +202,29 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Test mode: {"test": true} sends one sample alert to the sending account
+  // itself (Gmail address, or the Resend sender) and touches no messages.
+  const body = await req.json().catch(() => ({}));
+  if (body?.test === true) {
+    const to = transport ? cfg.smtpUser : (cfg.from.match(/<([^>]+)>/)?.[1] ?? cfg.from);
+    const sample: Pending = {
+      user_id: 'test', email: to, name: 'Équipe Jokkoo', unread_count: 1,
+      sender_names: ['Jokkoo'], conversation_id: 0,
+      preview: 'Ceci est un email de test : les alertes de messages fonctionnent.',
+    };
+    const email: Email = { ...buildEmail(sample, cfg.siteUrl), to, idempotencyKey: `jokkoo-test-${Date.now()}` };
+    try {
+      if (transport) await sendWithGmail(email, cfg, transport);
+      else await sendWithResend(email, cfg);
+    } catch (err) {
+      console.error('test email failed', err);
+      return new Response('Test email failed', { status: 502 });
+    } finally {
+      transport?.close();
+    }
+    return Response.json({ provider: transport ? 'gmail' : 'resend', test: true, sent: 1 });
+  }
+
   const { data, error } = await supabase.rpc('claim_message_emails');
   if (error) {
     console.error('claim_message_emails failed', error);
