@@ -164,3 +164,10 @@ export async function getAdminLog(limit = 100) {
   if (error) throw error;
   return data || [];
 }
+
+// ---------------------------------------------------------------- Statistics
+
+/** Admins: every dashboard number in one call (see 20261129100000_admin_analytics.sql). */
+export function getAnalytics(days = 30) {
+  return rpc('admin_analytics', { p_days: days });
+}
