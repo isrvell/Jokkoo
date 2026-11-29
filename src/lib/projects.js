@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { avatarFor, sanitizeSearch } from './format';
+import { deleteImages } from './images';
 
 const PROJECT_SELECT = '*, creator:profiles!projects_creator_id_fkey(id, name, role, avatar_url, rating, hires, type, price_min, price_max, price_unit, verified)';
 
@@ -88,11 +89,13 @@ export async function getUserProjects(userId) {
 }
 
 export async function deleteProject(id) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('projects')
     .delete()
-    .eq('id', id);
+    .eq('id', id)
+    .select('images');
   if (error) throw error;
+  await deleteImages(data?.flatMap(p => p.images || []));
 }
 
 export async function hasLiked(userId, projectId) {

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { getConversations, getMessages, getUnreadCounts, sendMessage as sendMsg, markMessagesRead, subscribeToMyMessages } from '../lib/messages';
 import { useI18n } from '../i18n/I18nContext';
 import { translate, locale } from '../i18n/translate';
+import { avatarFor } from '../lib/format';
 
 function timeAgo(dateStr) {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -67,7 +68,7 @@ export default function Messages() {
         const other = c.participant_1 === user.id ? c.participant_2_profile : c.participant_1_profile;
         return {
           id: c.id,
-          with: { id: other?.id, name: other?.name || translate('User'), avatar: other?.avatar_url || '', role: other?.role || '' },
+          with: { id: other?.id, name: other?.name || translate('User'), avatar: avatarFor(other?.name, other?.avatar_url), role: other?.role || '' },
           lastActive: c.last_message_at,
           unread: c.id === activeIdRef.current ? 0 : unread[c.id] || 0,
         };
