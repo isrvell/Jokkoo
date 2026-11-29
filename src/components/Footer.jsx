@@ -42,9 +42,7 @@ export default function Footer() {
           <div>
             <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-3 md:mb-5">{t('Resources')}</h4>
             <ul className="space-y-1 md:space-y-3">
-              <li><Link to="/blog" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Blog')}</Link></li>
               <li><Link to="/help" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Help Center')}</Link></li>
-              <li><Link to="/community" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Community')}</Link></li>
             </ul>
           </div>
 
@@ -53,7 +51,6 @@ export default function Footer() {
             <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-3 md:mb-5">{t('Company')}</h4>
             <ul className="space-y-1 md:space-y-3">
               <li><Link to="/about" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('About')}</Link></li>
-              <li><Link to="/careers" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Careers')}</Link></li>
               <li><Link to="/privacy" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Privacy')}</Link></li>
               <li><Link to="/terms" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Terms')}</Link></li>
             </ul>

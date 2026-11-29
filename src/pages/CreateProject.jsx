@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Upload, X, Image, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { createProject } from '../lib/projects';
-import { categories } from '../data/mock';
+import { categories } from '../lib/categories';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function CreateProject() {

@@ -30,14 +30,10 @@ const JobDetail = lazy(() => import('./pages/JobDetail'));
 const PostJob = lazy(() => import('./pages/PostJob'));
 const Contracts = lazy(() => import('./pages/Contracts'));
 const SearchResults = lazy(() => import('./pages/SearchResults'));
-const TopicDetail = lazy(() => import('./pages/TopicDetail'));
-const Community = lazy(() => import('./pages/Community'));
 const HowItWorks = lazy(() => import('./pages/HowItWorks'));
 const Pricing = lazy(() => import('./pages/Pricing'));
-const Blog = lazy(() => import('./pages/Blog'));
 const HelpCenter = lazy(() => import('./pages/HelpCenter'));
 const About = lazy(() => import('./pages/About'));
-const Careers = lazy(() => import('./pages/Careers'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Admin = lazy(() => import('./pages/Admin'));
@@ -100,14 +96,15 @@ function App() {
                 <Route path="/contracts" element={<ProtectedRoute><Contracts /></ProtectedRoute>} />
                 <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
                 <Route path="/search" element={<SearchResults />} />
-                <Route path="/topics/:name" element={<TopicDetail />} />
-                <Route path="/community" element={<Community />} />
+                {/* Community, topics, blog and careers held sample content only. Old links land somewhere real. */}
+                <Route path="/topics/:name" element={<Navigate to="/people" replace />} />
+                <Route path="/community" element={<Navigate to="/people" replace />} />
+                <Route path="/blog" element={<Navigate to="/help" replace />} />
+                <Route path="/careers" element={<Navigate to="/about" replace />} />
                 <Route path="/how-it-works" element={<HowItWorks />} />
                 <Route path="/pricing" element={<Pricing />} />
-                <Route path="/blog" element={<Blog />} />
                 <Route path="/help" element={<HelpCenter />} />
                 <Route path="/about" element={<About />} />
-                <Route path="/careers" element={<Careers />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="*" element={<NotFound />} />
