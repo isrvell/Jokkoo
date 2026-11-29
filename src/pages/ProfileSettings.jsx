@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Camera, Save, ArrowLeft, Plus, X, Loader2, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { PROFILE_TYPES, PROFILE_TYPE_LABEL, isTalent } from '../lib/profileTypes';
 import { PRICE_UNITS, formatPrice, parseFCFA } from '../lib/format';
+import { uploadImage, deleteImages, ImageError, ACCEPTED_IMAGE_TYPES } from '../lib/images';
 
 const UNIT_OPTION = {
   project: 'Per project',
@@ -33,6 +34,35 @@ export default function ProfileSettings() {
   // can never overwrite the profile with empty values.
   const [form, setForm] = useState(null);
   const [newSkill, setNewSkill] = useState('');
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState('');
+  const avatarInput = useRef(null);
+
+  // The photo is saved on its own, right away: it does not wait for the
+  // "Save" button and never touches the rest of the form.
+  async function setAvatar(file) {
+    const previous = profile?.avatar_url;
+    setAvatarBusy(true);
+    setAvatarError('');
+    let url = '';
+    try {
+      if (file) url = await uploadImage(file, 'avatar', profile.id);
+      await updateProfile({ avatar_url: url });
+      if (previous) deleteImages([previous]);
+    } catch (err) {
+      console.error(err);
+      if (url) deleteImages([url]);
+      setAvatarError(err instanceof ImageError ? err.message : 'Could not update your photo. Please try again.');
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
+  function handleAvatarFile(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) setAvatar(file);
+  }
 
   useEffect(() => {
     if (profile && form === null) {
@@ -121,24 +151,53 @@ export default function ProfileSettings() {
           <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
             <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Photo')}</h2>
             <div className="flex items-center gap-4">
-              <div className="relative">
-                <div className="w-20 h-20 bg-terra/[0.08] border border-terra/10 rounded-full flex items-center justify-center">
+              <button
+                type="button"
+                onClick={() => avatarInput.current?.click()}
+                disabled={avatarBusy}
+                aria-label={t('Change photo')}
+                className="relative shrink-0"
+              >
+                <div className="w-20 h-20 bg-terra/[0.08] border border-terra/10 rounded-full flex items-center justify-center overflow-hidden">
                   {profile?.avatar_url ? (
-                    <img loading="lazy" decoding="async" src={profile.avatar_url} alt="" className="w-20 h-20 rounded-full object-cover" />
+                    <img decoding="async" src={profile.avatar_url} alt="" className={`w-20 h-20 rounded-full object-cover ${avatarBusy ? 'opacity-50' : ''}`} />
                   ) : (
                     <span className="text-[28px] font-bold text-terra">
                       {form.name?.charAt(0)?.toUpperCase() || 'U'}
                     </span>
                   )}
+                  {avatarBusy && (
+                    <Loader2 className="absolute w-5 h-5 text-terra animate-spin" />
+                  )}
                 </div>
-                <div className="absolute -bottom-1 -right-1 w-7 h-7 bg-terra rounded-full flex items-center justify-center cursor-pointer">
+                <span className="absolute -bottom-1 -right-1 w-7 h-7 bg-terra rounded-full flex items-center justify-center">
                   <Camera className="w-3.5 h-3.5 text-cream" />
-                </div>
+                </span>
+              </button>
+              <div className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => avatarInput.current?.click()}
+                  disabled={avatarBusy}
+                  className="text-[13px] font-medium text-cream hover:text-terra transition-colors disabled:opacity-50"
+                >
+                  {avatarBusy ? t('Uploading...') : profile?.avatar_url ? t('Change photo') : t('Upload a photo')}
+                </button>
+                <p className="text-[11px] text-text-secondary mt-0.5">{t('JPG, PNG or WebP. We resize it for you.')}</p>
+                {profile?.avatar_url && !avatarBusy && (
+                  <button type="button" onClick={() => setAvatar(null)} className="text-[11px] text-text-secondary hover:text-red-400 mt-1 transition-colors">
+                    {t('Remove photo')}
+                  </button>
+                )}
+                {avatarError && <p className="text-[11px] text-red-400 mt-1">{t(avatarError)}</p>}
               </div>
-              <div>
-                <p className="text-[13px] font-medium text-cream">{t('Upload a photo')}</p>
-                <p className="text-[11px] text-text-secondary mt-0.5">{t('JPG, PNG. Max 2MB.')}</p>
-              </div>
+              <input
+                ref={avatarInput}
+                type="file"
+                accept={ACCEPTED_IMAGE_TYPES}
+                onChange={handleAvatarFile}
+                className="hidden"
+              />
             </div>
           </div>
 

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Upload, X, Image, Loader2 } from 'lucide-react';
+import { ArrowLeft, Upload, X, Image, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { createProject } from '../lib/projects';
+import { uploadImage, deleteImages, ImageError, MAX_PROJECT_IMAGES, ACCEPTED_IMAGE_TYPES } from '../lib/images';
 import { categories } from '../lib/categories';
 import { useI18n } from '../i18n/I18nContext';
 
@@ -35,17 +36,72 @@ export default function CreateProject() {
     setForm({ ...form, skills: form.skills.filter(s => s !== skill) });
   }
 
-  function addImage() {
-    const id = Date.now();
-    setForm({ ...form, images: [...form.images, { id, url: `https://picsum.photos/seed/${id}/600/400` }] });
+  // Each image: { id, preview (local blob URL), url (once uploaded),
+  // status: 'uploading' | 'done' | 'error', message }.
+  const [imageError, setImageError] = useState('');
+  const fileInput = useRef(null);
+  // Uploaded URLs that are not part of a published project yet. If the person
+  // leaves without publishing, they are deleted so no stray files pile up.
+  const pendingUploads = useRef(new Set());
+  const published = useRef(false);
+
+  useEffect(() => () => {
+    if (!published.current) deleteImages([...pendingUploads.current]);
+  }, []);
+
+  function updateImage(id, changes) {
+    setForm(f => ({ ...f, images: f.images.map(img => (img.id === id ? { ...img, ...changes } : img)) }));
+  }
+
+  async function handleFiles(e) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    setImageError('');
+
+    const room = MAX_PROJECT_IMAGES - form.images.length;
+    if (files.length > room) {
+      setImageError(t('You can add up to {count} images.', { count: MAX_PROJECT_IMAGES }));
+    }
+    const items = files.slice(0, Math.max(0, room)).map(file => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      file,
+      preview: URL.createObjectURL(file),
+      status: 'uploading',
+    }));
+    if (!items.length) return;
+    setForm(f => ({ ...f, images: [...f.images, ...items.map(({ file: _file, ...img }) => img)] }));
+
+    // One at a time: on a slow mobile connection, parallel uploads all crawl.
+    for (const item of items) {
+      try {
+        const url = await uploadImage(item.file, 'project', user.id);
+        pendingUploads.current.add(url);
+        updateImage(item.id, { status: 'done', url });
+      } catch (err) {
+        console.error(err);
+        const message = err instanceof ImageError ? err.message : 'Upload failed. Check your connection and try again.';
+        updateImage(item.id, { status: 'error', message });
+      }
+    }
   }
 
   function removeImage(id) {
-    setForm({ ...form, images: form.images.filter(img => img.id !== id) });
+    const img = form.images.find(i => i.id === id);
+    if (!img) return;
+    setForm(f => ({ ...f, images: f.images.filter(i => i.id !== id) }));
+    if (img.preview) URL.revokeObjectURL(img.preview);
+    if (img.url) {
+      pendingUploads.current.delete(img.url);
+      deleteImages([img.url]);
+    }
   }
+
+  const uploading = form.images.some(img => img.status === 'uploading');
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (uploading) return;
     setPublishing(true);
     try {
       await createProject({
@@ -55,9 +111,10 @@ export default function CreateProject() {
         budget: form.budget,
         timeline: form.timeline,
         skills: form.skills,
-        images: form.images.map(img => img.url),
+        images: form.images.filter(img => img.status === 'done').map(img => img.url),
         creator_id: user.id,
       });
+      published.current = true;
       navigate('/dashboard');
     } catch (err) {
       console.error(err);
@@ -84,28 +141,60 @@ export default function CreateProject() {
           {/* Images */}
           <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
             <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Project Images')}</h2>
-            <div className="grid grid-cols-3 gap-3 mb-3">
-              {form.images.map(img => (
-                <div key={img.id} className="relative aspect-[3/2] rounded-xl overflow-hidden group">
-                  <img loading="lazy" decoding="async" src={img.url} alt="" className="w-full h-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => removeImage(img.id)}
-                    className="absolute top-2 right-2 w-6 h-6 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <X className="w-3 h-3 text-white" />
-                  </button>
+            <p className="text-[12px] text-text-secondary -mt-2 mb-4">
+              {t('Photos of your own work. JPG, PNG or WebP, up to {count} images.', { count: MAX_PROJECT_IMAGES })}
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3">
+              {form.images.map((img, index) => (
+                <div key={img.id} className="relative aspect-[3/2] rounded-xl overflow-hidden bg-surface-alt border border-border">
+                  <img decoding="async" src={img.url || img.preview} alt="" className={`w-full h-full object-cover ${img.status === 'done' ? '' : 'opacity-50'}`} />
+                  {img.status === 'uploading' && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Loader2 className="w-5 h-5 text-white animate-spin drop-shadow" />
+                      <span className="sr-only">{t('Uploading...')}</span>
+                    </div>
+                  )}
+                  {img.status === 'error' && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 p-2 bg-black/60 text-center">
+                      <AlertCircle className="w-4 h-4 text-red-300" />
+                      <span className="text-[10px] leading-tight text-white">{t(img.message)}</span>
+                    </div>
+                  )}
+                  {index === 0 && img.status === 'done' && (
+                    <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/55 text-[10px] font-medium text-white">{t('Cover')}</span>
+                  )}
+                  {img.status !== 'uploading' && (
+                    <button
+                      type="button"
+                      onClick={() => removeImage(img.id)}
+                      aria-label={t('Remove image')}
+                      className="absolute top-2 right-2 w-7 h-7 bg-black/60 rounded-full flex items-center justify-center"
+                    >
+                      <X className="w-3.5 h-3.5 text-white" />
+                    </button>
+                  )}
                 </div>
               ))}
-              <button
-                type="button"
-                onClick={addImage}
-                className="aspect-[3/2] rounded-xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-1.5 hover:border-terra/50 transition-colors"
-              >
-                <Image className="w-5 h-5 text-text-secondary" />
-                <span className="text-[11px] text-text-secondary">{t('Add image')}</span>
-              </button>
+              {form.images.length < MAX_PROJECT_IMAGES && (
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  className="aspect-[3/2] rounded-xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-1.5 hover:border-terra/50 transition-colors"
+                >
+                  <Image className="w-5 h-5 text-text-secondary" />
+                  <span className="text-[11px] text-text-secondary">{t('Add image')}</span>
+                </button>
+              )}
             </div>
+            <input
+              ref={fileInput}
+              type="file"
+              accept={ACCEPTED_IMAGE_TYPES}
+              multiple
+              onChange={handleFiles}
+              className="hidden"
+            />
+            {imageError && <p className="text-[12px] text-red-400">{imageError}</p>}
           </div>
 
           {/* Details */}
@@ -205,11 +294,11 @@ export default function CreateProject() {
           <div className="flex gap-3">
             <button
               type="submit"
-              disabled={publishing}
+              disabled={publishing || uploading}
               className="flex items-center gap-2 px-6 py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full shadow-terra hover:shadow-terra-lg transition-all duration-500 active:scale-[0.98] disabled:opacity-50"
             >
               <Upload className="w-4 h-4" />
-              {publishing ? t('Publishing...') : t('Publish Project')}
+              {publishing ? t('Publishing...') : uploading ? t('Uploading images...') : t('Publish Project')}
             </button>
             <button
               type="button"
