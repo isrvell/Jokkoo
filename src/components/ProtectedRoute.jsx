@@ -14,7 +14,7 @@ export default function ProtectedRoute({ children }) {
   }
 
   if (!user) {
-    // A failed Google/GitHub sign-in comes back here with the reason in the URL.
+    // A failed Google sign-in comes back here with the reason in the URL.
     // Pass it on so the login page can show it instead of failing silently.
     const params = new URLSearchParams(location.hash.slice(1) || location.search);
     const authError = params.get('error_description') || params.get('error') || '';

@@ -14,7 +14,7 @@ export default function Login() {
   const { t } = useI18n();
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({ email: '', password: '' });
-  // Set when a Google/GitHub sign-in bounced back with an error.
+  // Set when a Google sign-in bounced back with an error.
   const [error, setError] = useState(() =>
     location.state?.authError ? `${t('Sign-in failed:')} ${location.state.authError.replace(/\+/g, ' ')}` : ''
   );
