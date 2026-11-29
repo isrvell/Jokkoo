@@ -4,19 +4,29 @@
 // supabase/migrations/20261128130000_message_email_alerts.sql). The database
 // decides who to email and when (unread after 10 minutes, at most one email
 // per person per hour, opt-out respected); this function only writes and
-// sends the emails through Resend.
+// sends the emails, through Gmail (SMTP) or Resend.
 //
-// Secrets (Supabase Dashboard > Edge Functions > Secrets):
-//   RESEND_API_KEY      API key from resend.com
-//   EMAIL_FROM          e.g. "Jokkoo <notifications@jokkoo.com>" (a verified domain in Resend)
-//   SITE_URL            e.g. "https://jokkoo.com"
-//   EMAIL_CRON_SECRET   the same random value stored in Vault as 'jokkoo_email_cron_secret'
+// Gmail is used when an SMTP user and password are set: no domain needed,
+// about 500 emails a day, some may land in spam. Otherwise Resend is used,
+// which needs a domain verified in Resend to reach every user. To switch back
+// to Resend, delete the jokkoo_smtp_user and jokkoo_smtp_pass Vault secrets.
+//
+// Settings come from Supabase Vault (see
+// supabase/migrations/20261128140000_email_settings_in_vault.sql), or from
+// Edge Function secrets of the same meaning, which win when set:
+//   jokkoo_smtp_user         / SMTP_USER          Gmail address, e.g. jokkoo.app@gmail.com
+//   jokkoo_smtp_pass         / SMTP_PASS          Gmail app password (not the normal password)
+//   jokkoo_resend_api_key    / RESEND_API_KEY     API key from resend.com
+//   jokkoo_email_from        / EMAIL_FROM         e.g. "Jokkoo <notifications@jokkoo.com>" (a verified domain in Resend)
+//   jokkoo_site_url          / SITE_URL           e.g. "https://jokkoo.com"
+//   jokkoo_email_cron_secret / EMAIL_CRON_SECRET  random value the schedule sends
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 //
 // Deploy with JWT verification off (the cron secret protects it):
 //   supabase functions deploy message-emails --no-verify-jwt
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import nodemailer from 'npm:nodemailer@6.9.16';
 
 type Pending = {
   user_id: string;
@@ -29,6 +39,32 @@ type Pending = {
 };
 
 const env = (key: string) => Deno.env.get(key) ?? '';
+
+type Settings = {
+  smtpUser: string;
+  smtpPass: string;
+  resendKey: string;
+  from: string;
+  siteUrl: string;
+  cronSecret: string;
+};
+
+// deno-lint-ignore no-explicit-any
+async function loadSettings(supabase: any): Promise<Settings> {
+  const { data, error } = await supabase.rpc('email_settings');
+  if (error) console.error('email_settings failed', error);
+  const vault = (data ?? {}) as Record<string, string>;
+  const pick = (secret: string, vaultName: string) => env(secret) || vault[vaultName] || '';
+  return {
+    smtpUser: pick('SMTP_USER', 'jokkoo_smtp_user'),
+    // Google shows app passwords in groups of four; the spaces are not part of it.
+    smtpPass: pick('SMTP_PASS', 'jokkoo_smtp_pass').replace(/\s+/g, ''),
+    resendKey: pick('RESEND_API_KEY', 'jokkoo_resend_api_key'),
+    from: pick('EMAIL_FROM', 'jokkoo_email_from'),
+    siteUrl: (pick('SITE_URL', 'jokkoo_site_url') || 'https://jokkoo.com').replace(/\/+$/, ''),
+    cronSecret: pick('EMAIL_CRON_SECRET', 'jokkoo_email_cron_secret'),
+  };
+}
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -93,42 +129,101 @@ function buildEmail(p: Pending, siteUrl: string) {
   return { subject, text, html, settings };
 }
 
-async function sendWithResend(p: Pending, siteUrl: string) {
-  const { subject, text, html, settings } = buildEmail(p, siteUrl);
+type Email = ReturnType<typeof buildEmail> & { to: string; idempotencyKey: string };
+
+async function sendWithResend(email: Email, cfg: Settings) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${env('RESEND_API_KEY')}`,
+      Authorization: `Bearer ${cfg.resendKey}`,
       'Content-Type': 'application/json',
       // Same message for the same batch of messages: Resend drops duplicates.
-      'Idempotency-Key': `jokkoo-msg-${p.user_id}-${p.conversation_id}-${p.unread_count}-${new Date().toISOString().slice(0, 13)}`,
+      'Idempotency-Key': email.idempotencyKey,
     },
     body: JSON.stringify({
-      from: env('EMAIL_FROM'),
-      to: [p.email],
-      subject,
-      text,
-      html,
-      headers: { 'List-Unsubscribe': `<${settings}>` },
+      from: cfg.from,
+      to: [email.to],
+      subject: email.subject,
+      text: email.text,
+      html: email.html,
+      headers: { 'List-Unsubscribe': `<${email.settings}>` },
       tags: [{ name: 'type', value: 'message_alert' }],
     }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }
 
-Deno.serve(async (req) => {
-  const secret = env('EMAIL_CRON_SECRET');
-  if (!secret || req.headers.get('Authorization') !== `Bearer ${secret}`) {
-    return new Response('Unauthorized', { status: 401 });
-  }
-  if (!env('RESEND_API_KEY') || !env('EMAIL_FROM')) {
-    return new Response('RESEND_API_KEY and EMAIL_FROM must be set', { status: 500 });
-  }
-  const siteUrl = (env('SITE_URL') || 'https://jokkoo.com').replace(/\/+$/, '');
+// deno-lint-ignore no-explicit-any
+function gmailTransport(cfg: Settings): any {
+  // Port 465 (SSL): Supabase Edge Functions block outgoing port 587.
+  return nodemailer.createTransport({
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    auth: { user: cfg.smtpUser, pass: cfg.smtpPass },
+  });
+}
 
+// deno-lint-ignore no-explicit-any
+async function sendWithGmail(email: Email, cfg: Settings, transport: any) {
+  await transport.sendMail({
+    from: { name: 'Jokkoo', address: cfg.smtpUser },
+    to: email.to,
+    subject: email.subject,
+    text: email.text,
+    html: email.html,
+    headers: { 'List-Unsubscribe': `<${email.settings}>` },
+  });
+}
+
+Deno.serve(async (req) => {
   const supabase = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
     auth: { persistSession: false },
   });
+  const cfg = await loadSettings(supabase);
+
+  if (!cfg.cronSecret || req.headers.get('Authorization') !== `Bearer ${cfg.cronSecret}`) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+  const useGmail = Boolean(cfg.smtpUser && cfg.smtpPass);
+  if (!useGmail && !(cfg.resendKey && cfg.from)) {
+    // Not set up yet. Claim nothing, so no message is skipped.
+    return new Response('No email provider is set up yet', { status: 503 });
+  }
+  const transport = useGmail ? gmailTransport(cfg) : null;
+  if (transport) {
+    // Check the Gmail login before claiming anything, so a wrong password
+    // doesn't use up messages that should be emailed once it is fixed.
+    try {
+      await transport.verify();
+    } catch (err) {
+      console.error('Gmail login failed', err);
+      return new Response('Gmail login failed: check the address and app password', { status: 502 });
+    }
+  }
+
+  // Test mode: {"test": true} sends one sample alert to the sending account
+  // itself (Gmail address, or the Resend sender) and touches no messages.
+  const body = await req.json().catch(() => ({}));
+  if (body?.test === true) {
+    const to = transport ? cfg.smtpUser : (cfg.from.match(/<([^>]+)>/)?.[1] ?? cfg.from);
+    const sample: Pending = {
+      user_id: 'test', email: to, name: 'Équipe Jokkoo', unread_count: 1,
+      sender_names: ['Jokkoo'], conversation_id: 0,
+      preview: 'Ceci est un email de test : les alertes de messages fonctionnent.',
+    };
+    const email: Email = { ...buildEmail(sample, cfg.siteUrl), to, idempotencyKey: `jokkoo-test-${Date.now()}` };
+    try {
+      if (transport) await sendWithGmail(email, cfg, transport);
+      else await sendWithResend(email, cfg);
+    } catch (err) {
+      console.error('test email failed', err);
+      return new Response('Test email failed', { status: 502 });
+    } finally {
+      transport?.close();
+    }
+    return Response.json({ provider: transport ? 'gmail' : 'resend', test: true, sent: 1 });
+  }
 
   const { data, error } = await supabase.rpc('claim_message_emails');
   if (error) {
@@ -139,10 +234,22 @@ Deno.serve(async (req) => {
   const pending = (data ?? []) as Pending[];
   let sent = 0;
   const failed: string[] = [];
-  // Small batches keep us under Resend's rate limit (2 requests/second on the free plan).
-  for (let i = 0; i < pending.length; i += 2) {
-    const batch = pending.slice(i, i + 2);
-    const results = await Promise.allSettled(batch.map(p => sendWithResend(p, siteUrl)));
+  const send = async (p: Pending) => {
+    const email: Email = {
+      ...buildEmail(p, cfg.siteUrl),
+      to: p.email,
+      idempotencyKey: `jokkoo-msg-${p.user_id}-${p.conversation_id}-${p.unread_count}-${new Date().toISOString().slice(0, 13)}`,
+    };
+    if (transport) await sendWithGmail(email, cfg, transport);
+    else await sendWithResend(email, cfg);
+  };
+
+  // One at a time with Gmail (one connection); two at a time with Resend,
+  // whose free plan allows 2 requests a second.
+  const step = transport ? 1 : 2;
+  for (let i = 0; i < pending.length; i += step) {
+    const batch = pending.slice(i, i + step);
+    const results = await Promise.allSettled(batch.map(send));
     results.forEach((r, j) => {
       if (r.status === 'fulfilled') sent++;
       else {
@@ -150,8 +257,9 @@ Deno.serve(async (req) => {
         console.error('email failed', batch[j].user_id, r.reason);
       }
     });
-    if (i + 2 < pending.length) await new Promise(r => setTimeout(r, 1100));
+    if (!transport && i + step < pending.length) await new Promise(r => setTimeout(r, 1100));
   }
+  transport?.close();
 
-  return Response.json({ claimed: pending.length, sent, failed: failed.length });
+  return Response.json({ provider: transport ? 'gmail' : 'resend', claimed: pending.length, sent, failed: failed.length });
 });
