@@ -9,7 +9,7 @@ export function normalizeProject(p) {
     ...p,
     likes: p.likes || 0,
     views: p.views || 0,
-    image: p.images?.[0] || `https://picsum.photos/seed/proj${p.id}/600/400`,
+    image: p.images?.[0] || '/project-placeholder.svg',
     creator: {
       id: p.creator?.id || p.creator_id,
       name: p.creator?.name || 'Unknown',

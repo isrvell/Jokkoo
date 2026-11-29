@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Lightning, ChatCircleText, Handshake, CaretRight, Star } from '@phosphor-icons/react';
+import { ArrowUpRight, Lightning, ChatCircleText, Handshake, CaretRight } from '@phosphor-icons/react';
 import ProjectCard from '../components/ProjectCard';
 import FreelancerCard from '../components/FreelancerCard';
-import TopicCard from '../components/TopicCard';
 import { getProjects } from '../lib/projects';
 import { getProfiles } from '../lib/profiles';
-import { categories, topics } from '../data/mock';
+import { categories } from '../lib/categories';
 import { useI18n } from '../i18n/I18nContext';
 
 const spring = { type: "spring", stiffness: 100, damping: 20 };
@@ -96,11 +95,6 @@ export default function Home() {
             transition={{ ...spring, delay: 0.35 }}
             className="flex items-center gap-8 mt-16 text-[13px] text-text-secondary"
           >
-            <span className="flex items-center gap-1.5">
-              <Star className="w-4 h-4 text-gold fill-gold" />
-              <strong className="text-cream">4.9/5</strong> {t('rating')}
-            </span>
-            <span className="w-px h-4 bg-border" />
             <span><strong className="text-cream">FR · EN</strong></span>
             <span className="w-px h-4 bg-border" />
             <span><strong className="text-cream">0 FCFA</strong> {t('commission')}</span>
@@ -251,33 +245,6 @@ export default function Home() {
             </div>
           </div>
         </motion.div>
-      </section>
-
-      {/* Trending */}
-      <section className="max-w-[1200px] mx-auto px-5 lg:px-8 py-32">
-        <motion.div {...fadeUp} className="flex items-end justify-between mb-14">
-          <div>
-            <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-4">{t('Topics')}</span>
-            <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">{t('Trending now')}</h2>
-          </div>
-          <Link to="/community" className="group flex items-center gap-2 text-[13px] font-semibold text-text-secondary hover:text-cream transition-colors duration-500">
-            {t('View all')}
-            <CaretRight className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" />
-          </Link>
-        </motion.div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {topics.map((topic, i) => (
-            <motion.div
-              key={topic.name}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ ...spring, delay: i * 0.06 }}
-            >
-              <TopicCard topic={topic} index={i} />
-            </motion.div>
-          ))}
-        </div>
       </section>
 
       {/* CTA — Solid terra, no gradient */}

@@ -46,7 +46,6 @@ export default function Navbar() {
     { to: '/jobs', label: t('Jobs') },
     { to: '/projects', label: t('Projects') },
     { to: '/people', label: t('People') },
-    { to: '/community', label: t('Community') },
   ];
 
   function handleSearch(e) {

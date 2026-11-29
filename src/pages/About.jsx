@@ -67,7 +67,6 @@ export default function About() {
           <p className="text-[13px] text-muted mt-1">{t('Be part of the community.')}</p>
           <div className="mt-5 flex gap-3 justify-center">
             <Link to="/signup" className="px-5 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors">{t('Get started')}</Link>
-            <Link to="/careers" className="px-5 py-2 bg-surface text-cream text-[13px] font-medium rounded-full hover:bg-surface-alt transition-colors">{t("We're hiring")}</Link>
           </div>
         </div>
       </div>

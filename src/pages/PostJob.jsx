@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, X } from 'lucide-react';
 import { createJob } from '../lib/hiring';
 import { useAuth } from '../context/AuthContext';
-import { categories } from '../data/mock';
+import { categories } from '../lib/categories';
 import { errorText } from '../lib/format';
 import { useI18n } from '../i18n/I18nContext';
 
