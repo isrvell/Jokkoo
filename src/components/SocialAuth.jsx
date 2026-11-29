@@ -5,9 +5,11 @@ import { useI18n } from '../i18n/I18nContext';
 export default function SocialAuth() {
   const { t } = useI18n();
   const [loading, setLoading] = useState(null);
+  const [error, setError] = useState('');
 
   async function handleOAuth(provider) {
     setLoading(provider);
+    setError('');
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
@@ -18,12 +20,16 @@ export default function SocialAuth() {
       if (error) throw error;
     } catch (err) {
       console.error(err);
+      setError(t('Could not connect. Please try again or use your email.'));
       setLoading(null);
     }
   }
 
   return (
     <div className="space-y-2.5">
+      {error && (
+        <div className="bg-red-900/20 text-red-400 border border-red-900/30 text-[12px] px-4 py-2.5 rounded-xl font-medium">{error}</div>
+      )}
       <button
         onClick={() => handleOAuth('google')}
         disabled={!!loading}

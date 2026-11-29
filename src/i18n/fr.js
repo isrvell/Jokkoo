@@ -270,6 +270,8 @@ const fr = {
   'Connecting...': 'Connexion...',
   'Continue with Google': 'Continuer avec Google',
   'Continue with GitHub': 'Continuer avec GitHub',
+  'Could not connect. Please try again or use your email.': 'Connexion impossible. Réessayez ou utilisez votre e-mail.',
+  'Sign-in failed:': 'Échec de la connexion :',
   'Check your email': 'Vérifiez vos e-mails',
   'We sent a password reset link to': 'Nous avons envoyé un lien de réinitialisation à',
   'Click the link to set a new password.': 'Cliquez sur le lien pour choisir un nouveau mot de passe.',
