@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, X, LogOut, Bell, MessageSquare, Plus, Sun, Moon, Briefcase, Shield } from 'lucide-react';
+import { Search, Menu, X, LogOut, Bell, MessageSquare, Plus, Sun, Moon, Shield } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -41,8 +41,6 @@ export default function Navbar() {
   const navLinks = [
     { to: '/services', label: t('Services') },
     { to: '/jobs', label: t('Jobs') },
-    { to: '/people', label: t('People') },
-    { to: '/projects', label: t('Projects') },
   ];
 
   // Talents publish services; clients post jobs.
@@ -118,9 +116,6 @@ export default function Navbar() {
                 <Link to="/messages" aria-label={t('Messages')} className={`${iconBtn} hidden lg:flex`}>
                   <MessageSquare className="w-5 h-5" />
                 </Link>
-                <Link to="/contracts" aria-label={t('Missions')} title={t('Missions')} className={`${iconBtn} hidden lg:flex`}>
-                  <Briefcase className="w-5 h-5" />
-                </Link>
                 {isAdmin && (
                   <Link to="/admin" aria-label={t('Moderation')} title={t('Moderation')} className={`${iconBtn} hidden lg:flex`}>
                     <Shield className="w-5 h-5" />
@@ -160,16 +155,12 @@ export default function Navbar() {
           )}
           <ul className="mt-3 divide-y divide-border border-y border-border">
             {[
-              { to: '/people', label: t('People') },
-              { to: '/projects', label: t('Projects') },
               ...(user ? [
                 { to: '/contracts', label: t('Missions') },
-                { to: '/dashboard/create', label: t('Add a project to my portfolio') },
                 { to: '/dashboard/settings', label: t('Settings') },
                 ...(isAdmin ? [{ to: '/admin', label: t('Moderation') }] : []),
               ] : []),
-              { to: '/how-it-works', label: t('How it works') },
-              { to: '/help', label: t('Help Center') },
+              { to: '/help', label: t('Help') },
             ].map(link => (
               <li key={link.to}>
                 <Link to={link.to} className={`flex items-center min-h-[52px] text-[16px] font-semibold ${location.pathname === link.to ? 'text-terra' : 'text-cream'}`}>

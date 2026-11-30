@@ -11,7 +11,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-border">
       <div className="max-w-[1200px] mx-auto px-5 lg:px-8 py-10 md:py-16">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-8 md:gap-10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8 md:gap-10">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link to="/" aria-label="Jokkoo" className="inline-flex"><Logo /></Link>
@@ -28,10 +28,7 @@ export default function Footer() {
             <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-3 md:mb-5">{t('Platform')}</h4>
             <ul className="space-y-1 md:space-y-3">
               <li><Link to="/services" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Services')}</Link></li>
-              <li><Link to="/projects" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Projects')}</Link></li>
-              <li><Link to="/people" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Find Talent')}</Link></li>
-              <li><Link to="/how-it-works" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('How It Works')}</Link></li>
-              <li><Link to="/pricing" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Pricing')}</Link></li>
+              <li><Link to="/jobs" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Jobs')}</Link></li>
             </ul>
           </div>
 
@@ -39,7 +36,7 @@ export default function Footer() {
           <div>
             <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-3 md:mb-5">{t('Resources')}</h4>
             <ul className="space-y-1 md:space-y-3">
-              <li><Link to="/help" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Help Center')}</Link></li>
+              <li><Link to="/help" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Help')}</Link></li>
             </ul>
           </div>
 
@@ -47,19 +44,8 @@ export default function Footer() {
           <div>
             <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-3 md:mb-5">{t('Company')}</h4>
             <ul className="space-y-1 md:space-y-3">
-              <li><Link to="/about" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('About')}</Link></li>
               <li><Link to="/privacy" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Privacy')}</Link></li>
               <li><Link to="/terms" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Terms')}</Link></li>
-            </ul>
-          </div>
-
-          {/* Social */}
-          <div>
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-3 md:mb-5">{t('Connect')}</h4>
-            <ul className="space-y-1 md:space-y-3">
-              <li><a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Twitter</a></li>
-              <li><a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">LinkedIn</a></li>
-              <li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">Instagram</a></li>
             </ul>
           </div>
         </div>

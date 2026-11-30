@@ -79,7 +79,7 @@ export default function ProjectDetail() {
     return (
       <div className="max-w-[1440px] mx-auto px-5 lg:px-8 py-20 text-center">
         <p className="text-[14px] text-muted">{t('Project not found.')}</p>
-        <Link to="/projects" className="text-accent text-[13px] mt-4 inline-block">{t('Back to Projects')}</Link>
+        <Link to="/services" className="text-accent text-[13px] mt-4 inline-block">{t('See all services')}</Link>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export default function ProjectDetail() {
     <div className="bg-surface min-h-screen">
       <div className="max-w-[1000px] mx-auto px-5 lg:px-8 py-8">
         <Breadcrumbs items={[
-          { label: t('Projects'), to: '/projects' },
+          { label: project.creator.name, to: `/people/${project.creator.id}` },
           { label: project.title },
         ]} />
 

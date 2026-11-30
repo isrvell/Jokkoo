@@ -78,7 +78,7 @@ export default function FreelancerProfile() {
     return (
       <div className="max-w-[1440px] mx-auto px-5 lg:px-8 py-20 text-center">
         <p className="text-[14px] text-muted">{t('Profile not found.')}</p>
-        <Link to="/people" className="text-terra text-[13px] mt-4 inline-block">{t('Back to People')}</Link>
+        <Link to="/services" className="text-terra text-[13px] mt-4 inline-block">{t('See all services')}</Link>
       </div>
     );
   }
@@ -92,7 +92,7 @@ export default function FreelancerProfile() {
     <div className="bg-surface min-h-screen">
       <div className="max-w-[900px] mx-auto px-5 lg:px-8 py-8">
         <Breadcrumbs items={[
-          { label: t('People'), to: '/people' },
+          { label: t('Services'), to: '/services' },
           { label: freelancer.name },
         ]} />
 
