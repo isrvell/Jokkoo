@@ -4,7 +4,7 @@ import {
   RefreshCw, Users, Eye, UserPlus, Activity, Briefcase, Image, Send, FileSignature,
   MessageCircle, Star, Heart, Flag, EyeOff, BadgeCheck, MailWarning, Smartphone,
   Monitor, Tablet, Share2, Link2, UserCheck,
-} from 'lucide-react';
+} from '../icons';
 import { getAnalytics } from '../../lib/admin';
 import { avatarFor, errorText, timeAgo } from '../../lib/format';
 import { locale } from '../../i18n/translate';

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Star } from 'lucide-react';
+import { Star } from './icons';
 import { useI18n } from '../i18n/I18nContext';
 import { formatFCFA } from '../lib/format';
 import VerifiedBadge from './VerifiedBadge';

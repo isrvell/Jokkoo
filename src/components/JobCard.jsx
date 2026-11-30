@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Clock, Wallet } from 'lucide-react';
+import { Clock, Wallet } from './icons';
 import { avatarFor, displayAmount, timeAgo } from '../lib/format';
 import { useI18n } from '../i18n/I18nContext';
 

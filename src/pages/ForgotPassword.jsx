@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Loader2, Mail } from 'lucide-react';
+import { ArrowLeft, Loader2, Mail } from '../components/icons';
 import { supabase } from '../lib/supabase';
 import { useI18n } from '../i18n/I18nContext';
 

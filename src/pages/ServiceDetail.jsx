@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Star, Clock, MapPin, Pencil, Pause, Play, Trash2 } from 'lucide-react';
+import { Star, Clock, MapPin, Pencil, Pause, Play, Trash2 } from '../components/icons';
 import Breadcrumbs from '../components/Breadcrumbs';
 import MessageButton from '../components/MessageButton';
 import ShareButtons from '../components/ShareButtons';

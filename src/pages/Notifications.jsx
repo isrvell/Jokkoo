@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Heart, MessageSquare, UserPlus, Briefcase, Check, FileText, Star, Handshake } from 'lucide-react';
+import { Bell, Heart, MessageSquare, UserPlus, Briefcase, Check, FileText, Star, Handshake } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { getNotifications, markNotificationRead, markAllNotificationsRead, subscribeToNotifications, localizeNotification } from '../lib/notifications';
 import { useI18n } from '../i18n/I18nContext';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { X, Send, CheckCircle } from 'lucide-react';
+import { X, Send, CheckCircle } from './icons';
 import { useAuth } from '../context/AuthContext';
 import { sendOffer } from '../lib/hiring';
 import { errorText, formatPrice } from '../lib/format';

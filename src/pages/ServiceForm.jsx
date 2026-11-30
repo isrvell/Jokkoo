@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ImagePlus, Loader2, X } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Loader2, X } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { getService, createService, updateService, SERVICE_TITLE_MIN, SERVICE_TITLE_MAX } from '../lib/services';
 import { uploadImage, deleteImages, ImageError, ACCEPTED_IMAGE_TYPES } from '../lib/images';

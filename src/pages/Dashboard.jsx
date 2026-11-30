@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Briefcase, Star, Tag, Settings, FileText, MessageSquare, Bell, Plus, Handshake, Store } from 'lucide-react';
+import { Briefcase, Star, Tag, Settings, FileText, MessageSquare, Bell, Plus, Handshake, Store } from '../components/icons';
 import { ServiceWall } from '../components/ServiceCard';
 import EmptyState from '../components/EmptyState';
 import { getTalentServices } from '../lib/services';

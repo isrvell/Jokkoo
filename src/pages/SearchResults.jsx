@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Search } from '../components/icons';
 import { ServiceWall } from '../components/ServiceCard';
 import { getServices } from '../lib/services';
 import ProjectCard from '../components/ProjectCard';

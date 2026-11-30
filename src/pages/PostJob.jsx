@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, X } from '../components/icons';
 import { createJob } from '../lib/hiring';
 import { useAuth } from '../context/AuthContext';
 import { categories } from '../lib/categories';

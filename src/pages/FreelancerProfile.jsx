@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Star, Briefcase, MapPin } from 'lucide-react';
+import { Star, Briefcase, MapPin } from '../components/icons';
 import Breadcrumbs from '../components/Breadcrumbs';
 import ProjectCard from '../components/ProjectCard';
 import HireModal from '../components/HireModal';

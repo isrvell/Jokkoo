@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Mail, ArrowRight } from 'lucide-react';
+import { Mail, ArrowRight } from '../components/icons';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function VerifyEmail() {

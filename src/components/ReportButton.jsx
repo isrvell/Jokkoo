@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flag, X, CheckCircle } from 'lucide-react';
+import { Flag, X, CheckCircle } from './icons';
 import { useAuth } from '../context/AuthContext';
 import { reportContent, REPORT_REASONS } from '../lib/admin';
 import { errorText } from '../lib/format';

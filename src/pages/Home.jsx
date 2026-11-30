@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ArrowRight } from 'lucide-react';
+import { Search, ArrowRight } from '../components/icons';
 import { ServiceWall } from '../components/ServiceCard';
 import JobCard from '../components/JobCard';
 import CategoryIcon from '../components/CategoryIcon';

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Clock, Wallet, Star } from 'lucide-react';
+import { Clock, Wallet, Star } from '../components/icons';
 import Breadcrumbs from '../components/Breadcrumbs';
 import MessageButton from '../components/MessageButton';
 import ShareButtons from '../components/ShareButtons';

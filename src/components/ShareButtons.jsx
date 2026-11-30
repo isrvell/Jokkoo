@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link2, Check } from 'lucide-react';
+import { Link2, Check } from './icons';
 import { useI18n } from '../i18n/I18nContext';
 import { trackShare } from '../lib/analytics';
 

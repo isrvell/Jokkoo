@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Logo from '../components/Logo';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import SocialAuth from '../components/SocialAuth';
 import { useI18n } from '../i18n/I18nContext';

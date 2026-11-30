@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, Flag, Users, Image, Briefcase, History, Search, EyeOff, Eye, Trash2, Star, BadgeCheck, Check, X, RotateCcw } from 'lucide-react';
+import { BarChart3, Flag, Users, Image, Briefcase, History, Search, EyeOff, Eye, Trash2, Star, BadgeCheck, Check, X, RotateCcw } from '../components/icons';
 import VerifiedBadge from '../components/VerifiedBadge';
 import AdminStats from '../components/admin/AdminStats';
 import { useAuth } from '../context/AuthContext';

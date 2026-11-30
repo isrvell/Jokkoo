@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Heart, Eye } from 'lucide-react';
+import { Heart, Eye } from './icons';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function ProjectCard({ project }) {
