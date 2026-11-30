@@ -1,21 +1,12 @@
-import {
-  Video, Camera, Music, Megaphone, Share2, Palette, PenTool, Code, LayoutTemplate,
-  Smartphone, Type, Sparkles, Briefcase,
-} from 'lucide-react';
+import { Video, Camera, Music, Megaphone, Palette, Type, Briefcase } from 'lucide-react';
 
 const ICONS = {
   'Video Production': Video,
   'Photography': Camera,
   'Music & Audio': Music,
-  'Influencer Marketing': Megaphone,
-  'Social Media': Share2,
-  'Brand Identity': Palette,
-  'Illustration': PenTool,
-  'Web Development': Code,
-  'UI/UX Design': LayoutTemplate,
-  'Mobile Development': Smartphone,
-  'Copywriting': Type,
-  'AI & Machine Learning': Sparkles,
+  'Influence & Social Media': Megaphone,
+  'Graphic Design': Palette,
+  'Writing': Type,
 };
 
 /** Small line icon for a category (see src/lib/categories.js). */

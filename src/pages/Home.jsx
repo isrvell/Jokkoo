@@ -11,8 +11,6 @@ import { isTalent } from '../lib/profileTypes';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 
-// Category tabs over the wall of work: the ones people ask for most.
-const TABS = ['Video Production', 'Photography', 'Music & Audio', 'Influencer Marketing', 'Brand Identity', 'Illustration'];
 
 function SectionHeader({ title, to, linkLabel }) {
   return (
@@ -91,7 +89,7 @@ export default function Home() {
       {/* The wall of work, filtered by category tabs. */}
       <div className="sticky top-[var(--nav-h)] z-30 bg-brand border-b border-border">
         <div className="max-w-[1200px] mx-auto px-4 lg:px-8 flex gap-6 overflow-x-auto no-scrollbar" role="tablist" aria-label={t('Category')}>
-          {['', ...TABS].map(cat => (
+          {['', ...categories].map(cat => (
             <button
               key={cat || 'all'}
               role="tab"
@@ -123,7 +121,7 @@ export default function Home() {
             <p className="text-[15px] text-text-secondary mb-4">
               {tab ? t('No services in this category yet. Browse the others:') : t('The first services are coming. Browse by category:')}
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-px bg-border border border-border rounded-lg overflow-hidden">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-border border border-border rounded-lg overflow-hidden">
               {categories.map(cat => (
                 <Link
                   key={cat}
