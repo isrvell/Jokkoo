@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search } from '../components/icons';
 import JobCard from '../components/JobCard';
 import { useAuth } from '../context/AuthContext';
 import { getJobs } from '../lib/hiring';

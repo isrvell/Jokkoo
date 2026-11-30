@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare } from './icons';
 import { useAuth } from '../context/AuthContext';
 import { startConversation } from '../lib/messages';
 import { errorText } from '../lib/format';

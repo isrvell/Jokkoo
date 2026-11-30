@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Send, Search } from 'lucide-react';
+import { ArrowLeft, Send, Search } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { getConversations, getMessages, getUnreadCounts, sendMessage as sendMsg, markMessagesRead, subscribeToMyMessages } from '../lib/messages';
 import { useI18n } from '../i18n/I18nContext';

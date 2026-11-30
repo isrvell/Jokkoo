@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, ChevronDown, Mail } from 'lucide-react';
+import { Search, ChevronDown, Mail } from '../components/icons';
 import { useI18n } from '../i18n/I18nContext';
 
 // One page for everything that used to be spread over "About", "How it

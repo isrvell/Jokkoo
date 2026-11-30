@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Loader2, Lock } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock } from '../components/icons';
 import { supabase } from '../lib/supabase';
 import { useI18n } from '../i18n/I18nContext';
 

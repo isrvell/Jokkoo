@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Home, ArrowLeft } from 'lucide-react';
+import { Home, ArrowLeft } from '../components/icons';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function NotFound() {

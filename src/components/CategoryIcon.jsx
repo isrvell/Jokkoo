@@ -1,4 +1,4 @@
-import { Video, Camera, Music, Megaphone, Palette, Type, Briefcase } from 'lucide-react';
+import { Video, Camera, Music, Megaphone, Palette, Type, Briefcase } from './icons';
 
 const ICONS = {
   'Video Production': Video,

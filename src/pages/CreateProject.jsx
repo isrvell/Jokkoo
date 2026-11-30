@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Upload, X, Image, Loader2, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Upload, X, Image, Loader2, AlertCircle } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { createProject } from '../lib/projects';
 import { uploadImage, deleteImages, ImageError, MAX_PROJECT_IMAGES, ACCEPTED_IMAGE_TYPES } from '../lib/images';

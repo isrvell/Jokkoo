@@ -1,4 +1,4 @@
-import { BadgeCheck } from 'lucide-react';
+import { BadgeCheck } from './icons';
 import { useI18n } from '../i18n/I18nContext';
 
 /** Shown next to the name of people the Jokkoo team has checked. */

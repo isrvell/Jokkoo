@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, X, LogOut, Bell, MessageSquare, Plus, Sun, Moon, Shield } from 'lucide-react';
+import { Search, Menu, X, LogOut, Bell, MessageSquare, Plus, Sun, Moon, Shield } from './icons';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';

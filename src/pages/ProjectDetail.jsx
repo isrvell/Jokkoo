@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Heart, Eye, Star, Briefcase } from 'lucide-react';
+import { Heart, Eye, Star, Briefcase } from '../components/icons';
 import Breadcrumbs from '../components/Breadcrumbs';
 import HireModal from '../components/HireModal';
 import MessageButton from '../components/MessageButton';

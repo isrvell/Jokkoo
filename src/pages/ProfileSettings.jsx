@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Camera, Save, ArrowLeft, Plus, X, Loader2, Mail } from 'lucide-react';
+import { Camera, Save, ArrowLeft, Plus, X, Loader2, Mail } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import { PROFILE_TYPES, PROFILE_TYPE_LABEL, isTalent } from '../lib/profileTypes';

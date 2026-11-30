@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Store, Briefcase, MessageSquare, User } from 'lucide-react';
+import { Home, Store, Briefcase, MessageSquare, User } from './icons';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 
@@ -40,7 +40,7 @@ export default function BottomTabBar() {
                   active ? 'text-cream font-bold' : 'text-text-secondary'
                 }`}
               >
-                <Icon className="w-[22px] h-[22px]" strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />
+                <Icon className="w-[22px] h-[22px]" filled={active} />
                 {label}
               </Link>
             </li>
