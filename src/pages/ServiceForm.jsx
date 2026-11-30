@@ -126,7 +126,7 @@ export default function ServiceForm() {
         <p className="mt-2 text-[15px] text-text-secondary">{t('Your profile is set as a client. Change your profile type in your settings to offer services, or post a job to find someone.')}</p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Link to="/dashboard/settings" className="inline-flex items-center min-h-[44px] px-5 rounded-xl border border-border text-[14px] font-semibold text-cream">{t('Settings')}</Link>
-          <Link to="/jobs/new" className="inline-flex items-center min-h-[44px] px-5 rounded-xl bg-terra text-on-accent text-[14px] font-bold">{t('Post a job')}</Link>
+          <Link to="/jobs/new" className="inline-flex items-center min-h-[44px] px-5 rounded-full  bg-terra text-on-accent text-[14px] font-bold">{t('Post a job')}</Link>
         </div>
       </div>
     );
@@ -240,7 +240,7 @@ export default function ServiceForm() {
           {error && <p className="text-[14px] text-red-600" role="alert">{error}</p>}
 
           <div className="flex gap-3 pt-1">
-            <button type="submit" disabled={saving || cover.status === 'uploading'} className="flex-1 sm:flex-none min-h-[48px] px-6 rounded-xl bg-terra text-on-accent text-[15px] font-bold disabled:opacity-50">
+            <button type="submit" disabled={saving || cover.status === 'uploading'} className="flex-1 sm:flex-none min-h-[48px] px-6 rounded-full  bg-terra text-on-accent text-[15px] font-bold disabled:opacity-50">
               {saving ? t('Saving...') : cover.status === 'uploading' ? t('Uploading images...') : editing ? t('Save changes') : t('Publish the service')}
             </button>
             <button type="button" onClick={() => navigate(-1)} className="min-h-[48px] px-5 rounded-xl border border-border text-[15px] font-semibold text-cream">

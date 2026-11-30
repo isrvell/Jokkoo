@@ -6,7 +6,7 @@ import MessageButton from '../components/MessageButton';
 import ShareButtons from '../components/ShareButtons';
 import ReportButton from '../components/ReportButton';
 import VerifiedBadge from '../components/VerifiedBadge';
-import ServiceCard from '../components/ServiceCard';
+import { ServiceWall } from '../components/ServiceCard';
 import CategoryIcon from '../components/CategoryIcon';
 import { getService, getTalentServices, updateService, deleteService } from '../lib/services';
 import { formatFCFA, unitLabel, errorText } from '../lib/format';
@@ -54,7 +54,7 @@ export default function ServiceDetail() {
     return (
       <div className="max-w-[600px] mx-auto px-4 py-20 text-center">
         <h1 className="text-[20px] font-bold text-cream">{t('This service is no longer available')}</h1>
-        <Link to="/services" className="inline-flex items-center min-h-[44px] mt-5 px-5 rounded-xl bg-terra text-on-accent text-[14px] font-bold">{t('See other services')}</Link>
+        <Link to="/services" className="inline-flex items-center min-h-[44px] mt-5 px-5 rounded-full  bg-terra text-on-accent text-[14px] font-bold">{t('See other services')}</Link>
       </div>
     );
   }
@@ -118,7 +118,7 @@ export default function ServiceDetail() {
 
         <div className="mt-4 grid lg:grid-cols-[1fr_340px] gap-6 lg:gap-10 items-start">
           <div className="min-w-0">
-            <h1 className="text-[22px] lg:text-[28px] font-extrabold text-cream leading-tight tracking-tight">{service.title}</h1>
+            <h1 className="text-[28px] lg:text-[44px] font-black text-cream leading-[0.98] tracking-[-0.04em]">{service.title}</h1>
 
             <Link to={`/people/${talent.id}`} className="mt-4 flex items-center gap-3 min-w-0 group">
               <img src={talent.avatar} alt="" className="w-11 h-11 rounded-full object-cover shrink-0" />
@@ -189,9 +189,7 @@ export default function ServiceDetail() {
         {others.length > 0 && (
           <section className="mt-10">
             <h2 className="text-[17px] font-bold text-cream">{t('More from {name}', { name: talent.name.split(' ')[0] })}</h2>
-            <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-6">
-              {others.map(o => <ServiceCard key={o.id} service={o} showTalent={false} />)}
-            </div>
+            <ServiceWall services={others} showTalent={false} className="mt-3" />
           </section>
         )}
       </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Plus } from 'lucide-react';
-import ServiceCard from '../components/ServiceCard';
+import { ServiceWall } from '../components/ServiceCard';
 import EmptyState from '../components/EmptyState';
 import { getServices } from '../lib/services';
 import { categories } from '../lib/categories';
@@ -66,11 +66,11 @@ export default function Services() {
       <div className="max-w-[1200px] mx-auto px-4 lg:px-8 pt-5 pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-[24px] font-extrabold text-cream tracking-tight">{t('Services')}</h1>
-            <p className="text-[14px] text-text-secondary mt-0.5">{t('Fixed-price services from producers and influencers in Benin.')}</p>
+            <h1 className="text-[36px] lg:text-[52px] font-black text-cream tracking-[-0.045em] leading-[0.95]">{t('Services')}</h1>
+            <p className="text-[14px] text-text-secondary mt-2">{t('Fixed-price services from producers and influencers in Benin.')}</p>
           </div>
           {canSell && (
-            <Link to="/services/new" className="hidden sm:inline-flex shrink-0 items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-terra text-on-accent text-[13px] font-bold">
+            <Link to="/services/new" className="hidden sm:inline-flex shrink-0 items-center gap-1.5 min-h-[44px] px-4 rounded-full  bg-terra text-on-accent text-[13px] font-bold">
               <Plus className="w-4 h-4" /> {t('Offer a service')}
             </Link>
           )}
@@ -122,7 +122,7 @@ export default function Services() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6 pt-2" aria-hidden="true">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="flex flex-col gap-2">
-                <div className="aspect-[4/3] rounded-xl bg-surface-alt animate-pulse" />
+                <div className="aspect-[4/5] rounded-lg bg-surface-alt animate-pulse" />
                 <div className="h-3 w-2/3 rounded bg-surface-alt" />
                 <div className="h-3 w-1/2 rounded bg-surface-alt" />
               </div>
@@ -130,9 +130,7 @@ export default function Services() {
           </div>
         ) : services.length > 0 ? (
           <>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6 pt-2">
-              {services.map(s => <ServiceCard key={s.id} service={s} />)}
-            </div>
+            <ServiceWall services={services} />
             {more && (
               <div className="flex justify-center mt-8">
                 <button onClick={loadMore} className="min-h-[44px] px-5 rounded-xl border border-border text-[14px] font-semibold text-cream hover:bg-surface-alt">
@@ -156,8 +154,8 @@ export default function Services() {
               ? t('Be the first: publish a service with a clear price, clients will see it here.')
               : t('Producers and influencers will publish their services here soon. You can already post a job.')}
             action={canSell
-              ? <Link to="/services/new" className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-xl bg-terra text-on-accent text-[14px] font-bold"><Plus className="w-4 h-4" />{t('Offer a service')}</Link>
-              : <Link to="/jobs/new" className="inline-flex items-center min-h-[44px] px-5 rounded-xl bg-terra text-on-accent text-[14px] font-bold">{t('Post a job')}</Link>}
+              ? <Link to="/services/new" className="inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full  bg-terra text-on-accent text-[14px] font-bold"><Plus className="w-4 h-4" />{t('Offer a service')}</Link>
+              : <Link to="/jobs/new" className="inline-flex items-center min-h-[44px] px-5 rounded-full  bg-terra text-on-accent text-[14px] font-bold">{t('Post a job')}</Link>}
           />
         )}
       </div>

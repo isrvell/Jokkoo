@@ -126,7 +126,7 @@ export default function Navbar() {
                     <Shield className="w-5 h-5" />
                   </Link>
                 )}
-                <Link to={postAction.to} className="hidden lg:inline-flex items-center gap-1.5 h-10 ml-1 px-4 rounded-xl bg-terra hover:bg-terra-dark text-on-accent text-[13px] font-bold">
+                <Link to={postAction.to} className="hidden lg:inline-flex items-center gap-1.5 h-10 ml-1 px-4 rounded-full  bg-terra hover:bg-terra-dark text-on-accent text-[13px] font-bold">
                   <Plus className="w-4 h-4" /> {postAction.label}
                 </Link>
                 <Link to="/dashboard" aria-label={t('Dashboard')} className="hidden lg:flex ml-1 w-9 h-9 rounded-full bg-terra/15 text-terra items-center justify-center text-[13px] font-bold">
@@ -139,7 +139,7 @@ export default function Navbar() {
             ) : (
               <div className="hidden lg:flex items-center gap-2 ml-1">
                 <Link to="/login" className="h-10 inline-flex items-center px-3 text-[14px] font-semibold text-cream hover:text-terra">{t('Log in')}</Link>
-                <Link to="/signup" className="h-10 inline-flex items-center px-4 rounded-xl bg-terra hover:bg-terra-dark text-on-accent text-[14px] font-bold">{t('Sign up')}</Link>
+                <Link to="/signup" className="h-10 inline-flex items-center px-4 rounded-full  bg-terra hover:bg-terra-dark text-on-accent text-[14px] font-bold">{t('Sign up')}</Link>
               </div>
             )}
 
@@ -154,7 +154,7 @@ export default function Navbar() {
       {menuOpen && (
         <div className="lg:hidden fixed inset-x-0 top-[var(--nav-h)] bottom-[var(--tab-h)] z-40 bg-brand overflow-y-auto overscroll-contain px-4 py-4">
           {user && (
-            <Link to={postAction.to} className="flex items-center justify-center gap-2 min-h-[48px] rounded-xl bg-terra text-on-accent text-[15px] font-bold">
+            <Link to={postAction.to} className="flex items-center justify-center gap-2 min-h-[48px] rounded-full  bg-terra text-on-accent text-[15px] font-bold">
               <Plus className="w-5 h-5" /> {postAction.label}
             </Link>
           )}
@@ -193,7 +193,7 @@ export default function Navbar() {
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <Link to="/login" className="inline-flex items-center justify-center min-h-[48px] rounded-xl border border-border text-[15px] font-semibold text-cream">{t('Log in')}</Link>
-                <Link to="/signup" className="inline-flex items-center justify-center min-h-[48px] rounded-xl bg-terra text-on-accent text-[15px] font-bold">{t('Sign up')}</Link>
+                <Link to="/signup" className="inline-flex items-center justify-center min-h-[48px] rounded-full  bg-terra text-on-accent text-[15px] font-bold">{t('Sign up')}</Link>
               </div>
             )}
           </div>

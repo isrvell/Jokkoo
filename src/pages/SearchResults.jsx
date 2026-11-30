@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import ServiceCard from '../components/ServiceCard';
+import { ServiceWall } from '../components/ServiceCard';
 import { getServices } from '../lib/services';
 import ProjectCard from '../components/ProjectCard';
 import FreelancerCard from '../components/FreelancerCard';
@@ -121,9 +121,7 @@ export default function SearchResults() {
               <h2 className="text-[16px] font-semibold text-cream">{t('Services')}</h2>
               <Link to={`/services?q=${encodeURIComponent(query)}`} className="text-[13px] text-terra font-semibold">{t('See all')}</Link>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6">
-              {services.map(sv => <ServiceCard key={sv.id} service={sv} />)}
-            </div>
+            <ServiceWall services={services} />
           </div>
         )}
         {people.length > 0 && (

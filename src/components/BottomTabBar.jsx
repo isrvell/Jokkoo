@@ -37,7 +37,7 @@ export default function BottomTabBar() {
                 to={to}
                 aria-current={active ? 'page' : undefined}
                 className={`h-full flex flex-col items-center justify-center gap-0.5 text-[11px] ${
-                  active ? 'text-terra font-bold' : 'text-text-secondary'
+                  active ? 'text-cream font-bold' : 'text-text-secondary'
                 }`}
               >
                 <Icon className="w-[22px] h-[22px]" strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />

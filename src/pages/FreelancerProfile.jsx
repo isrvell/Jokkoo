@@ -8,7 +8,7 @@ import MessageButton from '../components/MessageButton';
 import ShareButtons from '../components/ShareButtons';
 import VerifiedBadge from '../components/VerifiedBadge';
 import ReportButton from '../components/ReportButton';
-import ServiceCard from '../components/ServiceCard';
+import { ServiceWall } from '../components/ServiceCard';
 import EmptyState from '../components/EmptyState';
 import { getTalentServices } from '../lib/services';
 import { useAuth } from '../context/AuthContext';
@@ -197,9 +197,7 @@ export default function FreelancerProfile() {
               )}
             </div>
             {services.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-6">
-                {services.map(sv => <ServiceCard key={sv.id} service={sv} showTalent={false} />)}
-              </div>
+              <ServiceWall services={services} showTalent={false} />
             ) : (
               <EmptyState
                 compact

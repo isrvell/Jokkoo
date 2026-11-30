@@ -68,7 +68,7 @@ async function previewFor(type, id, origin) {
       description: clip([price, p.bio].filter(Boolean).join(' — ') || `Découvrez ${name} sur Jokkoo et envoyez-lui un message.`, 200),
       image: isHttpUrl(p.avatar_url)
         ? p.avatar_url
-        : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0a7a4b&color=fff&size=512&format=png`,
+        : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1f1d1e&color=fff&size=512&format=png`,
       imageIsSquare: true,
       path: `/people/${p.id}`,
       ogType: 'profile',

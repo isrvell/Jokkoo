@@ -33,7 +33,7 @@ export default function CookieConsent() {
           <button onClick={dismiss} className="min-h-[40px] px-3.5 text-[13px] font-semibold text-cream rounded-lg border border-border">
             {t('Necessary only')}
           </button>
-          <button onClick={accept} className="min-h-[40px] px-3.5 text-[13px] font-bold text-on-accent bg-terra rounded-lg">
+          <button onClick={accept} className="min-h-[40px] px-3.5 text-[13px] font-bold text-on-accent bg-terra rounded-full">
             {t('Accept all')}
           </button>
         </div>

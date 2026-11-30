@@ -43,7 +43,7 @@ export default function MessageButton({ userId, name, className = '', primary = 
         disabled={busy}
         className={`inline-flex items-center justify-center gap-2 px-5 transition-colors disabled:opacity-50 ${
           primary
-            ? 'min-h-[46px] bg-terra hover:bg-terra-dark text-on-accent text-[14px] font-bold rounded-xl'
+            ? 'min-h-[46px] bg-terra hover:bg-terra-dark text-on-accent text-[14px] font-bold rounded-full'
             : 'min-h-[40px] py-2 bg-surface-alt border border-border text-cream text-[13px] font-semibold rounded-xl hover:border-terra/40'
         } ${className}`}
       >

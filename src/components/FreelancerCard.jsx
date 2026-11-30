@@ -12,8 +12,8 @@ export default function FreelancerCard({ freelancer }) {
 
   return (
     <Link to={`/people/${freelancer.id}`} className="group block">
-      <div className="p-1 bg-surface-alt border border-border rounded-[1.5rem] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:border-terra/20 group-hover:shadow-elevated">
-        <div className="bg-card rounded-[calc(1.5rem-4px)] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.02)]">
+      <div className="border border-border rounded-lg transition-colors group-hover:border-cream">
+        <div className="bg-card rounded-lg p-5">
           <div className="flex items-center gap-3.5">
             <div className="relative">
               <img loading="lazy" decoding="async"
@@ -22,7 +22,7 @@ export default function FreelancerCard({ freelancer }) {
                 className="w-12 h-12 rounded-xl object-cover ring-1 ring-border"
               />
               {freelancer.featured && (
-                <div title={t('Featured')} className="absolute -bottom-1 -right-1 w-5 h-5 bg-terra rounded-md flex items-center justify-center border-2 border-card">
+                <div title={t('Featured')} className="absolute -bottom-1 -right-1 w-5 h-5 bg-accent rounded-md flex items-center justify-center border-2 border-card">
                   <Star className="w-2.5 h-2.5 text-white fill-white" aria-hidden="true" />
                 </div>
               )}
@@ -44,7 +44,7 @@ export default function FreelancerCard({ freelancer }) {
           {freelancer.skills?.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-4">
               {freelancer.skills.slice(0, 3).map(skill => (
-                <span key={skill} className="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-terra/10 text-terra border border-terra/10">
+                <span key={skill} className="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-surface-alt text-text-secondary">
                   {skill}
                 </span>
               ))}

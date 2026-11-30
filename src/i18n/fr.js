@@ -911,6 +911,16 @@ const fr = {
   'The cover image must be uploaded by the service owner': 'La photo de couverture doit être envoyée par le propriétaire du service',
   'You can publish at most 20 services': 'Vous pouvez publier 20 services au maximum',
   'You can only report a profile, a project, a job or a service': 'Vous ne pouvez signaler qu\'un profil, un projet, une offre ou un service',
+  'Made in': 'Créé au',
+  'Benin': 'Bénin',
+  'Ready for your project.': 'Prêt pour votre projet.',
+  'Producers and influencers publish their services with a clear price in FCFA. You contact them directly, with no commission.': 'Producteurs et influenceurs publient leurs services avec un prix clair en FCFA. Vous les contactez directement, sans commission.',
+  'For you': 'Pour vous',
+  'See all services': 'Voir tous les services',
+  'No services in this category yet. Browse the others:': 'Pas encore de service dans cette catégorie. Parcourez les autres :',
+  'The first services are coming. Browse by category:': 'Les premiers services arrivent. Parcourez par catégorie :',
+  'Show your work.': 'Montrez votre travail.',
+  'Set your price.': 'Fixez votre prix.',
 };
 
 export default fr;

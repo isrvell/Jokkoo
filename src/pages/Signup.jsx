@@ -61,8 +61,8 @@ export default function Signup() {
 
           {/* Progress */}
           <div className="flex gap-2 mb-6">
-            <div className={`h-1 flex-1 rounded-full ${step >= 1 ? 'bg-terra' : 'bg-border'}`} />
-            <div className={`h-1 flex-1 rounded-full ${step >= 2 ? 'bg-terra' : 'bg-border'}`} />
+            <div className={`h-1 flex-1 rounded-full ${step >= 1 ? 'bg-accent' : 'bg-border'}`} />
+            <div className={`h-1 flex-1 rounded-full ${step >= 2 ? 'bg-accent' : 'bg-border'}`} />
           </div>
 
           {error && <div className="bg-red-900/20 text-red-400 border border-red-900/30 text-[12px] px-4 py-2.5 rounded-xl font-medium mb-4">{error}</div>}

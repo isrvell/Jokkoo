@@ -104,7 +104,7 @@ function BarList({ rows, total, empty }) {
             </span>
           </div>
           <div className="h-1.5 bg-surface rounded-full mt-1 overflow-hidden">
-            <div className="h-full bg-terra rounded-full" style={{ width: `${Math.max(2, (100 * r.count) / max)}%` }} />
+            <div className="h-full bg-accent rounded-full" style={{ width: `${Math.max(2, (100 * r.count) / max)}%` }} />
           </div>
         </li>
       ))}
@@ -324,12 +324,12 @@ export default function AdminStats({ onOpenTab }) {
             <span className="text-[22px] font-bold text-cream tabular-nums">{nf(users.total)}</span>
           </div>
           <div className="flex h-2 rounded-full overflow-hidden mt-3 bg-surface">
-            <div className="bg-terra" style={{ width: `${pct(users.producers, users.total)}%` }} />
+            <div className="bg-accent" style={{ width: `${pct(users.producers, users.total)}%` }} />
             <div className="bg-gold" style={{ width: `${pct(users.influencers, users.total)}%` }} />
             <div className="bg-sage" style={{ width: `${pct(users.clients, users.total)}%` }} />
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[12px] text-muted">
-            <span><i className="inline-block w-2 h-2 rounded-full bg-terra mr-1.5" />{t('Producers')} {nf(users.producers)}</span>
+            <span><i className="inline-block w-2 h-2 rounded-full bg-accent mr-1.5" />{t('Producers')} {nf(users.producers)}</span>
             <span><i className="inline-block w-2 h-2 rounded-full bg-gold mr-1.5" />{t('Influencers')} {nf(users.influencers)}</span>
             <span><i className="inline-block w-2 h-2 rounded-full bg-sage mr-1.5" />{t('Clients')} {nf(users.clients)}</span>
           </div>

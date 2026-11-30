@@ -226,7 +226,7 @@ export default function Messages() {
                         </div>
                       )}
                       {conv.unread > 0 && (
-                        <div className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-terra rounded-full flex items-center justify-center">
+                        <div className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-accent rounded-full flex items-center justify-center">
                           <span className="text-[9px] text-white font-bold">{conv.unread}</span>
                         </div>
                       )}
@@ -320,7 +320,7 @@ export default function Messages() {
                         aria-label={t('Send')}
                         className="w-11 h-11 shrink-0 bg-terra rounded-full flex items-center justify-center hover:shadow-terra transition-all disabled:opacity-40"
                       >
-                        <Send className="w-4 h-4 text-cream" />
+                        <Send className="w-4 h-4 text-on-accent" />
                       </button>
                     </div>
                   </form>

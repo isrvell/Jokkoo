@@ -155,7 +155,7 @@ export default function Notifications() {
                       </p>
                       <p className="text-[12px] text-text-secondary mt-0.5">{notif.message}</p>
                     </div>
-                    {!notif.read && <div className="w-2 h-2 bg-terra rounded-full mt-1.5 flex-shrink-0" />}
+                    {!notif.read && <div className="w-2 h-2 bg-accent rounded-full mt-1.5 flex-shrink-0" />}
                   </div>
                   <p className="text-[11px] text-text-secondary mt-1.5">{timeAgo(notif.time)}</p>
                 </div>

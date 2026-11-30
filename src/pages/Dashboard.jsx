@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Briefcase, Users, Star, Tag, Settings, FileText, MessageSquare, Bell, Plus, Handshake, Store } from 'lucide-react';
-import ServiceCard from '../components/ServiceCard';
+import { ServiceWall } from '../components/ServiceCard';
 import EmptyState from '../components/EmptyState';
 import { getTalentServices } from '../lib/services';
 import { getUserProjects } from '../lib/projects';
@@ -120,9 +120,7 @@ export default function Dashboard() {
                   <Link to="/services/new" className="inline-flex items-center gap-1 min-h-[40px] text-[13px] text-terra font-semibold"><Plus className="w-4 h-4" />{t('Offer a service')}</Link>
                 </div>
                 {myServices.length > 0 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-5">
-                    {myServices.map(sv => <ServiceCard key={sv.id} service={sv} showTalent={false} />)}
-                  </div>
+                  <ServiceWall services={myServices} showTalent={false} />
                 ) : (
                   <EmptyState
                     compact

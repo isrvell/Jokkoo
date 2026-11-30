@@ -4,14 +4,15 @@
 
 /*
  * Jokkoo design tokens.
- * Light first: white surfaces, near-black text, one green accent (the green
- * of the Benin flag, darkened for contrast) and a marigold for ratings.
+ * Editorial look: white surfaces, near-black ink, heavy tight headings and
+ * one magenta accent for prices, links and highlights. Main buttons are
+ * solid ink (see "Buttons" below), so the magenta stays rare.
  * The utility names (cream, terra, brand...) are older names kept so every
  * page picks up the new palette; they now point at the values below.
  *   cream          main text
  *   brand          page background
- *   terra          accent (green)
- *   on-accent      text on an accent background
+ *   terra          accent (magenta); bg-terra is an ink button
+ *   on-accent      text on a bg-terra button
  * Dark mode only swaps the variables (html.dark).
  */
 @theme inline {
@@ -23,7 +24,7 @@
   --color-terra: var(--accent);
   --color-terra-light: var(--accent-hover);
   --color-terra-dark: var(--accent-strong);
-  --color-on-accent: #ffffff;
+  --color-on-accent: var(--on-btn);
   --color-accent: var(--accent);
   --color-yellow: #e0a100;
   --color-gold: #e0a100;
@@ -46,34 +47,40 @@
 :root {
   --bg-page: #ffffff;
   --bg-card: #ffffff;
-  --bg-surface: #f6f7f6;
-  --bg-surface-alt: #f0f2f1;
+  --bg-surface: #f6f5f5;
+  --bg-surface-alt: #f1eff0;
   --bg-elevated: #ffffff;
-  --fg: #141615;
-  --fg-soft: #545b57;
-  --fg-muted: #6e7572;
-  --line: #e4e7e5;
-  --line-strong: #d3d8d5;
-  --accent: #0a7a4b;
-  --accent-hover: #0c8c56;
-  --accent-strong: #07603b;
+  --fg: #0d0d0d;
+  --fg-soft: #57534f;
+  --fg-muted: #6f6a6c;
+  --line: #ebe8e9;
+  --line-strong: #d9d5d7;
+  --accent: #c81e63;
+  --accent-hover: #d72f72;
+  --accent-strong: #a3164f;
+  --btn: #0d0d0d;
+  --btn-hover: #2b2b2b;
+  --on-btn: #ffffff;
   color-scheme: light;
 }
 
 :root.dark {
-  --bg-page: #0f1211;
-  --bg-card: #171b19;
-  --bg-surface: #141816;
-  --bg-surface-alt: #1d2220;
-  --bg-elevated: #202623;
-  --fg: #eef1ef;
-  --fg-soft: #aab3ae;
-  --fg-muted: #8b948f;
-  --line: #2a312d;
-  --line-strong: #37403b;
-  --accent: #1f9a63;
-  --accent-hover: #26ab6f;
-  --accent-strong: #17804f;
+  --bg-page: #0d0c0d;
+  --bg-card: #161415;
+  --bg-surface: #131112;
+  --bg-surface-alt: #1e1b1d;
+  --bg-elevated: #211e20;
+  --fg: #f4f1f2;
+  --fg-soft: #b3acaf;
+  --fg-muted: #948d90;
+  --line: #2b2729;
+  --line-strong: #3a3538;
+  --accent: #ff4f93;
+  --accent-hover: #ff6aa5;
+  --accent-strong: #e03a7d;
+  --btn: #f4f1f2;
+  --btn-hover: #ffffff;
+  --on-btn: #0d0d0d;
   color-scheme: dark;
 }
 
@@ -97,6 +104,14 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Buttons: solid ink, written outside Tailwind's layers so they win over
+   the bg-terra utility. Tints like bg-terra/10 keep the magenta. */
+.bg-terra { background-color: var(--btn); }
+.hover\:bg-terra-dark:hover { background-color: var(--btn-hover); }
+.hover\:bg-terra-light:hover { background-color: var(--btn-hover); }
+/* Small marks (logo dot, unread dots, bars) use bg-accent: the magenta. */
+
 
 /* Shadows: kept small. Older class names map onto two levels. */
 .shadow-ambient,

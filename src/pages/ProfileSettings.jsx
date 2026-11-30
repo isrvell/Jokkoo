@@ -171,7 +171,7 @@ export default function ProfileSettings() {
                   )}
                 </div>
                 <span className="absolute -bottom-1 -right-1 w-7 h-7 bg-terra rounded-full flex items-center justify-center">
-                  <Camera className="w-3.5 h-3.5 text-cream" />
+                  <Camera className="w-3.5 h-3.5 text-on-accent" />
                 </span>
               </button>
               <div className="min-w-0">
