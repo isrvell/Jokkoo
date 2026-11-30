@@ -8,8 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "i18n:check": "node scripts/i18n-check.mjs",
-    "icons": "node scripts/build-icons.mjs"
+    "i18n:check": "node scripts/i18n-check.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
@@ -17,7 +16,6 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
-    "@phosphor-icons/core": "^2.1.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
