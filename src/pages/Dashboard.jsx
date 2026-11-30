@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Briefcase, Users, Star, Tag, Settings, FileText, MessageSquare, Bell, Plus, Handshake, Store } from 'lucide-react';
+import { Briefcase, Star, Tag, Settings, FileText, MessageSquare, Bell, Plus, Handshake, Store } from 'lucide-react';
 import { ServiceWall } from '../components/ServiceCard';
 import EmptyState from '../components/EmptyState';
 import { getTalentServices } from '../lib/services';
@@ -145,10 +145,6 @@ export default function Dashboard() {
                   <Plus className="w-5 h-5 text-terra" />
                   <span className="text-[12px] font-medium text-cream">{t('New Project')}</span>
                 </Link>
-                <Link to="/people" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
-                  <Users className="w-5 h-5 text-terra" />
-                  <span className="text-[12px] font-medium text-cream">{t('Find Talent')}</span>
-                </Link>
                 <Link to="/contracts" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <Handshake className="w-5 h-5 text-terra" />
                   <span className="text-[12px] font-medium text-cream">{t('Missions')}</span>
@@ -172,7 +168,7 @@ export default function Dashboard() {
             <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-[15px] font-semibold text-cream">{t('Recent Projects')}</h2>
-                <Link to="/projects" className="text-[12px] text-terra font-medium">{t('View all')}</Link>
+                <Link to={`/people/${user.id}`} className="text-[12px] text-terra font-medium">{t('View all')}</Link>
               </div>
               <div className="space-y-3">
                 {recentProjects.map(project => (

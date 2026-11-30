@@ -22,8 +22,8 @@ const TABS = [
   { id: 'log', label: 'History', icon: History },
 ];
 
-const TARGET_LABEL = { profile: 'Profile', project: 'Project', job: 'Job' };
-const TARGET_LINK = { profile: id => `/people/${id}`, project: id => `/projects/${id}`, job: id => `/jobs/${id}` };
+const TARGET_LABEL = { profile: 'Profile', project: 'Project', job: 'Job', service: 'Service' };
+const TARGET_LINK = { profile: id => `/people/${id}`, project: id => `/projects/${id}`, job: id => `/jobs/${id}`, service: id => `/services/${id}` };
 
 // ---------------------------------------------------------------- Small parts
 

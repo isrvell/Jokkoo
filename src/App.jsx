@@ -12,8 +12,6 @@ import BottomTabBar from './components/BottomTabBar';
 import { trackPageView } from './lib/analytics';
 
 const Home = lazy(() => import('./pages/Home'));
-const Projects = lazy(() => import('./pages/Projects'));
-const People = lazy(() => import('./pages/People'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const FreelancerProfile = lazy(() => import('./pages/FreelancerProfile'));
 const Login = lazy(() => import('./pages/Login'));
@@ -31,10 +29,7 @@ const JobDetail = lazy(() => import('./pages/JobDetail'));
 const PostJob = lazy(() => import('./pages/PostJob'));
 const Contracts = lazy(() => import('./pages/Contracts'));
 const SearchResults = lazy(() => import('./pages/SearchResults'));
-const HowItWorks = lazy(() => import('./pages/HowItWorks'));
-const Pricing = lazy(() => import('./pages/Pricing'));
 const HelpCenter = lazy(() => import('./pages/HelpCenter'));
-const About = lazy(() => import('./pages/About'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Admin = lazy(() => import('./pages/Admin'));
@@ -82,9 +77,9 @@ function App() {
                 <Route path="/services/new" element={<ProtectedRoute><ServiceForm /></ProtectedRoute>} />
                 <Route path="/services/:id" element={<ServiceDetail />} />
                 <Route path="/services/:id/edit" element={<ProtectedRoute><ServiceForm /></ProtectedRoute>} />
-                <Route path="/projects" element={<Projects />} />
+                <Route path="/projects" element={<Navigate to="/services" replace />} />
                 <Route path="/projects/:id" element={<ProjectDetail />} />
-                <Route path="/people" element={<People />} />
+                <Route path="/people" element={<Navigate to="/services" replace />} />
                 <Route path="/people/:id" element={<FreelancerProfile />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
@@ -105,14 +100,16 @@ function App() {
                 <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />
                 <Route path="/search" element={<SearchResults />} />
                 {/* Community, topics, blog and careers held sample content only. Old links land somewhere real. */}
-                <Route path="/topics/:name" element={<Navigate to="/people" replace />} />
-                <Route path="/community" element={<Navigate to="/people" replace />} />
+                <Route path="/topics/:name" element={<Navigate to="/services" replace />} />
+                <Route path="/community" element={<Navigate to="/services" replace />} />
                 <Route path="/blog" element={<Navigate to="/help" replace />} />
-                <Route path="/careers" element={<Navigate to="/about" replace />} />
-                <Route path="/how-it-works" element={<HowItWorks />} />
-                <Route path="/pricing" element={<Pricing />} />
+                <Route path="/careers" element={<Navigate to="/help" replace />} />
+                {/* Talents, Projects, About, How it works and Pricing were folded into
+                    Services, profiles and Help. Old links still land somewhere real. */}
+                <Route path="/how-it-works" element={<Navigate to="/help" replace />} />
+                <Route path="/pricing" element={<Navigate to="/help" replace />} />
                 <Route path="/help" element={<HelpCenter />} />
-                <Route path="/about" element={<About />} />
+                <Route path="/about" element={<Navigate to="/help" replace />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="*" element={<NotFound />} />

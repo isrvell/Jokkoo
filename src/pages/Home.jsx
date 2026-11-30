@@ -2,11 +2,9 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, ArrowRight } from 'lucide-react';
 import { ServiceWall } from '../components/ServiceCard';
-import FreelancerCard from '../components/FreelancerCard';
 import JobCard from '../components/JobCard';
 import CategoryIcon from '../components/CategoryIcon';
 import { getServices } from '../lib/services';
-import { getProfiles } from '../lib/profiles';
 import { getJobs } from '../lib/hiring';
 import { categories } from '../lib/categories';
 import { isTalent } from '../lib/profileTypes';
@@ -36,7 +34,6 @@ export default function Home() {
   const [q, setQ] = useState('');
   const [tab, setTab] = useState('');
   const [services, setServices] = useState([]);
-  const [talents, setTalents] = useState([]);
   const [jobs, setJobs] = useState([]);
 
   useEffect(() => {
@@ -48,7 +45,6 @@ export default function Home() {
   }, [tab]);
 
   useEffect(() => {
-    getProfiles({ type: 'talent', limit: 4 }).then(d => setTalents(d || [])).catch(() => setTalents([]));
     getJobs({ limit: 4 }).then(d => setJobs(d || [])).catch(() => setJobs([]));
   }, []);
 
@@ -174,15 +170,6 @@ export default function Home() {
             ))}
           </ol>
         </section>
-
-        {talents.length > 0 && (
-          <section>
-            <SectionHeader title={t('Producers and influencers')} to="/people" linkLabel={t('See all')} />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {talents.map(f => <FreelancerCard key={f.id} freelancer={f} />)}
-            </div>
-          </section>
-        )}
 
         {jobs.length > 0 && (
           <section>

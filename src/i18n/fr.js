@@ -921,6 +921,17 @@ const fr = {
   'The first services are coming. Browse by category:': 'Les premiers services arrivent. Parcourez par catégorie :',
   'Show your work.': 'Montrez votre travail.',
   'Set your price.': 'Fixez votre prix.',
+  'Help': 'Aide',
+  'Jokkoo brings clients, producers and influencers in Benin together so they can find each other and work together. It is free, with no commission.': 'Jokkoo réunit les clients, les producteurs et les influenceurs du Bénin pour qu\'ils se trouvent et travaillent ensemble. C\'est gratuit, sans commission.',
+  'Search the help': 'Rechercher dans l\'aide',
+  'Write to us at': 'Écrivez-nous à',
+  'How do I offer a service?': 'Comment proposer un service ?',
+  'Sign up as a producer or an influencer, then tap "Offer a service". Give it a clear title, a starting price in FCFA and a photo of your work.': 'Inscrivez-vous comme producteur ou influenceur, puis touchez « Proposer un service ». Donnez-lui un titre clair, un prix de départ en FCFA et une photo de votre travail.',
+  'Are the prices fixed?': 'Les prix sont-ils fixes ?',
+  'A service shows a starting price in FCFA. The final price depends on the work, and you agree on it together.': 'Un service affiche un prix de départ en FCFA. Le prix final dépend du travail, et vous le fixez ensemble.',
+  'Open Services, pick a category or a budget, and compare offers. Each service links to the profile and portfolio of the person behind it.': 'Ouvrez Services, choisissez une catégorie ou un budget et comparez les offres. Chaque service mène au profil et au portfolio de la personne qui le propose.',
+  'Where do I follow my missions?': 'Où suivre mes missions ?',
+  'In your Profile, under Missions. You find the people you hired and can leave a review when the work is done.': 'Dans votre Profil, sous Missions. Vous y retrouvez les personnes engagées et pouvez laisser un avis une fois le travail terminé.',
 };
 
 export default fr;
