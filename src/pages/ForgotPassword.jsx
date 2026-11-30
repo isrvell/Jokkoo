@@ -81,7 +81,7 @@ export default function ForgotPassword() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 text-[14px] font-bold text-cream bg-terra/80 rounded-xl btn-glass shadow-terra hover:shadow-terra-lg transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] disabled:opacity-60 active:scale-[0.98] flex items-center justify-center gap-2"
+              className="w-full py-3 text-[14px] font-bold text-on-accent bg-terra rounded-xl btn-glass shadow-terra hover:shadow-terra-lg transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] disabled:opacity-60 active:scale-[0.98] flex items-center justify-center gap-2"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {submitting ? t('Sending...') : t('Send reset link')}

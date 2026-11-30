@@ -182,7 +182,7 @@ export default function ProjectDetail() {
                   {creatorIsTalent && (
                     <button
                       onClick={() => setShowHire(true)}
-                      className="w-full py-2 bg-terra text-cream text-[13px] font-medium rounded-full hover:bg-brand-light transition-colors"
+                      className="w-full py-2 bg-terra text-on-accent text-[13px] font-medium rounded-full hover:bg-brand-light transition-colors"
                     >
                       {t('Hire {name}', { name: firstName })}
                     </button>

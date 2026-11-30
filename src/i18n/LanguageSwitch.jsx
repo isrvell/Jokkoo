@@ -17,7 +17,7 @@ export default function LanguageSwitch({ className = '' }) {
           title={opt.name}
           lang={opt.code}
           className={`px-2 py-1 text-[11px] font-bold rounded-lg transition-colors ${
-            lang === opt.code ? 'bg-terra text-cream' : 'text-text-secondary hover:text-cream'
+            lang === opt.code ? 'bg-terra text-on-accent' : 'text-text-secondary hover:text-cream'
           }`}
         >
           {opt.label}

@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 
 export default function CookieConsent() {
@@ -23,32 +22,19 @@ export default function CookieConsent() {
 
   if (!visible) return null;
 
+  // A thin bar above the tab bar, so it never covers the page content.
   return (
-    <div className="fixed bottom-5 left-5 right-5 md:left-auto md:right-6 md:max-w-[400px] z-[100] animate-[slideUp_0.3s_ease-out]">
-      <div className="bg-card rounded-2xl p-5 border border-border shadow-glow-lg">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[13px] font-semibold text-cream">{t('We use cookies')}</p>
-            <p className="text-[12px] text-muted mt-1 leading-relaxed">
-              {t('We use cookies to improve your experience. By continuing, you agree to our cookie policy.')}
-            </p>
-          </div>
-          <button onClick={dismiss} aria-label={t('Close')} className="p-1 text-muted hover:text-cream shrink-0">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="flex gap-2 mt-4">
-          <button
-            onClick={accept}
-            className="flex-1 py-2.5 text-[12px] font-bold text-cream bg-terra rounded-xl shadow-glow hover:shadow-glow-lg transition-all"
-          >
-            {t('Accept all')}
-          </button>
-          <button
-            onClick={dismiss}
-            className="flex-1 py-2.5 text-[12px] font-semibold text-cream bg-surface border border-border rounded-xl hover:bg-surface-alt transition-colors"
-          >
+    <div role="region" aria-label={t('We use cookies')} className="fixed inset-x-0 bottom-[var(--tab-h)] z-[60] bg-card border-t border-border shadow-elevated">
+      <div className="max-w-[1200px] mx-auto px-4 lg:px-8 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="flex-1 min-w-[220px] text-[13px] text-text-secondary">
+          {t('We use cookies to improve your experience. By continuing, you agree to our cookie policy.')}
+        </p>
+        <div className="flex gap-2">
+          <button onClick={dismiss} className="min-h-[40px] px-3.5 text-[13px] font-semibold text-cream rounded-lg border border-border">
             {t('Necessary only')}
+          </button>
+          <button onClick={accept} className="min-h-[40px] px-3.5 text-[13px] font-bold text-on-accent bg-terra rounded-lg">
+            {t('Accept all')}
           </button>
         </div>
       </div>

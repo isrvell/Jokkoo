@@ -47,7 +47,7 @@ export default function Projects() {
               onClick={() => setActiveCategory('All')}
               className={`shrink-0 px-3.5 py-[6px] rounded-full text-[12px] font-medium transition-colors ${
                 activeCategory === 'All'
-                  ? 'bg-terra text-cream'
+                  ? 'bg-terra text-on-accent'
                   : 'bg-surface text-muted hover:text-cream'
               }`}
             >
@@ -59,7 +59,7 @@ export default function Projects() {
                 onClick={() => setActiveCategory(cat)}
                 className={`shrink-0 px-3.5 py-[6px] rounded-full text-[12px] font-medium transition-colors ${
                   activeCategory === cat
-                    ? 'bg-terra text-cream'
+                    ? 'bg-terra text-on-accent'
                     : 'bg-surface text-muted hover:text-cream'
                 }`}
               >

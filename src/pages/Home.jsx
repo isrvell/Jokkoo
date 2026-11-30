@@ -1,138 +1,93 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowUpRight, Lightning, ChatCircleText, Handshake, CaretRight } from '@phosphor-icons/react';
-import ProjectCard from '../components/ProjectCard';
+import { Link, useNavigate } from 'react-router-dom';
+import { Search, ChevronRight, MessageSquare, BadgePercent, Wallet } from 'lucide-react';
+import ServiceCard from '../components/ServiceCard';
 import FreelancerCard from '../components/FreelancerCard';
-import { getProjects } from '../lib/projects';
+import JobCard from '../components/JobCard';
+import CategoryIcon from '../components/CategoryIcon';
+import { getServices } from '../lib/services';
 import { getProfiles } from '../lib/profiles';
+import { getJobs } from '../lib/hiring';
 import { categories } from '../lib/categories';
+import { isTalent } from '../lib/profileTypes';
+import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 
-const spring = { type: "spring", stiffness: 100, damping: 20 };
+// Quick searches under the search bar: categories people ask for most.
+const QUICK = ['Video Production', 'Photography', 'Influencer Marketing', 'Brand Identity'];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 40 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-80px' },
-  transition: { ...spring },
-};
+function SectionHeader({ title, to, linkLabel }) {
+  return (
+    <div className="flex items-end justify-between gap-3 mb-4">
+      <h2 className="text-[20px] lg:text-[24px] font-extrabold text-cream tracking-tight">{title}</h2>
+      {to && (
+        <Link to={to} className="shrink-0 inline-flex items-center gap-0.5 min-h-[44px] text-[14px] font-semibold text-terra">
+          {linkLabel} <ChevronRight className="w-4 h-4" aria-hidden="true" />
+        </Link>
+      )}
+    </div>
+  );
+}
 
 export default function Home() {
   const { t } = useI18n();
-  const [featuredProjects, setFeaturedProjects] = useState([]);
-  const [featuredFreelancers, setFeaturedFreelancers] = useState([]);
+  const navigate = useNavigate();
+  const { user, profile } = useAuth();
+  const [q, setQ] = useState('');
+  const [services, setServices] = useState([]);
+  const [talents, setTalents] = useState([]);
+  const [jobs, setJobs] = useState([]);
 
   useEffect(() => {
-    getProjects({ limit: 6 }).then(data => setFeaturedProjects(data || [])).catch(() => setFeaturedProjects([]));
-    getProfiles({ type: 'talent', limit: 5 })
-      .then(data => setFeaturedFreelancers(data || []))
-      .catch(() => setFeaturedFreelancers([]));
+    getServices({ limit: 8 }).then(setServices).catch(() => setServices([]));
+    getProfiles({ type: 'talent', limit: 4 }).then(d => setTalents(d || [])).catch(() => setTalents([]));
+    getJobs({ limit: 4 }).then(d => setJobs(d || [])).catch(() => setJobs([]));
   }, []);
+
+  function search(e) {
+    e.preventDefault();
+    const term = q.trim();
+    navigate(term ? `/services?q=${encodeURIComponent(term)}` : '/services');
+  }
+
+  const sellerCta = user
+    ? (isTalent(profile?.type) ? '/services/new' : '/dashboard/settings')
+    : '/signup';
 
   return (
     <div className="bg-brand">
-      {/* Noise overlay */}
-      <div className="noise" />
-
-      {/* Hero — Editorial Split on large, centered on mobile */}
-      <section className="relative min-h-[100dvh] flex items-center overflow-hidden">
-        {/* Ambient orb — fixed, no blur on scroll content */}
-        <div className="absolute top-1/4 left-1/3 w-[500px] h-[500px] bg-terra/[0.04] rounded-full blur-[150px] pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 w-[350px] h-[350px] bg-gold/[0.03] rounded-full blur-[120px] pointer-events-none" />
-
-        <div className="relative w-full max-w-[1200px] mx-auto px-5 lg:px-8 py-32 lg:py-0">
-          <div className="lg:flex lg:items-center lg:justify-between lg:gap-20">
-            {/* Left — Typography */}
-            <div className="lg:w-[55%]">
-
-              <motion.h1
-                {...fadeUp}
-                transition={{ ...spring, delay: 0.08 }}
-                className="font-display text-[clamp(36px,12vw,48px)] sm:text-[64px] lg:text-[76px] xl:text-[88px] font-extrabold text-cream leading-[0.92] tracking-[-0.035em]"
-              >
-                {t('Where talent')}
-                <br />
-                {t('meets')} <span className="text-terra">{t('opportunity')}</span>
-              </motion.h1>
-
-              <motion.p
-                {...fadeUp}
-                transition={{ ...spring, delay: 0.16 }}
-                className="mt-8 text-[17px] lg:text-[19px] text-text-secondary leading-[1.6] max-w-[460px]"
-              >
-                {t('Jokkoo connects clients with producers and influencers in Benin. Find the right person, see their price in FCFA, and agree on the details by message.')}
-              </motion.p>
-
-              <motion.div
-                {...fadeUp}
-                transition={{ ...spring, delay: 0.24 }}
-                className="mt-12 flex flex-col sm:flex-row gap-4"
-              >
-                <Link
-                  to="/people"
-                  className="group inline-flex items-center gap-3 pl-7 pr-2 py-2 text-[14px] font-bold text-cream bg-terra/80 rounded-full btn-glass shadow-terra transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:shadow-terra-lg hover:scale-[1.02] active:scale-[0.97]"
-                >
-                  {t('Browse talent')}
-                  <span className="w-9 h-9 bg-brand/10 rounded-full flex items-center justify-center transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[2px] group-hover:scale-105">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
-                </Link>
-                <Link
-                  to="/signup"
-                  className="px-7 py-3.5 text-[14px] font-semibold text-cream border border-border rounded-full transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:border-cream/20 hover:bg-surface-alt hover:scale-[1.02] active:scale-[0.97]"
-                >
-                  {t('Get started free')}
-                </Link>
-              </motion.div>
-            </div>
-
-          </div>
-
-          {/* Stats row */}
-          <motion.div
-            {...fadeUp}
-            transition={{ ...spring, delay: 0.35 }}
-            className="flex items-center gap-8 mt-16 text-[13px] text-text-secondary"
-          >
-            <span><strong className="text-cream">FR · EN</strong></span>
-            <span className="w-px h-4 bg-border" />
-            <span><strong className="text-cream">0 FCFA</strong> {t('commission')}</span>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Marquee — infinite scroll of project thumbnails */}
-      <section className="border-y border-border py-6 overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="flex gap-4 animate-[marquee_40s_linear_infinite]"
-          style={{ width: 'max-content' }}
-        >
-          {[...featuredProjects, ...featuredProjects].map((project, i) => (
-            <div key={`${project.id}-${i}`} className="shrink-0 w-[280px] h-[180px] rounded-2xl overflow-hidden border border-border">
-              <img loading="lazy" decoding="async"
-                src={project.image}
-                alt={project.title}
-                className="w-full h-full object-cover opacity-70 hover:opacity-100 transition-opacity duration-500"
+      {/* Hero: one question and the search bar, sized to its content. */}
+      <section className="bg-[#0b3d2a] text-white">
+        <div className="max-w-[1200px] mx-auto px-4 lg:px-8 pt-8 pb-7 lg:pt-16 lg:pb-14">
+          <h1 className="text-[30px] sm:text-[40px] lg:text-[52px] font-extrabold leading-[1.05] tracking-[-0.03em] max-w-[680px] text-balance">
+            {t('Find the right service for your project, in Benin.')}
+          </h1>
+          <p className="mt-3 text-[15px] lg:text-[17px] text-white/80 max-w-[520px]">
+            {t('Producers and influencers publish their services with a clear price in FCFA. You contact them directly.')}
+          </p>
+          <form onSubmit={search} role="search" className="mt-5 flex max-w-[620px] bg-white rounded-xl p-1.5 gap-1.5">
+            <label htmlFor="home-q" className="sr-only">{t('Search services')}</label>
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6e7572]" aria-hidden="true" />
+              <input
+                id="home-q"
+                type="search"
+                value={q}
+                onChange={e => setQ(e.target.value)}
+                placeholder={t('Music video, logo, photo...')}
+                className="w-full h-11 pl-10 pr-2 bg-transparent text-[16px] text-[#141615] placeholder:text-[#6e7572] focus:outline-none"
               />
             </div>
-          ))}
-        </motion.div>
-      </section>
-
-      {/* Categories strip */}
-      <section className="border-y border-border py-5">
-        <div className="max-w-[1200px] mx-auto px-5 lg:px-8">
-          <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-            {categories.map(cat => (
+            <button type="submit" className="shrink-0 h-11 px-4 sm:px-6 rounded-lg bg-terra hover:bg-terra-dark text-white text-[15px] font-bold">
+              {t('Search')}
+            </button>
+          </form>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {QUICK.map(cat => (
               <Link
                 key={cat}
-                to={`/projects?category=${encodeURIComponent(cat)}`}
-                className="shrink-0 px-4 py-2 text-[11px] font-semibold text-text-secondary uppercase tracking-[0.08em] hover:text-cream bg-surface-alt hover:bg-surface-elevated rounded-full border border-transparent hover:border-border transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
+                to={`/services?category=${encodeURIComponent(cat)}`}
+                className="inline-flex items-center min-h-[36px] px-3.5 rounded-full border border-white/30 text-[13px] font-medium text-white hover:bg-white hover:text-[#0b3d2a]"
               >
                 {t(cat)}
               </Link>
@@ -141,146 +96,94 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured Projects */}
-      <section className="max-w-[1200px] mx-auto px-5 lg:px-8 py-32">
-        <motion.div {...fadeUp} className="flex items-end justify-between mb-14">
-          <div>
-            <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-4">{t('Portfolio')}</span>
-            <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">{t('Standout projects')}</h2>
-          </div>
-          <Link to="/projects" className="group flex items-center gap-2 text-[13px] font-semibold text-text-secondary hover:text-cream transition-colors duration-500">
-            {t('View all')}
-            <CaretRight className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" />
-          </Link>
-        </motion.div>
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-          {featuredProjects.map((project, i) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ ...spring, delay: i * 0.07 }}
-              className={
-                i === 0 ? 'md:col-span-7 md:row-span-2' :
-                i === 1 ? 'md:col-span-5' :
-                i === 2 ? 'md:col-span-5' :
-                i === 3 ? 'md:col-span-4' :
-                i === 4 ? 'md:col-span-4' :
-                'md:col-span-4'
-              }
-            >
-              <ProjectCard project={project} />
-            </motion.div>
-          ))}
-        </div>
+      {/* What makes Jokkoo different, in one line each. */}
+      <section className="border-b border-border">
+        <ul className="max-w-[1200px] mx-auto px-4 lg:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13px] text-text-secondary">
+          <li className="flex items-center gap-2"><Wallet className="w-5 h-5 text-terra shrink-0" aria-hidden="true" />{t('Prices shown in FCFA')}</li>
+          <li className="flex items-center gap-2"><BadgePercent className="w-5 h-5 text-terra shrink-0" aria-hidden="true" />{t('0 FCFA commission, free to use')}</li>
+          <li className="flex items-center gap-2"><MessageSquare className="w-5 h-5 text-terra shrink-0" aria-hidden="true" />{t('Agree on the details by message')}</li>
+        </ul>
       </section>
 
-      {/* Top Independents */}
-      <section className="max-w-[1200px] mx-auto px-5 lg:px-8 py-32">
-        <motion.div {...fadeUp} className="flex items-end justify-between mb-14">
-          <div>
-            <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-4">{t('Community')}</span>
-            <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">{t('Producers and influencers')}</h2>
+      <div className="max-w-[1200px] mx-auto px-4 lg:px-8 py-8 lg:py-12 flex flex-col gap-10 lg:gap-14">
+        {/* Categories */}
+        <section>
+          <SectionHeader title={t('Browse by category')} />
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+            {categories.map(cat => (
+              <Link
+                key={cat}
+                to={`/services?category=${encodeURIComponent(cat)}`}
+                className="flex flex-col items-center justify-center gap-2 min-h-[92px] px-2 py-3 rounded-xl border border-border bg-card text-center hover:border-terra hover:text-terra"
+              >
+                <CategoryIcon category={cat} className="w-6 h-6 text-terra" />
+                <span className="text-[12px] leading-tight font-semibold text-cream">{t(cat)}</span>
+              </Link>
+            ))}
           </div>
-          <Link to="/people" className="group flex items-center gap-2 text-[13px] font-semibold text-text-secondary hover:text-cream transition-colors duration-500">
-            {t('View all')}
-            <CaretRight className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-1" />
-          </Link>
-        </motion.div>
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-          {featuredFreelancers.map((freelancer, i) => (
-            <motion.div
-              key={freelancer.id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ ...spring, delay: i * 0.07 }}
-              className={
-                i === 0 ? 'md:col-span-5' :
-                i === 1 ? 'md:col-span-4' :
-                i === 2 ? 'md:col-span-3' :
-                'md:col-span-5'
-              }
-            >
-              <FreelancerCard freelancer={freelancer} />
-            </motion.div>
-          ))}
-        </div>
-      </section>
+        </section>
 
-      {/* Value Props — Double-Bezel Architecture */}
-      <section className="max-w-[1200px] mx-auto px-5 lg:px-8 py-32">
-        <motion.div {...fadeUp}>
-          {/* Outer Shell */}
-          <div className="p-2 bg-surface-alt/50 border border-border rounded-[2.5rem]">
-            {/* Inner Core */}
-            <div className="bg-surface-elevated rounded-[calc(2.5rem-8px)] p-12 sm:p-16 lg:p-20 shadow-[inset_0_1px_0_rgba(245,240,232,0.03)]">
-              <div className="text-center mb-16">
-                <span className="inline-block px-3 py-1 text-[10px] font-semibold text-terra uppercase tracking-[0.2em] bg-terra/[0.08] border border-terra/10 rounded-full mb-5">{t('Why Jokkoo')}</span>
-                <h2 className="font-display text-[32px] sm:text-[40px] font-extrabold text-cream tracking-[-0.02em]">{t('Built for connections')}</h2>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-14 lg:gap-16">
-                {[
-                  { icon: Lightning, title: t('Producers and influencers'), desc: t('Browse portfolios, ratings and prices in FCFA. Filter by producers, influencers or clients.') },
-                  { icon: ChatCircleText, title: t('Talk directly'), desc: t('Message each other in the app to agree on the price, the timeline and how to pay.') },
-                  { icon: Handshake, title: t('Free, no commission'), desc: t('Jokkoo takes nothing. You keep track of the work with missions and reviews.') },
-                ].map((prop, i) => (
-                  <motion.div
-                    key={prop.title}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ ...spring, delay: i * 0.12 }}
-                    className="text-center"
-                  >
-                    <div className="w-14 h-14 rounded-2xl bg-terra/[0.08] border border-terra/10 flex items-center justify-center mx-auto mb-6">
-                      <prop.icon className="w-6 h-6 text-terra" weight="light" />
-                    </div>
-                    <h3 className="text-[17px] font-bold text-cream">{prop.title}</h3>
-                    <p className="mt-3 text-[14px] text-text-secondary leading-[1.7]">{prop.desc}</p>
-                  </motion.div>
-                ))}
-              </div>
+        {/* Services: shown only once there are some. */}
+        {services.length > 0 && (
+          <section>
+            <SectionHeader title={t('Latest services')} to="/services" linkLabel={t('See all')} />
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-6">
+              {services.map(s => <ServiceCard key={s.id} service={s} />)}
             </div>
-          </div>
-        </motion.div>
-      </section>
+          </section>
+        )}
 
-      {/* CTA — Solid terra, no gradient */}
-      <section className="max-w-[1200px] mx-auto px-5 lg:px-8 pb-32">
-        <motion.div {...fadeUp}>
-          <div className="relative overflow-hidden bg-terra rounded-[2.5rem] px-8 sm:px-16 py-20 sm:py-24">
-            {/* Decorative geometry — subtle circles */}
-            <div className="absolute top-0 right-0 w-72 h-72 bg-card/[0.04] rounded-full -translate-y-1/2 translate-x-1/3" />
-            <div className="absolute bottom-0 left-0 w-56 h-56 bg-black/[0.06] rounded-full translate-y-1/2 -translate-x-1/4" />
+        {/* How it works: a real sequence, so the steps are numbered. */}
+        <section>
+          <SectionHeader title={t('How Jokkoo works')} />
+          <ol className="grid sm:grid-cols-3 gap-3">
+            {[
+              { title: t('Find a service'), text: t('Search by category or budget and compare prices in FCFA.') },
+              { title: t('Talk by message'), text: t('Ask your questions and agree on the price, the deadline and how to pay.') },
+              { title: t('Work together'), text: t('Follow the mission on Jokkoo and leave a review at the end.') },
+            ].map((step, i) => (
+              <li key={step.title} className="flex gap-3 p-4 rounded-xl bg-surface">
+                <span className="shrink-0 w-8 h-8 rounded-full bg-terra text-on-accent text-[14px] font-bold flex items-center justify-center">{i + 1}</span>
+                <div>
+                  <h3 className="text-[15px] font-bold text-cream">{step.title}</h3>
+                  <p className="mt-0.5 text-[14px] text-text-secondary">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-            <div className="relative text-center">
-              <h2 className="font-display text-[36px] sm:text-[48px] font-extrabold text-cream leading-[0.95] tracking-[-0.03em]">{t('Ready to connect?')}</h2>
-              <p className="mt-6 text-[16px] text-cream/60 max-w-[400px] mx-auto leading-relaxed">
-                {t('Join the clients, producers and influencers who work together on Jokkoo.')}
-              </p>
-              <div className="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
-                <Link
-                  to="/signup"
-                  className="group inline-flex items-center gap-3 pl-7 pr-2 py-2.5 bg-brand text-cream text-[14px] font-bold rounded-full transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-[1.02] active:scale-[0.97]"
-                >
-                  {t('Join as a producer or influencer')}
-                  <span className="w-9 h-9 bg-cream/10 rounded-full flex items-center justify-center transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:-translate-y-[2px] group-hover:scale-105">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
-                </Link>
-                <Link
-                  to="/people"
-                  className="px-7 py-3.5 bg-brand/20 text-cream text-[14px] font-semibold rounded-full border border-brand/10 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-brand/30 active:scale-[0.97]"
-                >
-                  {t('Hire talent')}
-                </Link>
-              </div>
+        {talents.length > 0 && (
+          <section>
+            <SectionHeader title={t('Producers and influencers')} to="/people" linkLabel={t('See all')} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {talents.map(f => <FreelancerCard key={f.id} freelancer={f} />)}
             </div>
+          </section>
+        )}
+
+        {jobs.length > 0 && (
+          <section>
+            <SectionHeader title={t('Open jobs')} to="/jobs" linkLabel={t('See all')} />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {jobs.map(j => <JobCard key={j.id} job={j} />)}
+            </div>
+          </section>
+        )}
+
+        {/* For talents */}
+        <section className="rounded-2xl bg-surface-alt p-6 lg:p-10 flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-10">
+          <div className="flex-1">
+            <h2 className="text-[22px] lg:text-[28px] font-extrabold text-cream tracking-tight">{t('Are you a producer or an influencer?')}</h2>
+            <p className="mt-1.5 text-[15px] text-text-secondary max-w-[520px]">
+              {t('Publish your services with your price. Clients find you and write to you directly, with no commission.')}
+            </p>
           </div>
-        </motion.div>
-      </section>
+          <Link to={sellerCta} className="self-start lg:self-auto inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl bg-terra hover:bg-terra-dark text-on-accent text-[15px] font-bold">
+            {t('Offer a service')}
+          </Link>
+        </section>
+      </div>
     </div>
   );
 }

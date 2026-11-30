@@ -114,3 +114,8 @@ export function formatPrice({ priceMin, priceMax, priceUnit } = {}) {
 }
 
 export { translatePlural };
+
+/** "/ projet", "/ post"... for a price unit. */
+export function unitLabel(priceUnit) {
+  return translate(UNIT_LABEL[priceUnit] || UNIT_LABEL.project);
+}

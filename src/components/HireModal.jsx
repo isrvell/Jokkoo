@@ -66,7 +66,7 @@ export default function HireModal({ freelancer, onClose }) {
                 {t('{name} can accept or decline it. We also put it in your messages so you can agree on the details.', { name: firstName })}
               </p>
               <div className="mt-5 flex justify-center gap-2">
-                <Link to="/contracts" className="px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full">
+                <Link to="/contracts" className="px-5 py-2 bg-terra text-on-accent text-[13px] font-medium rounded-full">
                   {t('View missions')}
                 </Link>
                 <button onClick={onClose} className="px-5 py-2 bg-surface text-cream text-[13px] font-medium rounded-full">
@@ -77,7 +77,7 @@ export default function HireModal({ freelancer, onClose }) {
           ) : !user ? (
             <div className="text-center py-6">
               <p className="text-[13px] text-muted">{t('Log in to send {name} an offer.', { name: firstName })}</p>
-              <Link to="/login" className="mt-4 inline-block px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full">
+              <Link to="/login" className="mt-4 inline-block px-5 py-2 bg-terra text-on-accent text-[13px] font-medium rounded-full">
                 {t('Log in')}
               </Link>
             </div>
@@ -151,7 +151,7 @@ export default function HireModal({ freelancer, onClose }) {
                 <button
                   type="submit"
                   disabled={sending}
-                  className="w-full py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full py-2.5 bg-terra text-on-accent text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" /> {sending ? t('Sending...') : t('Send offer')}
                 </button>

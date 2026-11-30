@@ -119,7 +119,7 @@ export default function ProfileSettings() {
       return (
         <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
           <p className="text-[13px] text-text-secondary">{t("We couldn't load your profile.")}</p>
-          <button type="button" onClick={refreshProfile} className="px-4 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full">
+          <button type="button" onClick={refreshProfile} className="px-4 py-2 bg-terra text-on-accent text-[13px] font-semibold rounded-full">
             {t('Try again')}
           </button>
         </div>
@@ -350,7 +350,7 @@ export default function ProfileSettings() {
                 className="flex-1 min-w-0 px-3.5 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                 placeholder={t('Add a skill...')}
               />
-              <button type="button" onClick={addSkill} aria-label={t('Add')} className="shrink-0 px-3 py-2 bg-terra text-cream rounded-xl">
+              <button type="button" onClick={addSkill} aria-label={t('Add')} className="shrink-0 px-3 py-2 bg-terra text-on-accent rounded-xl">
                 <Plus className="w-4 h-4" />
               </button>
             </div>
@@ -407,7 +407,7 @@ export default function ProfileSettings() {
 
           {/* Save: stays in reach at the bottom of the screen on phones. */}
           <div className="sticky bottom-0 z-10 -mx-5 px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] bg-brand border-t border-border flex flex-wrap items-center gap-x-3 gap-y-1 md:static md:mx-0 md:px-0 md:py-0 md:pb-0 md:border-0 md:bg-transparent">
-            <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full shadow-terra hover:shadow-terra-lg transition-all duration-500 active:scale-[0.98] disabled:opacity-60">
+            <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-terra text-on-accent text-[13px] font-semibold rounded-full shadow-terra hover:shadow-terra-lg transition-all duration-500 active:scale-[0.98] disabled:opacity-60">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               {saving ? t('Saving...') : t('Save Changes')}
             </button>

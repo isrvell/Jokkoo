@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Logo from '../components/Logo';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -49,9 +50,7 @@ export default function Signup() {
       <div className="w-full max-w-[400px]">
         <div className="bg-card rounded-3xl p-8 border border-border shadow-elevated">
           <div className="text-center mb-7">
-            <div className="w-12 h-12 bg-terra rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-terra">
-              <span className="text-cream text-lg font-black">J</span>
-            </div>
+            <div className="flex justify-center mb-5"><Logo /></div>
             <h1 className="text-[22px] font-black text-cream">
               {step === 1 ? t('Create your account') : t('About you')}
             </h1>
@@ -99,7 +98,7 @@ export default function Signup() {
                   </button>
                 </div>
               </div>
-              <button type="submit" className="w-full py-3 text-[14px] font-bold text-cream bg-terra/80 rounded-xl btn-glass shadow-terra hover:shadow-terra-lg transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]">
+              <button type="submit" className="w-full py-3 text-[14px] font-bold text-on-accent bg-terra rounded-xl btn-glass shadow-terra hover:shadow-terra-lg transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]">
                 {t('Continue')}
               </button>
             </form>
@@ -134,7 +133,7 @@ export default function Signup() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 py-3 text-[14px] font-bold text-cream bg-terra/80 rounded-xl btn-glass shadow-terra hover:shadow-terra-lg transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] disabled:opacity-60 active:scale-[0.98] flex items-center justify-center gap-2"
+                  className="flex-1 py-3 text-[14px] font-bold text-on-accent bg-terra rounded-xl btn-glass shadow-terra hover:shadow-terra-lg transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] disabled:opacity-60 active:scale-[0.98] flex items-center justify-center gap-2"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                   {submitting ? t('Creating...') : t('Create account')}

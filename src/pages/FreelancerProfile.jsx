@@ -8,6 +8,9 @@ import MessageButton from '../components/MessageButton';
 import ShareButtons from '../components/ShareButtons';
 import VerifiedBadge from '../components/VerifiedBadge';
 import ReportButton from '../components/ReportButton';
+import ServiceCard from '../components/ServiceCard';
+import EmptyState from '../components/EmptyState';
+import { getTalentServices } from '../lib/services';
 import { useAuth } from '../context/AuthContext';
 import { getProfile, getProfileProjects, getReviews, normalizeProfile } from '../lib/profiles';
 import { avatarFor, formatPrice, timeAgo } from '../lib/format';
@@ -19,7 +22,7 @@ function Stars({ value }) {
   return (
     <span className="flex items-center gap-0.5" aria-label={t('{n} out of 5', { n: value })}>
       {[1, 2, 3, 4, 5].map(n => (
-        <Star key={n} className={`w-3 h-3 ${n <= value ? 'text-yellow fill-yellow' : 'text-muted'}`} />
+        <Star key={n} className={`w-3 h-3 ${n <= value ? 'text-gold fill-gold' : 'text-muted'}`} />
       ))}
     </span>
   );
@@ -32,6 +35,7 @@ export default function FreelancerProfile() {
   const [freelancer, setFreelancer] = useState(null);
   const [freelancerProjects, setFreelancerProjects] = useState([]);
   const [reviews, setReviews] = useState([]);
+  const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showHire, setShowHire] = useState(false);
 
@@ -43,11 +47,13 @@ export default function FreelancerProfile() {
         const data = await getProfile(id);
         if (cancelled) return;
         setFreelancer(normalizeProfile(data));
-        const [projects, revs] = await Promise.all([
+        const [projects, revs, svcs] = await Promise.all([
           getProfileProjects(id).catch(() => []),
           getReviews(id).catch(() => []),
+          getTalentServices(id).catch(() => []),
         ]);
         if (cancelled) return;
+        setServices(svcs);
         setFreelancerProjects(projects);
         setReviews(revs);
       } catch {
@@ -72,7 +78,7 @@ export default function FreelancerProfile() {
     return (
       <div className="max-w-[1440px] mx-auto px-5 lg:px-8 py-20 text-center">
         <p className="text-[14px] text-muted">{t('Profile not found.')}</p>
-        <Link to="/people" className="text-accent text-[13px] mt-4 inline-block">{t('Back to People')}</Link>
+        <Link to="/people" className="text-terra text-[13px] mt-4 inline-block">{t('Back to People')}</Link>
       </div>
     );
   }
@@ -129,7 +135,7 @@ export default function FreelancerProfile() {
 
               <div className="flex flex-wrap items-center gap-4 mt-4">
                 <span className="flex items-center gap-1 text-[13px] text-muted">
-                  <Star className="w-3.5 h-3.5 text-yellow fill-yellow" />
+                  <Star className="w-3.5 h-3.5 text-gold fill-gold" />
                   <span className="font-medium text-cream">{freelancer.rating ? freelancer.rating.toFixed(1) : t('New')}</span>
                   {reviews.length > 0 && <span>({reviews.length})</span>}
                 </span>
@@ -169,7 +175,7 @@ export default function FreelancerProfile() {
                 {talent && (
                   <button
                     onClick={() => setShowHire(true)}
-                    className="px-5 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors"
+                    className="px-5 py-2 bg-terra text-on-accent text-[13px] font-semibold rounded-full hover:bg-terra-dark transition-colors"
                   >
                     {t('Hire {name}', { name: firstName })}
                   </button>
@@ -180,6 +186,30 @@ export default function FreelancerProfile() {
             )}
           </div>
         </div>
+
+        {/* Services */}
+        {talent && (services.length > 0 || isMe) && (
+          <div className="mt-8">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-[16px] font-semibold text-cream">{t('Services')}</h2>
+              {isMe && services.length > 0 && (
+                <Link to="/services/new" className="text-[13px] font-semibold text-terra">{t('Offer a service')}</Link>
+              )}
+            </div>
+            {services.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-6">
+                {services.map(sv => <ServiceCard key={sv.id} service={sv} showTalent={false} />)}
+              </div>
+            ) : (
+              <EmptyState
+                compact
+                title={t('You have no services yet')}
+                text={t('Clients browse services first. Publish one with a clear price.')}
+                action={<Link to="/services/new" className="inline-flex items-center min-h-[44px] px-5 rounded-xl bg-terra text-on-accent text-[14px] font-bold">{t('Offer a service')}</Link>}
+              />
+            )}
+          </div>
+        )}
 
         {/* Projects */}
         <div className="mt-8">
@@ -211,7 +241,7 @@ export default function FreelancerProfile() {
                       className="w-8 h-8 rounded-full object-cover"
                     />
                     <div className="flex-1 min-w-0">
-                      <Link to={`/people/${r.reviewer?.id}`} className="text-[13px] font-semibold text-cream hover:text-accent">
+                      <Link to={`/people/${r.reviewer?.id}`} className="text-[13px] font-semibold text-cream hover:text-terra">
                         {r.reviewer?.name || t('Someone')}
                       </Link>
                       <div className="flex items-center gap-2">

@@ -98,7 +98,7 @@ export default function HelpCenter() {
           <Mail className="w-6 h-6 text-accent mx-auto mb-2" />
           <h3 className="text-[14px] font-semibold text-cream">{t('Still need help?')}</h3>
           <p className="text-[12px] text-muted mt-1">{t('We respond within 24 hours.')}</p>
-          <a href="mailto:hello@jokkoo.com" className="inline-block mt-3 px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full hover:bg-brand-light transition-colors">
+          <a href="mailto:hello@jokkoo.com" className="inline-block mt-3 px-5 py-2 bg-terra text-on-accent text-[13px] font-medium rounded-full hover:bg-brand-light transition-colors">
             {t('Contact support')}
           </a>
         </div>

@@ -117,7 +117,7 @@ export default function Notifications() {
               key={tab}
               onClick={() => setFilter(tab)}
               className={`px-4 py-2 rounded-full text-[12px] font-medium transition-all ${
-                filter === tab ? 'bg-terra text-cream' : 'text-text-secondary hover:text-cream'
+                filter === tab ? 'bg-terra text-on-accent' : 'text-text-secondary hover:text-cream'
               }`}
             >
               {tab === 'all' ? t('All') : t('Unread ({n})', { n: unreadCount })}

@@ -8,6 +8,7 @@ import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import CookieConsent from './components/CookieConsent';
+import BottomTabBar from './components/BottomTabBar';
 import { trackPageView } from './lib/analytics';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -37,6 +38,9 @@ const About = lazy(() => import('./pages/About'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Admin = lazy(() => import('./pages/Admin'));
+const Services = lazy(() => import('./pages/Services'));
+const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
+const ServiceForm = lazy(() => import('./pages/ServiceForm'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function LoadingSpinner() {
@@ -68,12 +72,16 @@ function App() {
       <AuthProvider>
         <ScrollToTop />
         <PageTracker />
-        <div className="min-h-screen flex flex-col">
+        <div className="min-h-screen flex flex-col pb-[var(--tab-h)]">
           <Navbar />
           <main className="flex-1">
             <Suspense fallback={<LoadingSpinner />}>
               <Routes>
                 <Route path="/" element={<Home />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/services/new" element={<ProtectedRoute><ServiceForm /></ProtectedRoute>} />
+                <Route path="/services/:id" element={<ServiceDetail />} />
+                <Route path="/services/:id/edit" element={<ProtectedRoute><ServiceForm /></ProtectedRoute>} />
                 <Route path="/projects" element={<Projects />} />
                 <Route path="/projects/:id" element={<ProjectDetail />} />
                 <Route path="/people" element={<People />} />
@@ -113,6 +121,7 @@ function App() {
           </main>
           <Footer />
           <CookieConsent />
+          <BottomTabBar />
         </div>
       </AuthProvider>
       </ThemeProvider>

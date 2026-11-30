@@ -135,7 +135,7 @@ function DailyChart({ daily }) {
             type="button"
             onClick={() => { setMetric(m.key); setPicked(null); }}
             className={`px-3 py-1.5 text-[12px] font-medium rounded-full transition-colors ${
-              metric === m.key ? 'bg-terra text-cream' : 'bg-surface text-muted hover:text-cream'
+              metric === m.key ? 'bg-terra text-on-accent' : 'bg-surface text-muted hover:text-cream'
             }`}
           >
             {t(m.label)}
@@ -245,7 +245,7 @@ export default function AdminStats({ onOpenTab }) {
           type="button"
           onClick={() => setDays(p)}
           className={`px-3 py-1.5 text-[12px] font-medium rounded-full transition-colors ${
-            days === p ? 'bg-terra text-cream' : 'bg-card text-muted hover:text-cream'
+            days === p ? 'bg-terra text-on-accent' : 'bg-card text-muted hover:text-cream'
           }`}
         >
           {t('{n} days', { n: p })}

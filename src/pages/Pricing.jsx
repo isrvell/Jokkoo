@@ -84,7 +84,7 @@ export default function Pricing() {
             ))}
           </ul>
 
-          <Link to="/signup" className="mt-6 block text-center py-3 rounded-xl text-[13px] font-bold bg-terra text-cream shadow-glow hover:shadow-glow-lg transition-all">
+          <Link to="/signup" className="mt-6 block text-center py-3 rounded-xl text-[13px] font-bold bg-terra text-on-accent shadow-glow hover:shadow-glow-lg transition-all">
             {t('Get started')}
           </Link>
         </div>
