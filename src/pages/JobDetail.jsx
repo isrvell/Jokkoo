@@ -69,7 +69,7 @@ function ProposalForm({ jobId, onSent }) {
         </div>
       </div>
       {error && <p className="text-[12px] text-red-400">{error}</p>}
-      <button type="submit" disabled={sending} className="px-5 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full disabled:opacity-50">
+      <button type="submit" disabled={sending} className="px-5 py-2 bg-terra text-on-accent text-[13px] font-semibold rounded-full disabled:opacity-50">
         {sending ? t('Sending...') : t('Send proposal')}
       </button>
     </form>
@@ -217,7 +217,7 @@ export default function JobDetail() {
                               <button
                                 disabled={busyId === p.id}
                                 onClick={() => act(p.id, () => acceptProposal(p.id), () => navigate('/contracts'))}
-                                className="px-4 py-1.5 bg-terra text-cream text-[12px] font-semibold rounded-full disabled:opacity-50"
+                                className="px-4 py-1.5 bg-terra text-on-accent text-[12px] font-semibold rounded-full disabled:opacity-50"
                               >
                                 {t('Hire {name}', { name: p.freelancer?.name?.split(' ')[0] || '' })}
                               </button>
@@ -265,7 +265,7 @@ export default function JobDetail() {
             {!user && job.status === 'open' && (
               <div className="bg-card rounded-2xl p-6 text-center">
                 <p className="text-[13px] text-muted">{t('Log in to send a proposal.')}</p>
-                <Link to="/login" state={{ from: `/jobs/${job.id}` }} className="mt-3 inline-block px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full">{t('Log in')}</Link>
+                <Link to="/login" state={{ from: `/jobs/${job.id}` }} className="mt-3 inline-block px-5 py-2 bg-terra text-on-accent text-[13px] font-medium rounded-full">{t('Log in')}</Link>
               </div>
             )}
           </div>

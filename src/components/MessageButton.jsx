@@ -10,7 +10,7 @@ import { useI18n } from '../i18n/I18nContext';
  * Opens (or creates) the conversation with `userId` and goes to it.
  * Signed-out visitors are sent to log in first.
  */
-export default function MessageButton({ userId, name, className = '' }) {
+export default function MessageButton({ userId, name, className = '', primary = false }) {
   const { user } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -41,7 +41,11 @@ export default function MessageButton({ userId, name, className = '' }) {
         type="button"
         onClick={handleClick}
         disabled={busy}
-        className={`inline-flex items-center justify-center gap-2 px-5 py-2 bg-surface-alt border border-border text-cream text-[13px] font-semibold rounded-full hover:border-terra/30 transition-colors disabled:opacity-50 ${className}`}
+        className={`inline-flex items-center justify-center gap-2 px-5 transition-colors disabled:opacity-50 ${
+          primary
+            ? 'min-h-[46px] bg-terra hover:bg-terra-dark text-on-accent text-[14px] font-bold rounded-full'
+            : 'min-h-[40px] py-2 bg-surface-alt border border-border text-cream text-[13px] font-semibold rounded-xl hover:border-terra/40'
+        } ${className}`}
       >
         <MessageSquare className="w-3.5 h-3.5" />
         {busy ? t('Opening...') : name ? t('Message {name}', { name: name.split(' ')[0] }) : t('Message')}

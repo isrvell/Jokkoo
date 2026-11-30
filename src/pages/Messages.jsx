@@ -226,7 +226,7 @@ export default function Messages() {
                         </div>
                       )}
                       {conv.unread > 0 && (
-                        <div className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-terra rounded-full flex items-center justify-center">
+                        <div className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-accent rounded-full flex items-center justify-center">
                           <span className="text-[9px] text-white font-bold">{conv.unread}</span>
                         </div>
                       )}
@@ -285,7 +285,7 @@ export default function Messages() {
                           <div key={msg.id} className={`flex ${msg.from === 'me' ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-[85%] md:max-w-[70%] px-3.5 md:px-4 py-2 md:py-2.5 rounded-2xl ${
                               msg.from === 'me'
-                                ? 'bg-terra text-cream rounded-br-md'
+                                ? 'bg-terra text-on-accent rounded-br-md'
                                 : 'bg-surface-alt text-cream rounded-bl-md'
                             }`}>
                               <p className="text-[14px] md:text-[13px] whitespace-pre-line break-words [overflow-wrap:anywhere]">{msg.text}</p>
@@ -320,7 +320,7 @@ export default function Messages() {
                         aria-label={t('Send')}
                         className="w-11 h-11 shrink-0 bg-terra rounded-full flex items-center justify-center hover:shadow-terra transition-all disabled:opacity-40"
                       >
-                        <Send className="w-4 h-4 text-cream" />
+                        <Send className="w-4 h-4 text-on-accent" />
                       </button>
                     </div>
                   </form>

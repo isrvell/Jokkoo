@@ -51,7 +51,7 @@ export default function People() {
 
   const chip = active =>
     `shrink-0 px-3.5 py-[6px] rounded-full text-[12px] font-medium transition-colors ${
-      active ? 'bg-terra text-cream' : 'bg-surface text-muted hover:text-cream'
+      active ? 'bg-terra text-on-accent' : 'bg-surface text-muted hover:text-cream'
     }`;
 
   return (

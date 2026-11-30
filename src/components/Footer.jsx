@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 import LanguageSwitch from '../i18n/LanguageSwitch';
+import Logo from './Logo';
 
 export default function Footer() {
   const { t } = useI18n();
@@ -13,12 +14,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-8 md:gap-10">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
-            <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-8 h-8 bg-terra rounded-xl flex items-center justify-center">
-                <span className="text-white text-[13px] font-extrabold">J</span>
-              </div>
-              <span className="text-[16px] font-bold text-cream tracking-tight">Jokkoo</span>
-            </Link>
+            <Link to="/" aria-label="Jokkoo" className="inline-flex"><Logo /></Link>
             <p className="mt-5 text-[13px] text-text-secondary leading-relaxed max-w-[200px]">
               {t('Where clients meet producers and influencers in Benin.')}
             </p>
@@ -31,6 +27,7 @@ export default function Footer() {
           <div>
             <h4 className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-secondary mb-3 md:mb-5">{t('Platform')}</h4>
             <ul className="space-y-1 md:space-y-3">
+              <li><Link to="/services" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Services')}</Link></li>
               <li><Link to="/projects" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Projects')}</Link></li>
               <li><Link to="/people" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('Find Talent')}</Link></li>
               <li><Link to="/how-it-works" className="inline-block py-1 md:py-0 text-[13px] text-text-secondary hover:text-cream transition-colors duration-300">{t('How It Works')}</Link></li>

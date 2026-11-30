@@ -34,6 +34,17 @@
       "destination": "/api/share?type=project&id=:id"
     },
     {
+      "source": "/services/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|facebookcatalog|meta-externalagent|Twitterbot|LinkedInBot|TelegramBot|Slackbot|Discordbot|SkypeUriPreview|Pinterest|Embedly|redditbot|Snapchat|Viber).*"
+        }
+      ],
+      "destination": "/api/share?type=service&id=:id"
+    },
+    {
       "source": "/",
       "has": [
         {

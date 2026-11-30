@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Briefcase, Users, Star, Tag, Settings, FileText, MessageSquare, Bell, Plus, Handshake } from 'lucide-react';
+import { Briefcase, Users, Star, Tag, Settings, FileText, MessageSquare, Bell, Plus, Handshake, Store } from 'lucide-react';
+import { ServiceWall } from '../components/ServiceCard';
+import EmptyState from '../components/EmptyState';
+import { getTalentServices } from '../lib/services';
 import { getUserProjects } from '../lib/projects';
 import { getSuggestedProfiles } from '../lib/profiles';
 import { getMyJobs } from '../lib/hiring';
@@ -16,6 +19,7 @@ export default function Dashboard() {
   const [userProjects, setUserProjects] = useState(null);
   const [loading, setLoading] = useState(true);
   const [suggestedFreelancers, setSuggested] = useState([]);
+  const [myServices, setMyServices] = useState([]);
 
   useEffect(() => {
     if (!user) return;
@@ -27,6 +31,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!user) return;
+    getTalentServices(user.id).then(setMyServices).catch(() => setMyServices([]));
     getSuggestedProfiles({ excludeId: user.id }).then(setSuggested).catch(() => setSuggested([]));
     getMyJobs(user.id).then(jobs => setOpenJobs(jobs.filter(j => j.status === 'open').length)).catch(() => {});
   }, [user]);
@@ -91,7 +96,7 @@ export default function Dashboard() {
                   <stat.icon className="w-4 h-4 text-terra" />
                 </div>
                 {stat.trend !== '--' && (
-                  <span className="text-[11px] font-medium text-emerald-400 bg-emerald-900/20 px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-medium text-terra bg-terra/10 px-2 py-0.5 rounded-full">
                     {stat.trend}
                   </span>
                 )}
@@ -107,10 +112,35 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
+            {/* My services (producers and influencers) */}
+            {talent && (
+              <div className="bg-card rounded-2xl p-5 border border-border">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-[15px] font-semibold text-cream">{t('My services')}</h2>
+                  <Link to="/services/new" className="inline-flex items-center gap-1 min-h-[40px] text-[13px] text-terra font-semibold"><Plus className="w-4 h-4" />{t('Offer a service')}</Link>
+                </div>
+                {myServices.length > 0 ? (
+                  <ServiceWall services={myServices} showTalent={false} />
+                ) : (
+                  <EmptyState
+                    compact
+                    title={t('You have no services yet')}
+                    text={t('Clients browse services first. Publish one with a clear price.')}
+                  />
+                )}
+              </div>
+            )}
+
             {/* Quick Actions */}
             <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
               <h2 className="text-[15px] font-semibold text-cream mb-4">{t('Quick Actions')}</h2>
               <div className="grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-6 gap-3">
+                {talent && (
+                  <Link to="/services/new" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
+                    <Store className="w-5 h-5 text-terra" />
+                    <span className="text-[12px] font-medium text-cream text-center">{t('New service')}</span>
+                  </Link>
+                )}
                 <Link to="/dashboard/create" className="flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-alt hover:bg-surface-elevated transition-colors">
                   <Plus className="w-5 h-5 text-terra" />
                   <span className="text-[12px] font-medium text-cream">{t('New Project')}</span>

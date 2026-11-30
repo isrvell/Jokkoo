@@ -16,6 +16,7 @@ export const ACCEPTED_IMAGE_TYPES = 'image/jpeg,image/png,image/webp,image/heic,
 const PRESETS = {
   project: { maxSide: 1600, quality: 0.8, folder: 'projects' },
   avatar: { maxSide: 400, quality: 0.85, folder: 'avatar' },
+  service: { maxSide: 1200, quality: 0.78, folder: 'services' },
 };
 
 /** Error with a user-facing (English, translatable) message. */

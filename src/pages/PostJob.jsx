@@ -125,7 +125,7 @@ export default function PostJob() {
                 className={`flex-1 ${inputClass}`}
                 placeholder={t('Add a skill, e.g. Video editing')}
               />
-              <button type="button" onClick={addSkill} className="px-3 py-2 bg-terra text-cream rounded-xl text-[13px]">{t('Add')}</button>
+              <button type="button" onClick={addSkill} className="px-3 py-2 bg-terra text-on-accent rounded-xl text-[13px]">{t('Add')}</button>
             </div>
           </div>
 
@@ -134,7 +134,7 @@ export default function PostJob() {
           <div className="flex gap-3">
             <button
               type="submit" disabled={saving}
-              className="px-6 py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full disabled:opacity-50"
+              className="px-6 py-2.5 bg-terra text-on-accent text-[13px] font-semibold rounded-full disabled:opacity-50"
             >
               {saving ? t('Posting...') : t('Post job')}
             </button>

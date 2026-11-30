@@ -117,7 +117,7 @@ export default function Notifications() {
               key={tab}
               onClick={() => setFilter(tab)}
               className={`px-4 py-2 rounded-full text-[12px] font-medium transition-all ${
-                filter === tab ? 'bg-terra text-cream' : 'text-text-secondary hover:text-cream'
+                filter === tab ? 'bg-terra text-on-accent' : 'text-text-secondary hover:text-cream'
               }`}
             >
               {tab === 'all' ? t('All') : t('Unread ({n})', { n: unreadCount })}
@@ -155,7 +155,7 @@ export default function Notifications() {
                       </p>
                       <p className="text-[12px] text-text-secondary mt-0.5">{notif.message}</p>
                     </div>
-                    {!notif.read && <div className="w-2 h-2 bg-terra rounded-full mt-1.5 flex-shrink-0" />}
+                    {!notif.read && <div className="w-2 h-2 bg-accent rounded-full mt-1.5 flex-shrink-0" />}
                   </div>
                   <p className="text-[11px] text-text-secondary mt-1.5">{timeAgo(notif.time)}</p>
                 </div>

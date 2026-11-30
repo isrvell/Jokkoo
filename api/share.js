@@ -3,7 +3,7 @@
 // Jokkoo is a single-page app: every URL serves the same index.html, so a
 // link preview would always show the generic site title. vercel.json sends
 // requests from link-preview bots (and only those) for /people/:id,
-// /jobs/:id and /projects/:id here. This function looks the item up in
+// /jobs/:id, /projects/:id and /services/:id here. This function looks the item up in
 // Supabase with the public (anon) key and returns a small HTML page with the
 // right Open Graph tags. People still get the normal app.
 //
@@ -68,7 +68,7 @@ async function previewFor(type, id, origin) {
       description: clip([price, p.bio].filter(Boolean).join(' — ') || `Découvrez ${name} sur Jokkoo et envoyez-lui un message.`, 200),
       image: isHttpUrl(p.avatar_url)
         ? p.avatar_url
-        : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=c2703e&color=fff&size=512&format=png`,
+        : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1f1d1e&color=fff&size=512&format=png`,
       imageIsSquare: true,
       path: `/people/${p.id}`,
       ogType: 'profile',
@@ -97,6 +97,20 @@ async function previewFor(type, id, origin) {
       description: clip(pr.description || 'Un projet publié sur Jokkoo.', 200),
       image: isHttpUrl(pr.images?.[0]) ? pr.images[0] : fallbackImage,
       path: `/projects/${pr.id}`,
+      ogType: 'article',
+    };
+  }
+
+  if (type === 'service' && /^\d+$/.test(id)) {
+    const sv = await fetchOne('services', id, 'id,title,description,price,price_unit,cover_url,talent:profiles!services_talent_id_fkey(name)');
+    if (!sv) return null;
+    const by = sv.talent?.name ? ` par ${sv.talent.name}` : '';
+    const price = `À partir de ${fcfa(sv.price)} ${UNIT_LABEL[sv.price_unit] || UNIT_LABEL.project}`;
+    return {
+      title: `${sv.title}${by}`,
+      description: clip([price, sv.description].filter(Boolean).join(' — '), 200),
+      image: isHttpUrl(sv.cover_url) ? sv.cover_url : fallbackImage,
+      path: `/services/${sv.id}`,
       ogType: 'article',
     };
   }

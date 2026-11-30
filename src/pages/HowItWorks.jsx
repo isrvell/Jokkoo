@@ -44,7 +44,7 @@ export default function HowItWorks() {
           <h2 className="text-[18px] font-bold text-cream">{t('Ready to start?')}</h2>
           <p className="text-[13px] text-muted mt-1.5">{t('Creating an account is free.')}</p>
           <div className="mt-5 flex gap-3 justify-center">
-            <Link to="/signup" className="px-5 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors">
+            <Link to="/signup" className="px-5 py-2 bg-terra text-on-accent text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors">
               {t('Create account')}
             </Link>
             <Link to="/projects" className="px-5 py-2 bg-surface text-cream text-[13px] font-medium rounded-full hover:bg-surface-alt transition-colors">

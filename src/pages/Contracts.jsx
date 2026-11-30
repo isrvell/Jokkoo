@@ -86,7 +86,7 @@ function ReviewForm({ contractId, otherName, onDone }) {
         placeholder={t('A few words for others (optional)')}
       />
       {error && <p className="text-[12px] text-red-400">{error}</p>}
-      <button type="submit" disabled={sending} className="px-4 py-1.5 bg-terra text-cream text-[12px] font-semibold rounded-full disabled:opacity-50">
+      <button type="submit" disabled={sending} className="px-4 py-1.5 bg-terra text-on-accent text-[12px] font-semibold rounded-full disabled:opacity-50">
         {sending ? t('Saving...') : t('Post review')}
       </button>
     </form>
@@ -157,7 +157,7 @@ function ContractCard({ contract, userId, onChange }) {
       <div className="flex flex-wrap items-center gap-2 mt-4">
         {contract.status === 'offered' && !isClient && (
           <>
-            <button disabled={busy} onClick={() => run(() => respondToOffer(contract.id, true))} className={`${btn} bg-terra text-cream`}>{t('Accept offer')}</button>
+            <button disabled={busy} onClick={() => run(() => respondToOffer(contract.id, true))} className={`${btn} bg-terra text-on-accent`}>{t('Accept offer')}</button>
             <button disabled={busy} onClick={() => run(() => respondToOffer(contract.id, false))} className={`${btn} bg-surface-alt text-cream`}>{t('Decline')}</button>
           </>
         )}
@@ -165,7 +165,7 @@ function ContractCard({ contract, userId, onChange }) {
           <button disabled={busy} onClick={() => run(() => cancelContract(contract.id))} className={`${btn} bg-surface-alt text-cream`}>{t('Withdraw offer')}</button>
         )}
         {contract.status === 'active' && isClient && (
-          <button disabled={busy} onClick={() => run(() => completeContract(contract.id))} className={`${btn} bg-terra text-cream`}>{t('Mark complete')}</button>
+          <button disabled={busy} onClick={() => run(() => completeContract(contract.id))} className={`${btn} bg-terra text-on-accent`}>{t('Mark complete')}</button>
         )}
         {contract.status === 'active' && (
           <button
@@ -257,7 +257,7 @@ export default function Contracts() {
               {needsYou > 0 ? tn(needsYou, '{n} thing needs your attention', '{n} things need your attention') : t('Your missions, proposals and job posts')}
             </p>
           </div>
-          <Link to="/jobs/new" className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 bg-terra text-cream text-[12px] font-semibold rounded-full">
+          <Link to="/jobs/new" className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 bg-terra text-on-accent text-[12px] font-semibold rounded-full">
             <Plus className="w-3.5 h-3.5" /> {t('Post a job')}
           </Link>
         </div>
@@ -268,7 +268,7 @@ export default function Contracts() {
               key={tb.key}
               onClick={() => setTab(tb.key)}
               className={`shrink-0 px-4 py-2 rounded-full text-[12px] font-medium transition-all ${
-                tab === tb.key ? 'bg-terra text-cream' : 'text-text-secondary hover:text-cream'
+                tab === tb.key ? 'bg-terra text-on-accent' : 'text-text-secondary hover:text-cream'
               }`}
             >
               {t(tb.label)}

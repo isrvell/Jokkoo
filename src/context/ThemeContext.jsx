@@ -9,7 +9,7 @@ function getSystemTheme() {
 export function ThemeProvider({ children }) {
   const [mode, setMode] = useState(() => {
     const stored = localStorage.getItem('theme');
-    return stored || 'system';
+    return stored || 'light';
   });
 
   const resolvedTheme = mode === 'system' ? getSystemTheme() : mode;

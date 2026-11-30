@@ -41,7 +41,7 @@ export default function Jobs() {
           <Link
             to={user ? '/jobs/new' : '/login'}
             state={user ? undefined : { from: '/jobs/new' }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-terra text-cream text-[13px] font-semibold rounded-full self-start"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-terra text-on-accent text-[13px] font-semibold rounded-full self-start"
           >
             <Plus className="w-3.5 h-3.5" /> {t('Post a job')}
           </Link>

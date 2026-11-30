@@ -41,7 +41,7 @@ function Pill({ children, tone = 'muted' }) {
 function ActionButton({ onClick, disabled, icon: Icon, children, tone = 'default' }) {
   const tones = {
     default: 'bg-surface text-cream hover:bg-surface-alt',
-    primary: 'bg-terra/90 text-cream hover:bg-terra',
+    primary: 'bg-terra text-on-accent hover:bg-terra',
     danger: 'bg-red-500/10 text-red-500 hover:bg-red-500/20',
   };
   return (
@@ -96,7 +96,7 @@ function Toolbar({ q, setQ, filter, setFilter, filters }) {
             type="button"
             onClick={() => setFilter(f.value)}
             className={`px-3 py-1.5 text-[12px] font-medium rounded-full transition-colors ${
-              filter === f.value ? 'bg-terra text-cream' : 'bg-card text-muted hover:text-cream'
+              filter === f.value ? 'bg-terra text-on-accent' : 'bg-card text-muted hover:text-cream'
             }`}
           >
             {t(f.label)}
@@ -509,7 +509,7 @@ export default function Admin() {
             >
               <Icon className="w-4 h-4" /> {t(label)}
               {id === 'reports' && openReports > 0 && (
-                <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-terra text-cream text-[10px] font-bold flex items-center justify-center">
+                <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-terra text-on-accent text-[10px] font-bold flex items-center justify-center">
                   {openReports}
                 </span>
               )}

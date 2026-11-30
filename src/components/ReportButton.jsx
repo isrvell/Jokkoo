@@ -32,6 +32,7 @@ const TITLES = {
   profile: 'Report this profile',
   project: 'Report this project',
   job: 'Report this job',
+  service: 'Report this service',
 };
 
 function ReportModal({ targetType, targetId, onClose }) {
@@ -86,7 +87,7 @@ function ReportModal({ targetType, targetId, onClose }) {
           ) : !user ? (
             <div className="text-center py-6">
               <p className="text-[13px] text-muted">{t('Log in to send a report.')}</p>
-              <Link to="/login" className="mt-4 inline-block px-5 py-2 bg-terra text-cream text-[13px] font-medium rounded-full">
+              <Link to="/login" className="mt-4 inline-block px-5 py-2 bg-terra text-on-accent text-[13px] font-medium rounded-full">
                 {t('Log in')}
               </Link>
             </div>
@@ -132,7 +133,7 @@ function ReportModal({ targetType, targetId, onClose }) {
               <button
                 type="submit"
                 disabled={sending}
-                className="w-full py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors disabled:opacity-50"
+                className="w-full py-2.5 bg-terra text-on-accent text-[13px] font-semibold rounded-full hover:bg-brand-light transition-colors disabled:opacity-50"
               >
                 {sending ? t('Sending...') : t('Send report')}
               </button>

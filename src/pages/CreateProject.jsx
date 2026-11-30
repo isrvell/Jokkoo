@@ -282,7 +282,7 @@ export default function CreateProject() {
                 className="flex-1 min-w-0 px-3.5 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                 placeholder={t('Add a skill tag...')}
               />
-              <button type="button" onClick={addSkill} className="shrink-0 px-3 py-2 bg-terra text-cream rounded-xl text-[13px]">
+              <button type="button" onClick={addSkill} className="shrink-0 px-3 py-2 bg-terra text-on-accent rounded-xl text-[13px]">
                 {t('Add')}
               </button>
             </div>
@@ -295,7 +295,7 @@ export default function CreateProject() {
             <button
               type="submit"
               disabled={publishing || uploading}
-              className="flex items-center gap-2 px-6 py-2.5 bg-terra text-cream text-[13px] font-semibold rounded-full shadow-terra hover:shadow-terra-lg transition-all duration-500 active:scale-[0.98] disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 bg-terra text-on-accent text-[13px] font-semibold rounded-full shadow-terra hover:shadow-terra-lg transition-all duration-500 active:scale-[0.98] disabled:opacity-50"
             >
               <Upload className="w-4 h-4" />
               {publishing ? t('Publishing...') : uploading ? t('Uploading images...') : t('Publish Project')}

@@ -22,7 +22,7 @@ export default function VerifyEmail() {
           </div>
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 mt-6 px-6 py-3 text-[13px] font-bold text-cream bg-terra/80 rounded-xl btn-glass shadow-terra hover:shadow-terra-lg transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]"
+            className="inline-flex items-center gap-2 mt-6 px-6 py-3 text-[13px] font-bold text-on-accent bg-terra rounded-xl btn-glass shadow-terra hover:shadow-terra-lg transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.98]"
           >
             {t('Go to login')} <ArrowRight className="w-4 h-4" />
           </Link>
