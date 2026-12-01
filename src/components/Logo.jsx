@@ -1,9 +1,13 @@
-/** The wordmark: heavy lower-case name and a magenta dot. Pure text, nothing to download. */
+/**
+ * The wordmark from the brand guide: "jokkoo" in Inter Black, lower case,
+ * followed by a round Hibiscus dot on the baseline. Pure text: only the
+ * glyphs j, k and o are downloaded (see index.html).
+ */
 export default function Logo({ className = '' }) {
   return (
-    <span className={`inline-flex items-end text-[22px] leading-none font-black tracking-[-0.05em] text-cream ${className}`}>
+    <span className={`logo text-[24px] ${className}`}>
       jokkoo
-      <span className="ml-[2px] mb-[2px] w-[7px] h-[7px] rounded-full bg-accent" aria-hidden="true" />
+      <span className="logo-dot" aria-hidden="true" />
     </span>
   );
 }

@@ -90,7 +90,7 @@ export default function Dashboard() {
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
           {stats.map(stat => (
-            <div key={stat.label} className="bg-card rounded-2xl p-4 border border-border shadow-ambient">
+            <div key={stat.label} className="rounded-2xl p-4 stamp-card">
               <div className="flex items-center justify-between mb-3">
                 <div className="w-8 h-8 bg-terra/[0.08] border border-terra/10 rounded-lg flex items-center justify-center">
                   <stat.icon className="w-4 h-4 text-terra" />
@@ -132,7 +132,7 @@ export default function Dashboard() {
             )}
 
             {/* Quick Actions */}
-            <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
+            <div className="rounded-2xl p-5 stamp-card">
               <h2 className="text-[15px] font-semibold text-cream mb-4">{t('Quick Actions')}</h2>
               <div className="grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-6 gap-3">
                 {talent && (
@@ -165,7 +165,7 @@ export default function Dashboard() {
             </div>
 
             {/* Recent Projects */}
-            <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
+            <div className="rounded-2xl p-5 stamp-card">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-[15px] font-semibold text-cream">{t('Recent Projects')}</h2>
                 <Link to={`/people/${user.id}`} className="text-[12px] text-terra font-medium">{t('View all')}</Link>
@@ -211,7 +211,7 @@ export default function Dashboard() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Profile Card */}
-            <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient text-center">
+            <div className="rounded-2xl p-5 stamp-card text-center">
               <div className="w-16 h-16 bg-terra/[0.08] border border-terra/10 rounded-full flex items-center justify-center mx-auto mb-3">
                 <span className="text-[20px] font-bold text-terra">
                   {(profile?.name || user.email)?.[0]?.toUpperCase() || 'U'}
@@ -240,7 +240,7 @@ export default function Dashboard() {
             </div>
 
             {/* Suggested */}
-            <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
+            <div className="rounded-2xl p-5 stamp-card">
               <h2 className="text-[15px] font-semibold text-cream mb-4">{t('Top producers and influencers')}</h2>
               <div className="space-y-3">
                 {suggestedFreelancers.map(person => (

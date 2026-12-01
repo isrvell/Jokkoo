@@ -7,7 +7,7 @@ export default function VerifyEmail() {
   return (
     <div className="bg-brand min-h-[85vh] flex items-center justify-center px-5">
       <div className="w-full max-w-[400px]">
-        <div className="bg-card rounded-3xl p-8 border border-border shadow-elevated text-center">
+        <div className="rounded-3xl p-8 stamp-card text-center">
           <div className="w-16 h-16 bg-terra/[0.08] border border-terra/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
             <Mail className="w-7 h-7 text-terra" />
           </div>

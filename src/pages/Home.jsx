@@ -77,7 +77,7 @@ export default function Home() {
               value={q}
               onChange={e => setQ(e.target.value)}
               placeholder={t('Music video, logo, photo...')}
-              className="w-full h-12 pl-11 pr-3 bg-surface-alt border-2 border-transparent rounded-full text-[16px] text-cream placeholder:text-muted focus:outline-none focus:border-cream focus:bg-card"
+              className="field-stamp w-full h-12 pl-11 pr-3 rounded-full text-[16px] text-cream placeholder:text-muted"
             />
           </div>
           <button type="submit" className="shrink-0 h-12 px-5 sm:px-7 rounded-full bg-terra hover:bg-terra-dark text-on-accent text-[15px] font-bold">
@@ -110,7 +110,7 @@ export default function Home() {
           <section aria-label={t('Latest services')}>
             <ServiceWall services={services} />
             <div className="flex justify-center">
-              <Link to={tab ? `/services?category=${encodeURIComponent(tab)}` : '/services'} className="inline-flex items-center gap-1.5 min-h-[46px] px-6 rounded-full border-2 border-cream text-[14px] font-bold text-cream hover:bg-cream hover:text-brand">
+              <Link to={tab ? `/services?category=${encodeURIComponent(tab)}` : '/services'} className="btn-stamp inline-flex items-center gap-1.5 min-h-[46px] px-6 rounded-full text-[14px] font-bold">
                 {t('See all services')} <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
@@ -121,7 +121,7 @@ export default function Home() {
             <p className="text-[15px] text-text-secondary mb-4">
               {tab ? t('No services in this category yet. Browse the others:') : t('The first services are coming. Browse by category:')}
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-border border border-border rounded-lg overflow-hidden">
+            <div className="stamp-card grid grid-cols-2 sm:grid-cols-3 gap-px !bg-border rounded-xl overflow-hidden">
               {categories.map(cat => (
                 <Link
                   key={cat}
@@ -146,7 +146,7 @@ export default function Home() {
               {t('Publish your services with your price. Clients find you and write to you directly, with no commission.')}
             </p>
           </div>
-          <Link to={sellerCta} className="self-start lg:self-auto inline-flex items-center justify-center gap-1.5 min-h-[50px] px-7 rounded-full bg-brand text-cream text-[15px] font-bold hover:opacity-90">
+          <Link to={sellerCta} className="btn-accent self-start lg:self-auto inline-flex items-center justify-center gap-1.5 min-h-[50px] px-7 rounded-full text-[15px] font-bold">
             {t('Offer a service')} <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </section>

@@ -57,8 +57,8 @@ export default function Services() {
   const canSell = isTalent(profile?.type);
   const filtered = Boolean(category || q || maxPrice);
   const chip = active =>
-    `shrink-0 min-h-[36px] px-3.5 rounded-full text-[13px] font-medium transition-colors ${
-      active ? 'bg-terra text-on-accent' : 'bg-surface-alt text-text-secondary hover:text-cream'
+    `shrink-0 min-h-[36px] px-3.5 rounded-full border-2 border-cream text-[13px] font-semibold transition-colors ${
+      active ? 'bg-terra text-on-accent' : 'bg-card text-cream hover:bg-surface-alt'
     }`;
 
   return (
@@ -83,7 +83,7 @@ export default function Services() {
             onChange={e => setInput(e.target.value)}
             placeholder={t('What do you need? Clip, logo, sponsored post...')}
             aria-label={t('Search services')}
-            className="w-full min-h-[46px] pl-10 pr-4 bg-surface-alt border border-transparent rounded-xl text-[15px] text-cream placeholder:text-muted focus:outline-none focus:border-terra focus:bg-card"
+            className="w-full min-h-[46px] pl-10 pr-4 field-stamp rounded-xl text-[15px] text-cream placeholder:text-muted"
           />
         </form>
       </div>
