@@ -33,7 +33,7 @@ export default function ForgotPassword() {
     return (
       <div className="bg-brand min-h-[85vh] flex items-center justify-center px-5">
         <div className="w-full max-w-[400px]">
-          <div className="bg-card rounded-3xl p-8 border border-border shadow-elevated text-center">
+          <div className="rounded-3xl p-8 stamp-card text-center">
             <div className="w-16 h-16 bg-terra/[0.08] border border-terra/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
               <Mail className="w-7 h-7 text-terra" />
             </div>
@@ -56,7 +56,7 @@ export default function ForgotPassword() {
   return (
     <div className="bg-brand min-h-[85vh] flex items-center justify-center px-5">
       <div className="w-full max-w-[400px]">
-        <div className="bg-card rounded-3xl p-8 border border-border shadow-elevated">
+        <div className="rounded-3xl p-8 stamp-card">
           <div className="text-center mb-7">
             <h1 className="text-[22px] font-black text-cream">{t('Forgot password?')}</h1>
             <p className="text-[13px] text-text-secondary mt-1.5">{t("Enter your email and we'll send a reset link.")}</p>
@@ -73,7 +73,7 @@ export default function ForgotPassword() {
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all"
+                className="w-full px-4 py-3 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all"
                 placeholder={t('you@example.com')}
               />
             </div>

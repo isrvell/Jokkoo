@@ -34,7 +34,7 @@ export default function ResetPassword() {
   return (
     <div className="bg-brand min-h-[85vh] flex items-center justify-center px-5">
       <div className="w-full max-w-[400px]">
-        <div className="bg-card rounded-3xl p-8 border border-border shadow-elevated">
+        <div className="rounded-3xl p-8 stamp-card">
           <div className="text-center mb-7">
             <div className="w-12 h-12 bg-terra/[0.08] border border-terra/10 rounded-2xl flex items-center justify-center mx-auto mb-5">
               <Lock className="w-6 h-6 text-terra" />
@@ -55,7 +55,7 @@ export default function ResetPassword() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 pr-10 transition-all"
+                  className="w-full px-4 py-3 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 pr-10 transition-all"
                   placeholder={t('Min 8 characters')}
                 />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-cream">
@@ -70,7 +70,7 @@ export default function ResetPassword() {
                 type={showPassword ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all"
+                className="w-full px-4 py-3 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all"
                 placeholder={t('Repeat password')}
               />
             </div>

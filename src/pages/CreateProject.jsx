@@ -139,7 +139,7 @@ export default function CreateProject() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Images */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+          <div className="rounded-2xl p-6 stamp-card">
             <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Project Images')}</h2>
             <p className="text-[12px] text-text-secondary -mt-2 mb-4">
               {t('Photos of your own work. JPG, PNG or WebP, up to {count} images.', { count: MAX_PROJECT_IMAGES })}
@@ -198,7 +198,7 @@ export default function CreateProject() {
           </div>
 
           {/* Details */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+          <div className="rounded-2xl p-6 stamp-card">
             <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Project Details')}</h2>
             <div className="space-y-4">
               <div>
@@ -207,7 +207,7 @@ export default function CreateProject() {
                   type="text"
                   value={form.title}
                   onChange={e => setForm({ ...form, title: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                  className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                   placeholder={t('Give your project a name')}
                   required
                 />
@@ -218,7 +218,7 @@ export default function CreateProject() {
                   value={form.description}
                   onChange={e => setForm({ ...form, description: e.target.value })}
                   rows={4}
-                  className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 resize-none"
+                  className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 resize-none"
                   placeholder={t('Describe your project, goals, and deliverables...')}
                   required
                 />
@@ -228,7 +228,7 @@ export default function CreateProject() {
                 <select
                   value={form.category}
                   onChange={e => setForm({ ...form, category: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                  className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                   required
                 >
                   <option value="">{t('Select a category')}</option>
@@ -242,7 +242,7 @@ export default function CreateProject() {
                     type="text"
                     value={form.budget}
                     onChange={e => setForm({ ...form, budget: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                    className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                     placeholder={t('e.g. 100 000 - 300 000')}
                   />
                 </div>
@@ -252,7 +252,7 @@ export default function CreateProject() {
                     type="text"
                     value={form.timeline}
                     onChange={e => setForm({ ...form, timeline: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                    className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                     placeholder={t('e.g. 2-4 weeks')}
                   />
                 </div>
@@ -261,7 +261,7 @@ export default function CreateProject() {
           </div>
 
           {/* Skills needed */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+          <div className="rounded-2xl p-6 stamp-card">
             <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Skills')}</h2>
             <div className="flex flex-wrap gap-2 mb-3">
               {form.skills.map(skill => (
@@ -279,7 +279,7 @@ export default function CreateProject() {
                 value={newSkill}
                 onChange={e => setNewSkill(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addSkill(e)}
-                className="flex-1 min-w-0 px-3.5 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                className="flex-1 min-w-0 px-3.5 py-2 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                 placeholder={t('Add a skill tag...')}
               />
               <button type="button" onClick={addSkill} className="shrink-0 px-3 py-2 bg-terra text-on-accent rounded-xl text-[13px]">

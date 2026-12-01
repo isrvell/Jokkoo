@@ -42,7 +42,7 @@ export default function Login() {
   return (
     <div className="bg-brand min-h-[85vh] flex items-center justify-center px-5">
       <div className="w-full max-w-[400px]">
-        <div className="bg-card rounded-3xl p-8 border border-border shadow-elevated">
+        <div className="rounded-3xl p-8 stamp-card">
           <div className="text-center mb-7">
             <div className="flex justify-center mb-5"><Logo /></div>
             <h1 className="text-[22px] font-black text-cream">{t('Welcome back')}</h1>
@@ -60,7 +60,7 @@ export default function Login() {
                 type="email"
                 value={form.email}
                 onChange={e => setForm({ ...form, email: e.target.value })}
-                className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all"
+                className="w-full px-4 py-3 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 transition-all"
                 placeholder={t('you@example.com')}
               />
             </div>
@@ -72,7 +72,7 @@ export default function Login() {
                   type={showPassword ? 'text' : 'password'}
                   value={form.password}
                   onChange={e => setForm({ ...form, password: e.target.value })}
-                  className="w-full px-4 py-3 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 pr-10 transition-all"
+                  className="w-full px-4 py-3 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 pr-10 transition-all"
                   placeholder={t('Your password')}
                 />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-cream">

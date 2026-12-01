@@ -204,7 +204,7 @@ export default function Messages() {
                     value={search}
                     onChange={e => setSearch(e.target.value)}
                     placeholder={t('Search conversations...')}
-                    className="w-full pl-9 pr-3 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30"
+                    className="w-full pl-9 pr-3 py-2 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30"
                   />
                 </div>
               </div>
@@ -312,7 +312,7 @@ export default function Messages() {
                         placeholder={t('Type a message...')}
                         enterKeyHint="send"
                         autoComplete="off"
-                        className="flex-1 min-w-0 px-4 py-2.5 bg-surface-alt border border-border rounded-full text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30"
+                        className="flex-1 min-w-0 px-4 py-2.5 field-stamp rounded-full text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30"
                       />
                       <button
                         type="submit"

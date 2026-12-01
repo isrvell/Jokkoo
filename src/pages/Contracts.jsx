@@ -82,7 +82,7 @@ function ReviewForm({ contractId, otherName, onDone }) {
         rows={3} maxLength={2000}
         value={comment}
         onChange={e => setComment(e.target.value)}
-        className="w-full px-3.5 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] resize-none focus:outline-none focus:ring-2 focus:ring-terra/30"
+        className="w-full px-3.5 py-2 field-stamp rounded-xl text-cream text-[13px] resize-none focus:outline-none focus:ring-2 focus:ring-terra/30"
         placeholder={t('A few words for others (optional)')}
       />
       {error && <p className="text-[12px] text-red-400">{error}</p>}
@@ -120,7 +120,7 @@ function ContractCard({ contract, userId, onChange }) {
   const btn = 'px-4 py-1.5 text-[12px] font-semibold rounded-full disabled:opacity-50';
 
   return (
-    <div className="bg-card rounded-2xl p-5 border border-border shadow-ambient">
+    <div className="rounded-2xl p-5 stamp-card">
       <div className="flex items-start gap-3">
         <img loading="lazy" decoding="async" src={avatarFor(other?.name, other?.avatar_url)} alt="" className="w-10 h-10 rounded-full object-cover" />
         <div className="flex-1 min-w-0">

@@ -148,7 +148,7 @@ export default function ProfileSettings() {
 
         <form onSubmit={handleSave} className="space-y-6">
           {/* Avatar */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+          <div className="rounded-2xl p-6 stamp-card">
             <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Photo')}</h2>
             <div className="flex items-center gap-4">
               <button
@@ -202,7 +202,7 @@ export default function ProfileSettings() {
           </div>
 
           {/* Profile type */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+          <div className="rounded-2xl p-6 stamp-card">
             <h2 className="text-[14px] font-semibold text-cream mb-1">{t('I am a...')}</h2>
             <p className="text-[12px] text-text-secondary mb-4">{t('This decides where people find you.')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -223,7 +223,7 @@ export default function ProfileSettings() {
 
           {/* Price */}
           {isTalent(form.type) && (
-            <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+            <div className="rounded-2xl p-6 stamp-card">
               <h2 className="text-[14px] font-semibold text-cream mb-1">{t('Your price')}</h2>
               <p className="text-[12px] text-text-secondary mb-4">
                 {t('Set one price, or a range. Clients see it on your profile and card, then agree on the details with you in Messages.')}
@@ -235,7 +235,7 @@ export default function ProfileSettings() {
                     id="price_min" type="text" inputMode="numeric"
                     value={form.price_min}
                     onChange={e => setForm({ ...form, price_min: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                    className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                     placeholder="50 000"
                   />
                 </div>
@@ -245,7 +245,7 @@ export default function ProfileSettings() {
                     id="price_max" type="text" inputMode="numeric"
                     value={form.price_max}
                     onChange={e => setForm({ ...form, price_max: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                    className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                     placeholder="150 000"
                   />
                 </div>
@@ -255,7 +255,7 @@ export default function ProfileSettings() {
                     id="price_unit"
                     value={form.price_unit}
                     onChange={e => setForm({ ...form, price_unit: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                    className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                   >
                     {PRICE_UNITS.map(u => <option key={u} value={u}>{t(UNIT_OPTION[u])}</option>)}
                   </select>
@@ -271,7 +271,7 @@ export default function ProfileSettings() {
           )}
 
           {/* Basic Info */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+          <div className="rounded-2xl p-6 stamp-card">
             <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Basic Information')}</h2>
             <div className="space-y-4">
               <div>
@@ -280,7 +280,7 @@ export default function ProfileSettings() {
                   type="text"
                   value={form.name}
                   onChange={e => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                  className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                 />
               </div>
               <div>
@@ -289,7 +289,7 @@ export default function ProfileSettings() {
                   type="text"
                   value={form.role}
                   onChange={e => setForm({ ...form, role: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                  className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                   placeholder={t('e.g. Videographer, Fashion influencer')}
                 />
               </div>
@@ -299,7 +299,7 @@ export default function ProfileSettings() {
                   value={form.bio}
                   onChange={e => setForm({ ...form, bio: e.target.value })}
                   rows={3}
-                  className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 resize-none"
+                  className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30 resize-none"
                   placeholder={t('Tell people about yourself...')}
                 />
               </div>
@@ -310,7 +310,7 @@ export default function ProfileSettings() {
                     type="text"
                     value={form.location}
                     onChange={e => setForm({ ...form, location: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                    className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                     placeholder={t('e.g. Cotonou, Benin')}
                   />
                 </div>
@@ -321,7 +321,7 @@ export default function ProfileSettings() {
                   type="url"
                   value={form.website}
                   onChange={e => setForm({ ...form, website: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                  className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                   placeholder={t('https://yoursite.com')}
                 />
               </div>
@@ -329,7 +329,7 @@ export default function ProfileSettings() {
           </div>
 
           {/* Skills */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+          <div className="rounded-2xl p-6 stamp-card">
             <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Skills')}</h2>
             <div className="flex flex-wrap gap-2 mb-3">
               {form.skills.map(skill => (
@@ -347,7 +347,7 @@ export default function ProfileSettings() {
                 value={newSkill}
                 onChange={e => setNewSkill(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addSkill(e)}
-                className="flex-1 min-w-0 px-3.5 py-2 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                className="flex-1 min-w-0 px-3.5 py-2 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                 placeholder={t('Add a skill...')}
               />
               <button type="button" onClick={addSkill} aria-label={t('Add')} className="shrink-0 px-3 py-2 bg-terra text-on-accent rounded-xl">
@@ -357,7 +357,7 @@ export default function ProfileSettings() {
           </div>
 
           {/* Social Links */}
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+          <div className="rounded-2xl p-6 stamp-card">
             <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Social Links')}</h2>
             <div className="space-y-3">
               {Object.entries(form.social).map(([key, value]) => (
@@ -367,7 +367,7 @@ export default function ProfileSettings() {
                     type="url"
                     value={value}
                     onChange={e => setForm({ ...form, social: { ...form.social, [key]: e.target.value } })}
-                    className="w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
+                    className="w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30 focus:border-terra/30"
                     placeholder={`https://${key}.com/username`}
                   />
                 </div>
@@ -377,7 +377,7 @@ export default function ProfileSettings() {
 
           {/* Email notifications (shown once the database has the setting) */}
           {'email_notifications' in form && (
-            <div id="notifications" className="bg-card rounded-2xl p-6 border border-border shadow-ambient scroll-mt-24">
+            <div id="notifications" className="rounded-2xl p-6 stamp-card scroll-mt-24">
               <h2 className="text-[14px] font-semibold text-cream mb-1">{t('Notifications')}</h2>
               <label className="flex items-start justify-between gap-4 mt-3 cursor-pointer">
                 <span className="flex items-start gap-3">

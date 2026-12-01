@@ -90,7 +90,7 @@ export default function SearchResults() {
               placeholder={t('Services, people, jobs...')}
               aria-label={t('Search people, projects and jobs')}
               autoFocus={!query}
-              className="w-full min-h-[46px] pl-10 pr-4 bg-surface-alt border border-transparent rounded-xl text-[15px] text-cream placeholder:text-muted focus:outline-none focus:border-terra focus:bg-card"
+              className="w-full min-h-[46px] pl-10 pr-4 field-stamp rounded-xl text-[15px] text-cream placeholder:text-muted"
             />
           </form>
           <p className="text-[13px] text-muted mt-2">{summary}</p>

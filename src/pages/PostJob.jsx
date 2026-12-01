@@ -8,7 +8,7 @@ import { errorText } from '../lib/format';
 import { useI18n } from '../i18n/I18nContext';
 
 const inputClass =
-  'w-full px-3.5 py-2.5 bg-surface-alt border border-border rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30';
+  'w-full px-3.5 py-2.5 field-stamp rounded-xl text-cream text-[13px] placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-terra/30';
 
 export default function PostJob() {
   const navigate = useNavigate();
@@ -53,7 +53,7 @@ export default function PostJob() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient space-y-4">
+          <div className="rounded-2xl p-6 stamp-card space-y-4">
             <div>
               <label className="block text-[12px] font-medium text-cream mb-1">{t('Title')}</label>
               <input
@@ -105,7 +105,7 @@ export default function PostJob() {
             </div>
           </div>
 
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-ambient">
+          <div className="rounded-2xl p-6 stamp-card">
             <h2 className="text-[14px] font-semibold text-cream mb-4">{t('Skills needed')}</h2>
             <div className="flex flex-wrap gap-2 mb-3">
               {form.skills.map(skill => (
