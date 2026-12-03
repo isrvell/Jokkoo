@@ -33,7 +33,7 @@ export function reasonLabel(value) {
   return REPORT_REASONS.find(r => r.value === value)?.label || value;
 }
 
-/** Any signed-in user: report a profile, project or job. */
+/** Any signed-in user: report a profile, project, job or service. */
 export function reportContent({ targetType, targetId, reason, details }) {
   return rpc('report_content', {
     p_target_type: targetType,
@@ -58,12 +58,13 @@ export async function getReports({ status = 'open', limit = 100 } = {}) {
   const reports = data || [];
 
   const ids = type => [...new Set(reports.filter(r => r.target_type === type).map(r => r.target_id))];
-  const [profiles, projects, jobs] = await Promise.all([
+  const [profiles, projects, jobs, services] = await Promise.all([
     fetchByIds('profiles', 'id, name, role, avatar_url, hidden, verified', ids('profile')),
     fetchByIds('projects', 'id, title, hidden, creator_id', ids('project')),
     fetchByIds('jobs', 'id, title, hidden, client_id', ids('job')),
+    fetchByIds('services', 'id, title, hidden, talent_id', ids('service')),
   ]);
-  const lookup = { profile: profiles, project: projects, job: jobs };
+  const lookup = { profile: profiles, project: projects, job: jobs, service: services };
   return reports.map(r => ({ ...r, target: lookup[r.target_type]?.[r.target_id] || null }));
 }
 
@@ -89,21 +90,16 @@ export function resolveReport(id, status, note) {
 
 // ---------------------------------------------------------------- Profiles, projects, jobs
 
-/** Admins see hidden rows too (the RLS policies let them). */
+/**
+ * Admins see hidden rows too. Goes through a database function because
+ * browsers cannot read the email column (see 20261203100000_prelaunch_fixes.sql).
+ */
 export async function adminListProfiles({ q, filter, limit = 100 } = {}) {
-  let query = supabase
-    .from('profiles')
-    .select('id, name, email, role, type, avatar_url, location, verified, featured, hidden, created_at')
-    .order('created_at', { ascending: false })
-    .limit(limit);
-  const term = sanitizeSearch(q);
-  if (term) query = query.or(`name.ilike.%${term}%,email.ilike.%${term}%,role.ilike.%${term}%,location.ilike.%${term}%`);
-  if (filter === 'unverified') query = query.eq('verified', false).in('type', ['producer', 'influencer']);
-  if (filter === 'verified') query = query.eq('verified', true);
-  if (filter === 'featured') query = query.eq('featured', true);
-  if (filter === 'hidden') query = query.eq('hidden', true);
-  const { data, error } = await query;
-  if (error) throw error;
+  const data = await rpc('admin_list_profiles', {
+    p_q: sanitizeSearch(q) || null,
+    p_filter: filter || 'all',
+    p_limit: limit,
+  });
   return data || [];
 }
 
@@ -135,6 +131,20 @@ export async function adminListJobs({ q, filter, limit = 100 } = {}) {
   return data || [];
 }
 
+export async function adminListServices({ q, filter, limit = 100 } = {}) {
+  let query = supabase
+    .from('services')
+    .select('id, title, category, active, hidden, created_at, talent:profiles!services_talent_id_fkey(id, name)')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  const term = sanitizeSearch(q);
+  if (term) query = query.or(`title.ilike.%${term}%,description.ilike.%${term}%,category.ilike.%${term}%`);
+  if (filter === 'hidden') query = query.eq('hidden', true);
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
+}
+
 /** Pass only the flags to change: `{ verified }`, `{ featured }` or `{ hidden }`. */
 export function updateProfileFlags(profileId, { verified, featured, hidden } = {}) {
   return rpc('admin_update_profile', {
@@ -145,12 +155,12 @@ export function updateProfileFlags(profileId, { verified, featured, hidden } = {
   });
 }
 
-/** `type`: 'project' | 'job'. */
+/** `type`: 'project' | 'job' | 'service'. */
 export function setHidden(type, id, hidden) {
   return rpc('admin_set_hidden', { p_target_type: type, p_target_id: Number(id), p_hidden: hidden });
 }
 
-/** `type`: 'project' | 'job'. Permanent. */
+/** `type`: 'project' | 'job' | 'service'. Permanent. */
 export function deleteContent(type, id) {
   return rpc('admin_delete', { p_target_type: type, p_target_id: Number(id) });
 }

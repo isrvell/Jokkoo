@@ -7,9 +7,9 @@ import { errorText } from '../lib/format';
 import { useI18n } from '../i18n/I18nContext';
 
 /**
- * "Report" link for a profile, project or job. Opens a short form; the report
- * goes to the admins' moderation queue.
- * `targetType`: 'profile' | 'project' | 'job'.
+ * "Report" link for a profile, project, job or service. Opens a short form;
+ * the report goes to the admins' moderation queue.
+ * `targetType`: 'profile' | 'project' | 'job' | 'service'.
  */
 export default function ReportButton({ targetType, targetId, className = '' }) {
   const { t } = useI18n();

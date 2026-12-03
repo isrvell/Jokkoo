@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, Flag, Users, Image, Briefcase, History, Search, EyeOff, Eye, Trash2, Star, BadgeCheck, Check, X, RotateCcw } from '../components/icons';
+import { BarChart3, Flag, Users, Image, Briefcase, Store, History, Search, EyeOff, Eye, Trash2, Star, BadgeCheck, Check, X, RotateCcw } from '../components/icons';
 import VerifiedBadge from '../components/VerifiedBadge';
 import AdminStats from '../components/admin/AdminStats';
 import { useAuth } from '../context/AuthContext';
 import {
   getReports, getOpenReportCount, resolveReport, reasonLabel,
-  adminListProfiles, adminListProjects, adminListJobs,
+  adminListProfiles, adminListProjects, adminListJobs, adminListServices,
   updateProfileFlags, setHidden, deleteContent, getAdminLog,
 } from '../lib/admin';
 import { avatarFor, errorText, timeAgo } from '../lib/format';
@@ -17,6 +17,7 @@ const TABS = [
   { id: 'stats', label: 'Dashboard', icon: BarChart3 },
   { id: 'reports', label: 'Reports', icon: Flag },
   { id: 'profiles', label: 'Profiles', icon: Users },
+  { id: 'services', label: 'Services', icon: Store },
   { id: 'projects', label: 'Projects', icon: Image },
   { id: 'jobs', label: 'Jobs', icon: Briefcase },
   { id: 'log', label: 'History', icon: History },
@@ -365,7 +366,7 @@ function ContentTab({ type }) {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('all');
   const term = useDebounced(q);
-  const list = type === 'project' ? adminListProjects : adminListJobs;
+  const list = { project: adminListProjects, job: adminListJobs, service: adminListServices }[type];
   const { rows, loading, error, busy, act } = useAdminList(() => list({ q: term, filter }), [type, term, filter]);
 
   return (
@@ -381,12 +382,12 @@ function ContentTab({ type }) {
         ]}
       />
       {error && <p className="text-[13px] text-red-400 mb-3">{error}</p>}
-      <ListState loading={loading} empty={!rows.length} emptyText={type === 'project' ? 'No projects here.' : 'No jobs here.'} />
+      <ListState loading={loading} empty={!rows.length} emptyText={{ project: 'No projects here.', job: 'No jobs here.', service: 'No services here.' }[type]} />
       {!loading && (
         <div className="space-y-2">
           {rows.map(row => {
             const key = `${type}-${row.id}`;
-            const owner = type === 'project' ? row.creator : row.client;
+            const owner = { project: row.creator, job: row.client, service: row.talent }[type];
             return (
               <div key={row.id} className="bg-card rounded-2xl p-4 flex flex-col md:flex-row md:items-center gap-3">
                 <div className="min-w-0 flex-1">
@@ -395,6 +396,7 @@ function ContentTab({ type }) {
                       {row.title}
                     </Link>
                     {row.hidden && <Pill tone="red">{t('Hidden')}</Pill>}
+                    {type === 'service' && row.active === false && <Pill>{t('Paused')}</Pill>}
                     {row.category && <Pill>{t(row.category)}</Pill>}
                   </div>
                   <p className="text-[12px] text-muted">
@@ -520,6 +522,7 @@ export default function Admin() {
         {tab === 'stats' && <AdminStats onOpenTab={setTab} />}
         {tab === 'reports' && <ReportsTab onCountChange={setOpenReports} />}
         {tab === 'profiles' && <ProfilesTab />}
+        {tab === 'services' && <ContentTab key="service" type="service" />}
         {tab === 'projects' && <ContentTab key="project" type="project" />}
         {tab === 'jobs' && <ContentTab key="job" type="job" />}
         {tab === 'log' && <LogTab />}

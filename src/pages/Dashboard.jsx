@@ -12,6 +12,70 @@ import { formatPrice } from '../lib/format';
 import { PROFILE_TYPE_LABEL, isTalent, normalizeType } from '../lib/profileTypes';
 import { useI18n } from '../i18n/I18nContext';
 
+// Google sign-up skips the "I am a..." step, so everyone starts as a producer.
+// New Google users get asked once, here.
+function typeChoiceKey(userId) {
+  return `jokkoo:type-chosen:${userId}`;
+}
+
+function needsTypeChoice(user, profile) {
+  if (!user || !profile) return false;
+  const viaGoogle = user.app_metadata?.provider === 'google';
+  const isNew = Date.now() - new Date(profile.created_at).getTime() < 7 * 24 * 3600 * 1000;
+  try {
+    if (localStorage.getItem(typeChoiceKey(user.id))) return false;
+  } catch { /* private mode: ask anyway */ }
+  return viaGoogle && isNew;
+}
+
+function ChooseTypeCard({ onDone }) {
+  const { user, profile, updateProfile } = useAuth();
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState('');
+
+  async function choose(type) {
+    setBusy(type);
+    setError('');
+    try {
+      if (type !== profile.type) await updateProfile({ type });
+      try { localStorage.setItem(typeChoiceKey(user.id), '1'); } catch { /* ignore */ }
+      onDone();
+    } catch {
+      setError(t('Something went wrong. Please try again.'));
+      setBusy(null);
+    }
+  }
+
+  const options = [
+    { value: 'producer', label: t('Producer'), desc: t('I make things (video, music, design, photos...) and get hired') },
+    { value: 'influencer', label: t('Influencer'), desc: t('I promote brands to my audience on social media') },
+    { value: 'client', label: t('Client'), desc: t('I am looking for producers or influencers') },
+  ];
+
+  return (
+    <div className="rounded-2xl p-5 stamp-card mb-8">
+      <h2 className="text-[16px] font-bold text-cream">{t('How do you want to use Jokkoo?')}</h2>
+      <p className="text-[13px] text-text-secondary mt-1">{t('You can change this later in your settings.')}</p>
+      <div className="grid sm:grid-cols-3 gap-2.5 mt-4">
+        {options.map(opt => (
+          <button
+            key={opt.value}
+            type="button"
+            disabled={!!busy}
+            onClick={() => choose(opt.value)}
+            className="text-left p-4 rounded-xl border bg-surface-alt border-border hover:border-terra/30 transition-all disabled:opacity-60"
+          >
+            <span className="text-[14px] font-bold text-cream">{busy === opt.value ? t('Saving...') : opt.label}</span>
+            <span className="block text-[12px] text-text-secondary mt-0.5">{opt.desc}</span>
+          </button>
+        ))}
+      </div>
+      {error && <p className="text-[12px] text-red-400 mt-2">{error}</p>}
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { user, profile } = useAuth();
   const { t } = useI18n();
@@ -20,6 +84,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [suggestedFreelancers, setSuggested] = useState([]);
   const [myServices, setMyServices] = useState([]);
+  const [typeChosen, setTypeChosen] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -86,6 +151,8 @@ export default function Dashboard() {
             <Settings className="w-4 h-4 text-text-secondary" />
           </Link>
         </div>
+
+        {!typeChosen && needsTypeChoice(user, profile) && <ChooseTypeCard onDone={() => setTypeChosen(true)} />}
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">

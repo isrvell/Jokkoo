@@ -8,9 +8,10 @@ import { useI18n } from '../i18n/I18nContext';
 
 /**
  * Opens (or creates) the conversation with `userId` and goes to it.
- * Signed-out visitors are sent to log in first.
+ * Signed-out visitors are sent to log in first. `draft` pre-fills the first
+ * message (e.g. which service the visitor is asking about); they can edit it.
  */
-export default function MessageButton({ userId, name, className = '', primary = false }) {
+export default function MessageButton({ userId, name, draft = '', className = '', primary = false }) {
   const { user } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ export default function MessageButton({ userId, name, className = '', primary = 
     setError('');
     try {
       const id = await startConversation(userId);
-      navigate(`/messages?c=${id}`);
+      navigate(`/messages?c=${id}`, draft ? { state: { draft } } : undefined);
     } catch (err) {
       setError(errorText(err, 'Could not open the conversation.'));
       setBusy(false);
