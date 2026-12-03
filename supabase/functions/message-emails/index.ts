@@ -12,7 +12,7 @@
 // to Resend, delete the jokkoo_smtp_user and jokkoo_smtp_pass Vault secrets.
 //
 // Settings come from Supabase Vault (see
-// supabase/migrations/20261128140000_email_settings_in_vault.sql), or from
+// supabase/migrations/20261128140100_email_settings_in_vault.sql), or from
 // Edge Function secrets of the same meaning, which win when set:
 //   jokkoo_smtp_user         / SMTP_USER          Gmail address, e.g. jokkoo.app@gmail.com
 //   jokkoo_smtp_pass         / SMTP_PASS          Gmail app password (not the normal password)

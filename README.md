@@ -9,8 +9,7 @@ details in Messages. Payments are switched off for now (see
 
 - React 19 + Vite 8 + Tailwind CSS 4
 - Supabase (Auth + Postgres + Realtime)
-- Framer Motion
-- Phosphor Icons
+- Dooicons (SVG icons)
 
 ## Setup
 
@@ -29,7 +28,13 @@ adding text, run `npm run i18n:check` to list strings without a translation.
 ## Database
 
 Run `supabase/schema.sql` in the Supabase SQL Editor, then each file in
-`supabase/migrations/` in filename order. Migrations are safe to re-run.
+`supabase/migrations/` in filename order. Migrations are safe to re-run, but
+always run them all in order: running an older file on its own can bring back
+an older version of a function (this is how users briefly could verify
+themselves, fixed in `20261203100000_prelaunch_fixes.sql`).
+
+Browsers cannot read `profiles.email`. When you add a column to `profiles`,
+also run `grant select (new_column) on public.profiles to anon, authenticated;`.
 
 ## Admin and moderation
 

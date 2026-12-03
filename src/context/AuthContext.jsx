@@ -2,6 +2,12 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { checkIsAdmin } from '../lib/admin';
 
+// Everything on your own profile row except email, which browsers cannot read
+// (see supabase/migrations/20261203100000_prelaunch_fixes.sql). Your own email
+// comes from the signed-in user instead.
+const OWN_PROFILE_COLUMNS =
+  'id, name, role, type, bio, location, website, hourly_rate, avatar_url, skills, social, rating, hires, earnings, featured, created_at, updated_at, email_notifications, verified, hidden, price_min, price_max, price_unit';
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -19,7 +25,7 @@ export function AuthProvider({ children }) {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
         setUser(session.user);
-        fetchProfile(session.user.id);
+        fetchProfile(session.user.id, session.user.email);
       } else {
         setProfileLoading(false);
       }
@@ -29,7 +35,7 @@ export function AuthProvider({ children }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
         setUser(session.user);
-        fetchProfile(session.user.id);
+        fetchProfile(session.user.id, session.user.email);
       } else {
         setUser(null);
         setProfile(null);
@@ -41,16 +47,16 @@ export function AuthProvider({ children }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  async function fetchProfile(userId) {
+  async function fetchProfile(userId, email) {
     setProfileLoading(true);
     setProfileError(null);
     const [{ data, error }, admin] = await Promise.all([
-      supabase.from('profiles').select('*').eq('id', userId).single(),
+      supabase.from('profiles').select(OWN_PROFILE_COLUMNS).eq('id', userId).single(),
       checkIsAdmin(),
     ]);
     setIsAdmin(admin);
     if (data) {
-      setProfile(data);
+      setProfile({ ...data, email: email || '' });
     } else {
       setProfileError(error || new Error('Profile not found'));
     }
@@ -64,16 +70,14 @@ export function AuthProvider({ children }) {
       options: { data: { name, role, type } },
     });
     if (error) throw error;
-
-    if (data.user) {
-      await supabase.from('profiles').upsert({
-        id: data.user.id,
-        name,
-        email,
-        role: role || '',
-        type: type || 'producer',
-      });
+    // With email confirmation on, Supabase answers a sign-up for an address
+    // that already has an account with a user that has no identities, and
+    // sends no email. Say so instead of waiting for an email that never comes.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      throw new Error('User already registered');
     }
+    // The profile row is created by a database trigger (handle_new_user) from
+    // the name, role and type passed above.
     return data;
   }
 
@@ -102,10 +106,10 @@ export function AuthProvider({ children }) {
       .from('profiles')
       .update(updates)
       .eq('id', user.id)
-      .select()
+      .select(OWN_PROFILE_COLUMNS)
       .single();
     if (error) throw error;
-    if (data) setProfile(data);
+    if (data) setProfile({ ...data, email: user.email || '' });
     return data;
   }
 
@@ -115,7 +119,7 @@ export function AuthProvider({ children }) {
     loading,
     profileLoading,
     profileError,
-    refreshProfile: () => user && fetchProfile(user.id),
+    refreshProfile: () => user && fetchProfile(user.id, user.email),
     signup,
     login,
     logout,

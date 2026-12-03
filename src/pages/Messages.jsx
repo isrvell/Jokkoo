@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Send, Search } from '../components/icons';
 import { useAuth } from '../context/AuthContext';
 import { getConversations, getMessages, getUnreadCounts, sendMessage as sendMsg, markMessagesRead, subscribeToMyMessages } from '../lib/messages';
@@ -45,7 +45,12 @@ export default function Messages() {
     [setSearchParams]
   );
   const [messages, setMessages] = useState([]);
-  const [newMessage, setNewMessage] = useState('');
+  // A "Message" button on a service page passes a first message to edit.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [newMessage, setNewMessage] = useState(() =>
+    typeof location.state?.draft === 'string' ? location.state.draft : ''
+  );
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [messagesLoading, setMessagesLoading] = useState(false);
@@ -164,6 +169,8 @@ export default function Messages() {
     const conversationId = activeId;
     const tempId = `temp-${Date.now()}`;
     setNewMessage('');
+    // Sent: don't offer the pre-filled first message again on reload.
+    if (location.state?.draft) navigate(location.pathname + location.search, { replace: true, state: null });
     setMessages(prev => upsertMessage(prev, { id: tempId, from: 'me', text, time: new Date().toISOString(), pending: true }));
     try {
       const saved = await sendMsg({ conversationId, senderId: user.id, content: text });

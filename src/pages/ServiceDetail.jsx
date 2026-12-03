@@ -61,6 +61,10 @@ export default function ServiceDetail() {
 
   const mine = user?.id === service.talent_id;
   const { talent } = service;
+  const draft = t('Hello, I am interested in your service "{title}" ({price}). Is it available?', {
+    title: service.title,
+    price: formatFCFA(service.price),
+  });
 
   async function toggleActive() {
     setBusy(true);
@@ -101,7 +105,7 @@ export default function ServiceDetail() {
       <p className="mt-3 text-[12px] text-muted">{t('You agree on the final price and how to pay by message. Jokkoo takes no commission.')}</p>
       {!mine && (
         <div className="hidden lg:block mt-4">
-          <MessageButton userId={talent.id} name={talent.name} primary className="w-full" />
+          <MessageButton userId={talent.id} name={talent.name} draft={draft} primary className="w-full" />
         </div>
       )}
     </div>
@@ -202,7 +206,7 @@ export default function ServiceDetail() {
             <p className="text-[16px] font-extrabold text-cream tabular-nums leading-tight">{formatFCFA(service.price)}</p>
           </div>
           <div className="flex-1">
-            <MessageButton userId={talent.id} name={talent.name} primary className="w-full" />
+            <MessageButton userId={talent.id} name={talent.name} draft={draft} primary className="w-full" />
           </div>
         </div>
       )}
